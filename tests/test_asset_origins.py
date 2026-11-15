@@ -86,3 +86,14 @@ def test_windows_checkout_with_crlf_text_is_accepted(tmp_path):
     packaged = _packaged_hashes(root)
     packaged["templates/cover_letter.txt"] = hashlib.sha256(text.replace(b"\n", b"\r\n")).hexdigest()
     assert asset_origins.check_package(_sbom(tmp_path / "sbom.json", packaged), root) == []
+
+
+
+def test_artwork_left_out_on_purpose_is_not_expected_in_the_package(tmp_path):
+    packaged = _packaged_hashes(ROOT)
+    for rel in ("assets/brand/social-preview.png", "assets/brand/icons/icon-1024.png", "assets/brand/logo.png"):
+        del packaged[rel]
+    assert asset_origins.check_package(_sbom(tmp_path / "sbom.json", packaged)) == []
+    del packaged["assets/brand/karrierekrake-logo-master.png"]                 # the About dialog needs it
+    assert asset_origins.check_package(_sbom(tmp_path / "sbom.json", packaged)) == [
+        "asset with origin is not packaged: assets/brand/karrierekrake-logo-master.png"]

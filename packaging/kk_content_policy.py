@@ -535,6 +535,44 @@ _UNUSED_QT_WINDOWS = frozenset({
     "pyside6/plugins/platforms/qdirect2d.dll", "pyside6/plugins/platforms/qminimal.dll",
     "pyside6/plugins/generic/qtuiotouchplugin.dll",
 })
+# The same parts on Linux. Read from the DT_NEEDED entries of the built package (2026-11-15): only these files
+# and the QML/PDF/keyboard plugins below need them. PyInstaller also links each library into the top folder.
+_UNUSED_QT_LINUX_LIBS = ("quick", "qml", "qmlmeta", "qmlmodels", "qmlworkerscript", "pdf", "virtualkeyboard",
+                         "virtualkeyboardqml")
+_UNUSED_QT_LINUX = frozenset(
+    [f"pyside6/qt/lib/libqt6{name}.so.6" for name in _UNUSED_QT_LINUX_LIBS]
+    + [f"libqt6{name}.so.6" for name in _UNUSED_QT_LINUX_LIBS]
+    + ["pyside6/qt/plugins/imageformats/libqpdf.so",
+       "pyside6/qt/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.so"]
+)
+# llama.cpp on Linux: Python opens libllama.so and libggml.so by these names, and they need libggml.so.0,
+# libggml-base.so.0 and libggml-cpu.so.0. The wheel holds each library up to three times (libX.so, libX.so.0,
+# libX.so.0.20.0, symlinks resolved to copies); libllama.so.0 is needed only by libmtmd.
+_LLAMA_LINUX_KEPT = frozenset({"libllama.so", "libggml.so", "libggml.so.0", "libggml-base.so.0", "libggml-cpu.so.0"})
+# Never used here, on every system: the image/audio part of llama.cpp (mtmd: only llama_cpp's LLaVA chat handler
+# opens it), Windows linker import libraries (.lib), Playwright's TypeScript declarations, and brand artwork no
+# window shows (desktop/branding.py: the dialogs use the logo master, window and tray the 256 px and smaller icons).
+_UNUSED_BRAND = frozenset({
+    "assets/brand/social-preview.png", "assets/brand/karrierekrake-app-icon-master.png",
+    "assets/brand/logo.png", "assets/brand/icons/icon-1024.png", "assets/brand/icons/icon-512.png",
+})
+
+
+def _unused_everywhere(norm: str) -> bool:
+    name = norm.rsplit("/", 1)[-1]
+    if norm.startswith("llama_cpp/lib/") and (name.startswith(("mtmd", "libmtmd")) or name.endswith(".lib")):
+        return True
+    return norm.startswith("playwright/driver/package/types/") or norm in _UNUSED_BRAND
+
+
+def _unused_linux(norm: str) -> bool:
+    if norm in _UNUSED_QT_LINUX or norm == "libllama.so.0":
+        return True
+    if norm.startswith("llama_cpp/lib/") and ".so" in norm:
+        return norm.rsplit("/", 1)[-1] not in _LLAMA_LINUX_KEPT
+    return False
+
+
 # The interface is German and English; Qt's own texts (dialog buttons) are needed in those two languages only.
 _KEPT_QT_TRANSLATIONS = frozenset({"qtbase_de.qm", "qtbase_en.qm", "qt_de.qm", "qt_en.qm"})
 
@@ -546,6 +584,11 @@ def lean_bundle_allowed(dest: str, *, os_name: str | None = None) -> bool:
     norm = normalize_path(dest).lower()
     if "/translations/" in norm and norm.startswith("pyside6/") and norm.endswith(".qm"):
         return norm.rsplit("/", 1)[-1] in _KEPT_QT_TRANSLATIONS
-    if (os_name or sys.platform) == "win32":
+    if _unused_everywhere(norm):
+        return False
+    system = os_name or sys.platform
+    if system == "win32":
         return norm not in _UNUSED_QT_WINDOWS
+    if system.startswith("linux"):
+        return not _unused_linux(norm)
     return True

@@ -26,7 +26,7 @@ def test_unused_qt_parts_stay_out_of_the_windows_package():
     for name in ('PySide6\\opengl32sw.dll', 'PySide6\\Qt6Quick.dll', 'PySide6/Qt6Qml.dll', 'PySide6/Qt6Pdf.dll',
                  'PySide6/plugins/imageformats/qpdf.dll', 'PySide6/plugins/platforms/qdirect2d.dll'):
         assert not p.lean_bundle_allowed(name, os_name='win32')
-        assert p.lean_bundle_allowed(name, os_name='linux')  # only checked on Windows so far
+        assert p.lean_bundle_allowed(name, os_name='linux')  # Linux names differ (next test)
     for name in ('PySide6/Qt6Core.dll', 'PySide6/Qt6Widgets.dll', 'PySide6/Qt6Svg.dll', 'PySide6/Qt6Network.dll',
                  'PySide6/plugins/platforms/qwindows.dll', 'PySide6/plugins/platforms/qoffscreen.dll',
                  'PySide6/plugins/imageformats/qsvg.dll', 'PySide6/plugins/styles/qmodernwindowsstyle.dll',
@@ -81,3 +81,49 @@ def test_the_numpy_parts_left_out_of_the_package_are_never_loaded():
     root = __import__("pathlib").Path(__file__).resolve().parents[1]
     done = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, timeout=300)
     assert done.returncode == 0 and done.stdout.strip().endswith("ok"), done.stderr[-2000:]
+
+
+
+def test_unused_qt_and_duplicate_llama_libraries_stay_out_of_the_linux_package():
+    p = policy()
+    for name in ('PySide6/Qt/lib/libQt6Quick.so.6', 'libQt6Quick.so.6', 'PySide6/Qt/lib/libQt6Qml.so.6',
+                 'PySide6/Qt/lib/libQt6Pdf.so.6', 'libQt6VirtualKeyboardQml.so.6',
+                 'PySide6/Qt/plugins/imageformats/libqpdf.so',
+                 'PySide6/Qt/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.so',
+                 'llama_cpp/lib/libllama.so.0', 'llama_cpp/lib/libllama.so.0.1.0', 'libllama.so.0',
+                 'llama_cpp/lib/libggml-cpu.so', 'llama_cpp/lib/libggml-cpu.so.0.20.0',
+                 'llama_cpp/lib/libggml-base.so', 'llama_cpp/lib/libggml.so.0.20.0',
+                 'llama_cpp/lib/libmtmd.so', 'llama_cpp/lib/libmtmd.so.SOVERSION'):
+        assert not p.lean_bundle_allowed(name, os_name='linux'), name
+    for name in ('PySide6/Qt/lib/libQt6Core.so.6', 'PySide6/Qt/lib/libQt6Gui.so.6', 'libQt6Widgets.so.6',
+                 'PySide6/Qt/lib/libQt6OpenGL.so.6', 'PySide6/Qt/lib/libQt6WaylandClient.so.6',
+                 'PySide6/Qt/lib/libQt6XcbQpa.so.6', 'PySide6/Qt/lib/libicudata.so.73',
+                 'PySide6/Qt/plugins/platforms/libqxcb.so', 'PySide6/Qt/plugins/platforms/libqwayland.so',
+                 'llama_cpp/lib/libllama.so', 'llama_cpp/lib/libggml.so', 'llama_cpp/lib/libggml.so.0',
+                 'llama_cpp/lib/libggml-base.so.0', 'llama_cpp/lib/libggml-cpu.so.0', 'libggml-cpu.so.0',
+                 'llama_cpp/__init__.py'):
+        assert p.lean_bundle_allowed(name, os_name='linux'), name
+    assert p.lean_bundle_allowed('llama_cpp/lib/libllama.so.0', os_name='darwin')
+
+
+def test_parts_no_system_uses_stay_out_of_every_package():
+    p = policy()
+    for os_name in ('win32', 'linux', 'darwin'):
+        for name in ('llama_cpp/lib/mtmd.dll', 'llama_cpp/lib/llama.lib', 'llama_cpp/lib/libmtmd.dylib',
+                     'playwright/driver/package/types/types.d.ts', 'assets/brand/social-preview.png',
+                     'assets/brand/icons/icon-1024.png', 'assets/brand/logo.png'):
+            assert not p.lean_bundle_allowed(name, os_name=os_name), (os_name, name)
+        for name in ('llama_cpp/lib/llama.dll', 'playwright/driver/package/lib/server/x.js',
+                     'assets/brand/karrierekrake-logo-master.png', 'assets/brand/app.ico',
+                     'assets/brand/icons/icon-256.png', 'assets/brand/icons/icon-64.png'):
+            assert p.lean_bundle_allowed(name, os_name=os_name), (os_name, name)
+
+
+def test_every_image_a_window_asks_for_is_still_packaged():
+    """desktop/branding.py asks for these; the filter must keep each first choice."""
+    p = policy()
+    for name in ('assets/brand/karrierekrake-logo-master.png', 'assets/brand/app.ico',
+                 'assets/brand/icons/icon-256.png', 'assets/brand/icons/icon-128.png',
+                 'assets/brand/icons/icon-64.png', 'assets/brand/icons/icon-48.png',
+                 'assets/brand/icons/icon-32.png'):
+        assert p.lean_bundle_allowed(name, os_name='win32'), name
