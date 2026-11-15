@@ -155,7 +155,7 @@ def dump_analysis_toc(out_json: Path) -> list[str]:
         hookspath=[],
         hooksconfig={},
         runtime_hooks=[],
-        excludes=list(policy.ANALYSIS_EXCLUDES),
+        excludes=policy.analysis_excludes(),
         win_no_prefer_redirects=False,
         win_private_assemblies=False,
         cipher=None,

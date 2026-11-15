@@ -188,3 +188,45 @@ def test_the_libraries_the_app_uses_import_without_the_command_line_parts():
     root = __import__("pathlib").Path(__file__).resolve().parents[1]
     done = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, timeout=300)
     assert done.returncode == 0 and done.stdout.strip().endswith("ok"), done.stderr[-2000:]
+
+
+def test_only_the_dateparser_languages_the_parser_asks_for_ship():
+    import re
+
+    p = policy()
+    root = Path(__file__).resolve().parents[1]
+    asked = re.findall(r"dateparser\.parse\([^)]*languages=\[([^\]]*)\]", (root / "integrations/proposal_parse.py").read_text(encoding="utf-8"))
+    assert asked and {tuple(x.strip().strip("'\"") for x in a.split(",")) for a in asked} == {p.DATEPARSER_LANGUAGES}
+    excluded = p.analysis_excludes()
+    assert set(p.ANALYSIS_EXCLUDES) <= set(excluded)
+    tables = [n for n in excluded if n.startswith("dateparser.data.date_translation_data.")]
+    assert len(tables) > 150 and "dateparser.data.date_translation_data.fr" in tables
+    assert not {f"dateparser.data.date_translation_data.{lang}" for lang in p.DATEPARSER_LANGUAGES} & set(tables)
+
+
+def test_dates_still_parse_with_only_those_language_tables():
+    import subprocess
+    import sys
+
+    p = policy()
+    hidden = [n for n in p.analysis_excludes() if n.startswith("dateparser.data.date_translation_data.")]
+    code = (
+        "import importlib.abc, sys\n"
+        f"hidden = set({hidden!r})\n"
+        "class Hide(importlib.abc.MetaPathFinder):\n"
+        "    def find_spec(self, name, path=None, target=None):\n"
+        "        if name in hidden:\n"
+        "            raise ModuleNotFoundError(name, name=name)\n"
+        "sys.meta_path.insert(0, Hide())\n"
+        "from datetime import datetime\n"
+        "from integrations.proposal_parse import parse_scheduling_proposal\n"
+        "ref = datetime(2026, 11, 16, 9, 0)\n"
+        "for text, day in (('morgen um 10:30', 17), ('übermorgen', 18), ('tomorrow at 10:30', 17)):\n"
+        "    r = parse_scheduling_proposal(text, reference=ref)\n"
+        "    assert r.used_dateparser and r.fixed_slots and r.fixed_slots[0].day == day, (text, r)\n"
+        "print('ok')\n"
+    )
+    root = Path(__file__).resolve().parents[1]
+    done = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, timeout=300,
+                          encoding="utf-8")
+    assert done.returncode == 0 and done.stdout.strip().endswith("ok"), done.stderr[-2000:]

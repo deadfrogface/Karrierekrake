@@ -11,6 +11,7 @@ remain in Git for development; they must not appear in dist/.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Iterable, NamedTuple
 
 POLICY_VERSION = 1
@@ -171,6 +172,25 @@ ANALYSIS_EXCLUDES: tuple[str, ...] = (
     "numpy.testing",
     *UNUSED_TOOL_MODULES,
 )
+
+# dateparser holds date words for about 200 languages, one module each, loaded only for the languages a
+# call names. Its one caller, integrations/proposal_parse.py, names these two (about 370 KB of the others).
+DATEPARSER_LANGUAGES: tuple[str, ...] = ("de", "en")
+
+
+def analysis_excludes() -> list[str]:
+    """ANALYSIS_EXCLUDES plus the dateparser language tables nothing asks for (read from the installed package)."""
+    import importlib.util
+
+    out = list(ANALYSIS_EXCLUDES)
+    spec = importlib.util.find_spec("dateparser")
+    if spec is None or not spec.submodule_search_locations:
+        return out
+    tables = Path(list(spec.submodule_search_locations)[0]) / "data" / "date_translation_data"
+    for path in sorted(tables.glob("*.py")):
+        if path.stem != "__init__" and path.stem not in DATEPARSER_LANGUAGES:
+            out.append(f"dateparser.data.date_translation_data.{path.stem}")
+    return out
 
 # ---------------------------------------------------------------------------
 # Forbidden markers — any TOC / extracted path matching these FAILS the gate
