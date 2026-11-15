@@ -53,6 +53,29 @@ ALLOWED_FIRST_PARTY_PREFIXES: tuple[str, ...] = (
     "search",
 )
 
+# Command-line front ends of libraries the app uses as libraries only, and what only they need: rich, pygments,
+# click, markdown_it, mdurl (terminal output), setuptools/pkg_resources/distutils (building packages) and
+# pydoc_data (help() texts). About 4 MB of the 20 MB Python archive (Windows build 2026-11-15). Every other
+# packaged module imports the same with these hidden (tests/test_release_trim.py).
+UNUSED_TOOL_MODULES: tuple[str, ...] = (
+    "httpx._main",
+    "docpick.cli",
+    "ddgs.cli",
+    "ddgs.api_server",
+    "dotenv.cli",
+    "google_auth_oauthlib.tool",
+    "rich",
+    "pygments",
+    "click",
+    "markdown_it",
+    "mdurl",
+    "setuptools",
+    "pkg_resources",
+    "_distutils_hack",
+    "distutils",
+    "pydoc_data",
+)
+
 # First-party modules that must NEVER ship (even under allowed prefixes).
 EXCLUDED_FIRST_PARTY_MODULES: tuple[str, ...] = (
     "desktop.demo_data",
@@ -62,6 +85,7 @@ EXCLUDED_FIRST_PARTY_MODULES: tuple[str, ...] = (
     "tools",
     "tools.cover_opt",
     "tests",
+    *UNUSED_TOOL_MODULES,
 )
 
 # Third-party packages we intentionally collect_all / pull binaries for.
@@ -144,6 +168,7 @@ ANALYSIS_EXCLUDES: tuple[str, ...] = (
     "numpy.polynomial",
     "numpy.f2py",
     "numpy.testing",
+    *UNUSED_TOOL_MODULES,
 )
 
 # ---------------------------------------------------------------------------

@@ -153,3 +153,37 @@ def test_unused_qt_frameworks_and_duplicate_llama_libraries_stay_out_of_the_mac_
                  'llama_cpp/lib/libggml-base.0.dylib', 'llama_cpp/lib/libggml-cpu.0.dylib',
                  'llama_cpp/lib/libggml-blas.0.dylib', 'libggml-blas.0.dylib', 'llama_cpp/llama.py'):
         assert p.lean_bundle_allowed(name, os_name='darwin'), name
+
+
+def test_command_line_front_ends_and_their_terminal_libraries_stay_out():
+    p = policy()
+    for name in ('httpx._main', 'ddgs.cli', 'ddgs.api_server', 'docpick.cli', 'rich.console', 'pygments.lexers',
+                 'click', 'setuptools', 'pkg_resources', 'pydoc_data.topics'):
+        assert not p.module_allowed(name), name
+    for name in ('httpx', 'ddgs', 'ddgs.ddgs', 'docpick', 'dotenv', 'keyring', 'jaraco.classes', 'pydoc', 'cffi'):
+        assert p.module_allowed(name), name
+    assert set(p.UNUSED_TOOL_MODULES) <= set(p.ANALYSIS_EXCLUDES)
+
+
+def test_the_libraries_the_app_uses_import_without_the_command_line_parts():
+    import subprocess
+    import sys
+
+    p = policy()
+    code = (
+        "import importlib.abc, sys\n"
+        f"hidden = {p.UNUSED_TOOL_MODULES!r}\n"
+        "class Hide(importlib.abc.MetaPathFinder):\n"
+        "    def find_spec(self, name, path=None, target=None):\n"
+        "        if any(name == h or name.startswith(h + '.') for h in hidden):\n"
+        "            raise ModuleNotFoundError(name, name=name)\n"
+        "sys.meta_path.insert(0, Hide())\n"
+        "import httpx, ddgs, docpick, dotenv, pydantic, pydantic_settings, cffi, keyring, numpy, llama_cpp\n"
+        "import google_auth_oauthlib.flow, googleapiclient.discovery\n"
+        "import core.cv_docpick_import, core.cv_llm_runtime, search, integrations.mail.google.adapter\n"
+        "assert httpx.Client and ddgs.DDGS\n"
+        "print('ok')\n"
+    )
+    root = __import__("pathlib").Path(__file__).resolve().parents[1]
+    done = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0 and done.stdout.strip().endswith("ok"), done.stderr[-2000:]
