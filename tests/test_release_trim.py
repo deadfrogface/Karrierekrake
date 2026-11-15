@@ -103,7 +103,6 @@ def test_unused_qt_and_duplicate_llama_libraries_stay_out_of_the_linux_package()
                  'llama_cpp/lib/libggml-base.so.0', 'llama_cpp/lib/libggml-cpu.so.0', 'libggml-cpu.so.0',
                  'llama_cpp/__init__.py'):
         assert p.lean_bundle_allowed(name, os_name='linux'), name
-    assert p.lean_bundle_allowed('llama_cpp/lib/libllama.so.0', os_name='darwin')
 
 
 def test_parts_no_system_uses_stay_out_of_every_package():
@@ -127,3 +126,30 @@ def test_every_image_a_window_asks_for_is_still_packaged():
                  'assets/brand/icons/icon-64.png', 'assets/brand/icons/icon-48.png',
                  'assets/brand/icons/icon-32.png'):
         assert p.lean_bundle_allowed(name, os_name='win32'), name
+
+
+
+def test_unused_qt_frameworks_and_duplicate_llama_libraries_stay_out_of_the_mac_package():
+    p = policy()
+    for name in ('PySide6/Qt/lib/QtQuick.framework/Versions/A/QtQuick',
+                 'PySide6/Qt/lib/QtQuick.framework/Versions/A/Resources/Info.plist',
+                 'PySide6/Qt/lib/QtQuick.framework', 'PySide6/Qt/lib/QtQml.framework/QtQml',
+                 'PySide6/Qt/lib/QtPdf.framework/Versions/A/QtPdf',
+                 'PySide6/Qt/lib/QtVirtualKeyboardQml.framework/Versions/Current',
+                 'PySide6/Qt/plugins/imageformats/libqpdf.dylib',
+                 'PySide6/Qt/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.dylib',
+                 'llama_cpp/lib/libllama.0.1.0.dylib', 'llama_cpp/lib/libllama.0.dylib', 'libllama.0.dylib',
+                 'llama_cpp/lib/libggml-base.dylib', 'llama_cpp/lib/libggml-base.0.20.0.dylib',
+                 'llama_cpp/lib/libggml-blas.dylib', 'llama_cpp/lib/libggml-cpu.0.20.0.dylib',
+                 'llama_cpp/lib/libggml.0.20.0.dylib', 'llama_cpp/lib/libmtmd.0.dylib'):
+        assert not p.lean_bundle_allowed(name, os_name='darwin'), name
+    for name in ('PySide6/Qt/lib/QtCore.framework/Versions/A/QtCore', 'PySide6/Qt/lib/QtGui.framework/QtGui',
+                 'PySide6/Qt/lib/QtWidgets.framework/Versions/A/QtWidgets',
+                 'PySide6/Qt/lib/QtOpenGL.framework/Versions/A/QtOpenGL',
+                 'PySide6/Qt/lib/QtNetwork.framework/Versions/A/QtNetwork',
+                 'PySide6/Qt/lib/QtSvg.framework/Versions/A/QtSvg', 'PySide6/Qt/lib/QtDBus.framework/QtDBus',
+                 'PySide6/Qt/plugins/platforms/libqcocoa.dylib', 'PySide6/Qt/plugins/imageformats/libqsvg.dylib',
+                 'llama_cpp/lib/libllama.dylib', 'llama_cpp/lib/libggml.dylib', 'llama_cpp/lib/libggml.0.dylib',
+                 'llama_cpp/lib/libggml-base.0.dylib', 'llama_cpp/lib/libggml-cpu.0.dylib',
+                 'llama_cpp/lib/libggml-blas.0.dylib', 'libggml-blas.0.dylib', 'llama_cpp/llama.py'):
+        assert p.lean_bundle_allowed(name, os_name='darwin'), name

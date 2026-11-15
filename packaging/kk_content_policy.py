@@ -10,6 +10,7 @@ remain in Git for development; they must not appear in dist/.
 
 from __future__ import annotations
 
+import re
 from typing import Iterable, NamedTuple
 
 POLICY_VERSION = 1
@@ -558,6 +559,29 @@ _UNUSED_BRAND = frozenset({
 })
 
 
+# macOS (release SBOM of efb7dcf5): the same Qt parts as frameworks, and llama.cpp again as libX.dylib,
+# libX.0.dylib and libX.0.20.0.dylib copies. Kept: the two names Python opens and the SOVERSION names the
+# libraries load each other by (@rpath/libX.0.dylib), libllama.0.dylib only by mtmd. The packaged program
+# loads the real model twice in CI (package-model-setup), which checks this.
+_UNUSED_QT_MAC_FRAMEWORKS = re.compile(
+    r"(?:^|/)qt(?:" + "|".join(_UNUSED_QT_LINUX_LIBS) + r")\.framework(?:/|$)")
+_UNUSED_QT_MAC_PLUGINS = frozenset({
+    "pyside6/qt/plugins/imageformats/libqpdf.dylib",
+    "pyside6/qt/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.dylib",
+})
+
+
+def _unused_mac(norm: str) -> bool:
+    if norm in _UNUSED_QT_MAC_PLUGINS or _UNUSED_QT_MAC_FRAMEWORKS.search(norm):
+        return True
+    name = norm.rsplit("/", 1)[-1]
+    if not (norm.startswith("llama_cpp/lib/") and name.endswith(".dylib")):
+        return name == "libllama.0.dylib"
+    if name in {"libllama.dylib", "libggml.dylib"}:
+        return False
+    return not re.fullmatch(r"lib[a-z0-9-]+\.0\.dylib", name) or name == "libllama.0.dylib"
+
+
 def _unused_everywhere(norm: str) -> bool:
     name = norm.rsplit("/", 1)[-1]
     if norm.startswith("llama_cpp/lib/") and (name.startswith(("mtmd", "libmtmd")) or name.endswith(".lib")):
@@ -591,4 +615,6 @@ def lean_bundle_allowed(dest: str, *, os_name: str | None = None) -> bool:
         return norm not in _UNUSED_QT_WINDOWS
     if system.startswith("linux"):
         return not _unused_linux(norm)
+    if system == "darwin":
+        return not _unused_mac(norm)
     return True
