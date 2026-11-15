@@ -163,6 +163,7 @@ def test_command_line_front_ends_and_their_terminal_libraries_stay_out():
     for name in ('httpx', 'ddgs', 'ddgs.ddgs', 'docpick', 'dotenv', 'keyring', 'jaraco.classes', 'pydoc', 'cffi'):
         assert p.module_allowed(name), name
     assert set(p.UNUSED_TOOL_MODULES) <= set(p.ANALYSIS_EXCLUDES)
+    assert 'distutils' not in p.ANALYSIS_EXCLUDES  # PyInstaller's distutils hook aborts the build on it
 
 
 def test_the_libraries_the_app_uses_import_without_the_command_line_parts():
