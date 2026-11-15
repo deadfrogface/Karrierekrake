@@ -419,9 +419,14 @@ class ModelManager:
         tmp.replace(self._state_path)
 
     def uninstall(self, model_id: str) -> bool:
+        """Remove the model's folder; ``False`` (and still listed) when a file in it could not be removed."""
         root = self.models_dir / model_id
+        if root.is_symlink():
+            return False  # never follow a link out of the model store
         if root.exists():
             shutil.rmtree(root, ignore_errors=True)
+        if root.exists():
+            return False  # a file is still open (Windows); the next model change tries again
         state = self._load_state()
         state.pop(model_id, None)
         self._save_state(state)

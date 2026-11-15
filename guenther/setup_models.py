@@ -423,4 +423,36 @@ def install_recommended_model(model_id, *, cancelled, progress):
         raise RuntimeError("cancelled")
     activate_model(model_id, manager.models_dir)
     log_event("model_activated", model_id=model_id)
+    release_other_models(model_id, manager.models_dir)
     return manager.model_path(model_id)
+
+
+def release_other_models(model_id: str, models_dir: Path) -> int:
+    """Free the disk space of the models the app no longer uses; returns the bytes freed.
+
+    Only one model is ever active, and a previous one is 2 to 8 GB that would stay on the disk for good.
+    Called after the new model passed its load test and is active. Only folders of the setup catalog are
+    touched; anything still in use (an open file) stays and is tried again at the next model change.
+    """
+    from core import llm_prompt_cache
+    from core.local_model_lock import hold_production_model
+    from guenther.model_manager import ModelManager
+    from guenther.privacy import log_event
+
+    root = Path(models_dir)
+    try:
+        with hold_production_model(role="model_release", timeout_s=5.0):
+            manager = ModelManager(root)
+            freed = 0
+            for other in SETUP_MODEL_CATALOG:
+                folder = root / other
+                if other == model_id or folder.is_symlink() or not folder.is_dir():
+                    continue
+                size = sum(f.stat().st_size for f in folder.rglob("*") if f.is_file() and not f.is_symlink())
+                if manager.uninstall(other):
+                    freed += size
+            freed += llm_prompt_cache.remove_other_models(root, model_id)
+    except (TimeoutError, OSError):
+        return 0  # a model is loaded right now; the space is freed at the next model change
+    log_event("models_released", model_id=model_id, freed_mb=freed // 1_000_000)
+    return freed

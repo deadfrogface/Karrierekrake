@@ -426,3 +426,61 @@ def test_selected_model_rejects_symlinked_model_directory(tmp_path):
     except (OSError, NotImplementedError):
         pytest.skip("Directory symlinks unavailable on this runner")
     assert setup.selected_model_path(tmp_path) is None
+
+
+def test_after_a_model_change_the_previous_model_and_its_stored_states_are_removed(tmp_path, monkeypatch):
+    from core import llm_prompt_cache
+
+    monkeypatch.setenv('KARRIEREKRAKE_MODELS_DIR', str(tmp_path))
+    old, new = 'qwen3.5-4b-gsq', 'qwen3-8b-gsq'
+    for mid in (old, new):
+        weights = tmp_path / mid / setup.SETUP_MODEL_CATALOG[mid]['filename']
+        weights.parent.mkdir()
+        weights.write_bytes(b'w' * 1000)
+    (tmp_path / 'installed.json').write_text(json.dumps({old: {}, new: {}}), encoding='utf-8')
+    other = tmp_path / 'qwen3.5-4b' / 'bundled.gguf'        # not a setup model: never touched
+    other.parent.mkdir()
+    other.write_bytes(b'b')
+    states = tmp_path / llm_prompt_cache.CACHE_DIRNAME
+    states.mkdir()
+    for name in (f'{old}-a.state', f'{new}-b.state', 'c.state'):
+        (states / name).write_bytes(b's' * 10)
+    setup.activate_model(new, tmp_path)
+    freed = setup.release_other_models(new, tmp_path)
+    assert freed == 1000 + 20
+    assert not (tmp_path / old).exists() and (tmp_path / new).is_dir() and other.is_file()
+    assert sorted(p.name for p in states.iterdir()) == [f'{new}-b.state']
+    assert json.loads((tmp_path / 'installed.json').read_text(encoding='utf-8')) == {new: {}}
+    assert setup.selected_model_id() == new
+    assert setup.release_other_models(new, tmp_path) == 0
+
+
+def test_a_model_in_use_is_not_removed(tmp_path, monkeypatch):
+    from core.local_model_lock import hold_production_model
+
+    monkeypatch.setenv('KARRIEREKRAKE_MODELS_DIR', str(tmp_path))
+    old = tmp_path / 'qwen3.5-4b-gsq' / 'w.gguf'
+    old.parent.mkdir()
+    old.write_bytes(b'w')
+    monkeypatch.setattr(models.shutil, 'rmtree', lambda *a, **k: None)   # an open file stays on Windows
+    assert setup.release_other_models('qwen3-8b-gsq', tmp_path) == 0
+    assert old.is_file()
+    monkeypatch.undo()
+    monkeypatch.setenv('KARRIEREKRAKE_MODELS_DIR', str(tmp_path))
+    import subprocess, sys, textwrap
+    holder = subprocess.Popen([sys.executable, '-c', textwrap.dedent(f"""
+        import os, sys, time
+        os.environ['KARRIEREKRAKE_MODELS_DIR'] = {str(tmp_path)!r}
+        sys.path.insert(0, {str(__import__('pathlib').Path(__file__).resolve().parents[1])!r})
+        from core.local_model_lock import hold_production_model
+        with hold_production_model(role='cv_import'):
+            print('held', flush=True)
+            time.sleep(30)
+    """)], stdout=subprocess.PIPE, text=True)
+    try:
+        assert holder.stdout.readline().strip() == 'held'
+        assert setup.release_other_models('qwen3-8b-gsq', tmp_path) == 0      # an import holds the model
+        assert old.is_file()
+    finally:
+        holder.kill()
+        holder.wait()

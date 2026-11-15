@@ -74,6 +74,7 @@ def test_cache_file_depends_on_model_prompt_and_context(tmp_path: Path):
     pytest.importorskip("llama_cpp")
     first = cache.cache_file(model, [1, 2, 3], 4096)
     assert first is not None and first.parent == tmp_path / "models" / cache.CACHE_DIRNAME
+    assert first.name.startswith("m-")  # the model folder: states of a removed model can be found
     assert cache.cache_file(model, [1, 2, 3], 4096) == first
     assert cache.cache_file(model, [1, 2, 4], 4096) != first
     assert cache.cache_file(model, [1, 2, 3], 2048) != first
