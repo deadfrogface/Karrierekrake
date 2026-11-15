@@ -2,7 +2,8 @@
 
 Each of these held the window back by a third of a second to a second: the holidays package builds every country on
 import (the Settings provider probe pulled it in through the calendar), ``requests`` came with the update panel, and
-the start page's model check loaded the whole local-AI service with its pydantic contracts.
+the start page's model check loaded the whole local-AI service with its pydantic contracts, and reading the search
+intent from the configuration loaded pydantic itself (about 0.6 s; ``core.search_intent`` is a plain class now).
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ _SCRIPT = textwrap.dedent("""
     while time.monotonic() < deadline:  # let the startup workers (provider probe, geo preload) run
         app.processEvents()
         time.sleep(0.02)
-    print("LOADED=" + ",".join(m for m in ("holidays", "requests", "guenther.service") if m in sys.modules))
+    print("LOADED=" + ",".join(m for m in ("holidays", "requests", "guenther.service", "pydantic") if m in sys.modules))
 """)
 
 

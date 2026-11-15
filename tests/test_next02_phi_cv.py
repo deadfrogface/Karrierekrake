@@ -65,8 +65,10 @@ def test_model_manager_rejects_historical_install(tmp_path):
     assert reason in {"unknown_model", "historical_model_forbidden", "not_a_production_model"}
 
 
-def test_no_model_fallback_on_light_hardware(monkeypatch):
+def test_no_model_fallback_on_light_hardware(monkeypatch, tmp_path):
     monkeypatch.setenv("KARRIEREKRAKE_RAM_GB", "4")
+    # The model the developer chose in their own setup must not decide this test.
+    monkeypatch.setenv("KARRIEREKRAKE_MODELS_DIR", str(tmp_path / "models"))
     assert resolve_production_model("qwen3-1.7b") == "qwen3.5-4b"
     assert graceful_model_fallback(HardwareTier.LIGHT, "phi4-mini") == "qwen3.5-4b"
     assert graceful_model_fallback(HardwareTier.LIGHT, "auto") == "qwen3.5-4b"

@@ -22,6 +22,11 @@ from desktop.widgets.apply_preview_dialog import ApplyPreviewDialog
 def _no_installed_model(tmp_path, monkeypatch):
     """A model installed on the developer's machine must not decide these tests."""
     monkeypatch.setenv("KARRIEREKRAKE_MODELS_DIR", str(tmp_path / "no-installed-models"))
+    # A model prepared under vendor/cv_model for local benchmarks counts as bundled; without this the dialog starts
+    # the real writer and the confirm button stays disabled while it runs.
+    from core import cover_quality
+
+    monkeypatch.setattr(cover_quality, "local_writer_available", lambda: False)
 
 
 @pytest.fixture(scope="module")

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
+
 
 from core.config import (
     EmploymentConfig,
@@ -24,6 +24,7 @@ from core.config import ExperienceEntry, SourcedText
 from core.search_intent import (
     SEARCH_INTENT_SCHEMA_VERSION,
     SearchIntent,
+    SearchIntentError as ValidationError,
     Strictness,
     apply_clear_jobs_edit_to_intent,
     empty_search_intent,
