@@ -11,7 +11,6 @@ import sys
 import tempfile
 from urllib.parse import urlparse
 import zipfile
-import requests
 
 REPOSITORY = 'deadfrogface/Karrierekrake'
 API = f'https://api.github.com/repos/{REPOSITORY}/releases/latest'
@@ -130,15 +129,19 @@ def failure_code(error: Exception) -> str:
     }
     if isinstance(error, (ValueError, RuntimeError, OSError)) and str(error) in known:
         return str(error)
-    if isinstance(error, requests.HTTPError) and error.response is not None:
+    # requests loads with the first download; an error from it means it is already imported.
+    requests = sys.modules.get('requests')
+    if requests is None:
+        pass
+    elif isinstance(error, requests.HTTPError) and error.response is not None:
         return f'http_{error.response.status_code}'
-    if isinstance(error, requests.Timeout):
+    elif isinstance(error, requests.Timeout):
         return 'connection_timeout'
-    if isinstance(error, requests.exceptions.SSLError):
+    elif isinstance(error, requests.exceptions.SSLError):
         return 'tls_failed'
-    if isinstance(error, requests.exceptions.ChunkedEncodingError):
+    elif isinstance(error, requests.exceptions.ChunkedEncodingError):
         return 'connection_interrupted'
-    if isinstance(error, requests.ConnectionError):
+    elif isinstance(error, requests.ConnectionError):
         return 'connection_failed'
     if isinstance(error, PermissionError):
         return 'write_permission_denied'
@@ -151,6 +154,8 @@ def _get(url: str, *, stream=False):
     # No credentials, proxies still follow the user's requests/Windows setup.
     # Every REST API URL needs the JSON Accept; octet-stream gets HTTP 415
     # (the native updater's release list is not API).
+    import requests
+
     api = urlparse(url).hostname == 'api.github.com'
     response = requests.get(url, timeout=(5, 20), stream=stream,
                             headers={'Accept': 'application/vnd.github+json' if api else 'application/octet-stream',
@@ -178,6 +183,8 @@ def check_for_update(root: Path | None = None) -> dict | None:
         return None  # Source checkouts and old standalone builds do not self-modify.
     installed = read_current(root)
     validate_manifest(installed, installed.get('tag', ''))
+    import requests
+
     try:
         release = _json(API)
     except requests.HTTPError as exc:
@@ -395,3 +402,12 @@ def launch_installer(stage: Path) -> None:
     subprocess.Popen([str(powershell), '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
                       '-File', str(helper), '-Stage', str(stage), '-ParentId', str(os.getpid())],
                      creationflags=subprocess.CREATE_NO_WINDOW, close_fds=True, env=env)
+
+
+def __getattr__(name: str):
+    # ``requests`` (about 0.3 s with urllib3 and charset detection) loads on the first download, not with Settings.
+    if name == 'requests':
+        import requests
+
+        return requests
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -52,32 +52,47 @@ def _mean(values: list[float]) -> float:
 
 
 class PostalIndex:
-    """Lookup by postal code and by exact place name for one country file."""
+    """Lookup by postal code and by exact place name for one country file.
+
+    Reading keeps the cells as text; numbers and the per-code answer are made on the first lookup of that code. The
+    app preloads five countries at startup (about 30,000 codes) and then asks for a handful, so building every
+    answer up front was most of the startup work in the background thread that competes with the window.
+    """
 
     def __init__(self, rows: list[tuple[str, str, float | None, float | None]], data_path: str = "") -> None:
         """``rows`` are ``(postal_code, place_name, latitude, longitude)`` in file order."""
         self._data_path = data_path
-        by_code: dict[str, list[tuple[str, float | None, float | None]]] = {}
-        places: dict[str, list[tuple[str, float | None, float | None]]] = {}
+        self._by_code: dict[str, list[tuple[str, object, object]]] = {}
+        self._places: dict[str, list[tuple[str, object, object]]] = {}
+        self._postal: dict[str, PostalRow] = {}
         for code, name, lat, lon in rows:
-            by_code.setdefault(code, []).append((name, lat, lon))
-            places.setdefault(name.casefold(), []).append((name, lat, lon))
-        self._postal: dict[str, PostalRow] = {
-            code: PostalRow(
-                _mean([lat for _n, lat, _l in group if lat is not None]),
-                _mean([lon for _n, _l, lon in group if lon is not None]),
-                ", ".join(name for name, _a, _b in group),
-            )
-            for code, group in by_code.items()
-        }
-        self._places = places
-        self._folded_names = tuple(places)
+            self._add(code, name, lat, lon)
+        self._folded_names: tuple[str, ...] | None = None
+
+    def _add(self, code: str, name: str, lat: object, lon: object) -> None:
+        entry = (name, lat, lon)
+        group = self._by_code.get(code)
+        if group is None:
+            self._by_code[code] = [entry]
+        else:
+            group.append(entry)
+        folded = name.casefold()
+        same = self._places.get(folded)
+        if same is None:
+            self._places[folded] = [entry]
+        else:
+            same.append(entry)
+
+    @staticmethod
+    def _value(cell: object) -> float | None:
+        return _number(cell) if isinstance(cell, str) else cell  # type: ignore[return-value]
 
     @classmethod
     def load(cls, path: str | os.PathLike[str]) -> "PostalIndex":
         """Read one country file. Raises ``OSError`` or ``ValueError`` when it cannot be used."""
         data_path = os.fspath(path)
-        rows: list[tuple[str, str, float | None, float | None]] = []
+        index = cls([], data_path)
+        add = index._add
         with open(data_path, encoding="utf-8", newline="") as handle:
             reader = csv.reader(handle)
             header = next(reader, None)
@@ -95,16 +110,32 @@ class PostalIndex:
                 if code in _NO_VALUE:
                     continue
                 name = cells[name_at]
-                rows.append((code, "nan" if name in _NO_VALUE else name, _number(cells[lat_at]), _number(cells[lon_at])))
-        return cls(rows, data_path)
+                add(code, "nan" if name in _NO_VALUE else name, cells[lat_at], cells[lon_at])
+        return index
 
     def query_postal_code(self, code: str) -> PostalRow:
-        return self._postal.get(str(code or "").strip().upper(), _UNKNOWN)
+        key = str(code or "").strip().upper()
+        hit = self._postal.get(key)
+        if hit is not None:
+            return hit
+        group = self._by_code.get(key)
+        if not group:
+            return _UNKNOWN
+        value = self._value
+        lats = [lat for lat in (value(entry[1]) for entry in group) if lat is not None]
+        lons = [lon for lon in (value(entry[2]) for entry in group) if lon is not None]
+        row = PostalRow(_mean(lats), _mean(lons), ", ".join(name for name, _a, _b in group))
+        self._postal[key] = row
+        return row
 
     def exact_places(self, folded_name: str) -> list[tuple[str, float | None, float | None]]:
         """Rows ``(place_name, latitude, longitude)`` whose casefolded name equals ``folded_name``."""
-        return list(self._places.get(folded_name, ()))
+        value = self._value
+        return [(name, value(lat), value(lon)) for name, lat, lon in self._places.get(folded_name, ())]
 
     def names_containing(self, folded_part: str) -> set[str]:
         """Distinct casefolded place names that contain ``folded_part``."""
-        return {name for name in self._folded_names if name and folded_part in name}
+        names = self._folded_names
+        if names is None:
+            names = self._folded_names = tuple(self._places)
+        return {name for name in names if name and folded_part in name}
