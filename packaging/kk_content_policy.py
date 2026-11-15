@@ -54,9 +54,11 @@ ALLOWED_FIRST_PARTY_PREFIXES: tuple[str, ...] = (
 )
 
 # Command-line front ends of libraries the app uses as libraries only, and what only they need: rich, pygments,
-# click, markdown_it, mdurl (terminal output), setuptools/pkg_resources/distutils (building packages) and
+# click, markdown_it, mdurl (terminal output), setuptools/pkg_resources (building packages) and
 # pydoc_data (help() texts). About 4 MB of the 20 MB Python archive (Windows build 2026-11-15). Every other
-# packaged module imports the same with these hidden (tests/test_release_trim.py).
+# packaged module imports the same with these hidden (tests/test_release_trim.py). "distutils" itself is not
+# listed: on Python 3.12+ PyInstaller's own hook maps it to setuptools._distutils and fails the build when the
+# name is already excluded; with setuptools out, that alias points nowhere and nothing is collected.
 UNUSED_TOOL_MODULES: tuple[str, ...] = (
     "httpx._main",
     "docpick.cli",
@@ -72,7 +74,6 @@ UNUSED_TOOL_MODULES: tuple[str, ...] = (
     "setuptools",
     "pkg_resources",
     "_distutils_hack",
-    "distutils",
     "pydoc_data",
 )
 
