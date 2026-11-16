@@ -87,6 +87,40 @@ def _without_unsupported_sentences(body: str, prepared) -> str:
     return "\n\n".join(part for part in paragraphs if part)
 
 
+def _writer_facts_json(*, name, job, facts, reference_facts, draft, profile, claims) -> str:
+    """The facts for the writer, each said once.
+
+    This part of the prompt changes with every job and is read anew for every letter (about 30 tokens a second
+    on a laptop CPU). A profile fact that already stands, with all its tasks, in the required references is not
+    repeated, and of the contact check only what decides the salutation is given; the checks after the model
+    use the full data.
+    """
+    def covered(fact) -> bool:
+        return any(
+            ref["label"] == fact["label"] and ref["role"] == fact["role"] and ref["company"] == fact["company"]
+            and ref["period"] == fact["period"] and set(fact["tasks"]) <= set(ref["required_task_phrases"])
+            for ref in reference_facts
+        )
+
+    contact = dict(CONTACT_VERIFIED=bool(claims.CONTACT_VERIFIED),
+                   SALUTATION_ALLOWED=bool(claims.CONTACT_VERIFIED and claims.SALUTATION_ALLOWED),
+                   opening_line=claims.opening_line())
+    if claims.CONTACT_VERIFIED:
+        contact.update(CONTACT_NAME=claims.CONTACT_NAME, CONTACT_ROLE=claims.CONTACT_ROLE)
+    payload = dict(applicant_name=name, target_company=job.company, target_role=job.title)
+    further = [fact for fact in facts if not covered(fact)]
+    if further:
+        payload["verified_profile_facts"] = further
+    payload.update(
+        required_profile_references=reference_facts,
+        # The letter built from the profile alone: every evidence sentence in it has passed the checks.
+        verified_draft=draft,
+        confirmed_profile=profile,
+        contact_claims=contact,
+    )
+    return json.dumps(payload, ensure_ascii=False)
+
+
 def rewrite_cover_letter(job, config, *, source_text="") -> CoverRewrite:
     from copy import deepcopy
     from core.cv_employment_evidence import with_source_duties
@@ -138,15 +172,10 @@ def rewrite_cover_letter(job, config, *, source_text="") -> CoverRewrite:
     claims = _resolve_writer_claims(config, None)
     prepared = prepare_cover_check(config, seed.description_used, f"{job.title} {job.company}")
     name = config.application.full_name
-    trusted = json.dumps(dict(
-        applicant_name=name, target_company=job.company, target_role=job.title,
-        verified_profile_facts=facts,
-        required_profile_references=reference_facts,
-        # The letter built from the profile alone: every evidence sentence in it has passed the checks.
-        verified_draft=seed.text,
-        confirmed_profile=profile,
-        contact_claims=claims.to_dict(),
-    ), ensure_ascii=False)
+    trusted = _writer_facts_json(
+        name=name, job=job, facts=facts, reference_facts=reference_facts, draft=seed.text,
+        profile=profile, claims=claims,
+    )
     task = (
         "Formuliere ein vollständiges individuelles Bewerbungsanschreiben mit Anrede, "
         "3–5 zusammenhängenden Absätzen und Grußformel. Nutze 120–250 Wörter, soweit "

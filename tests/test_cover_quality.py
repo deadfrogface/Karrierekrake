@@ -261,3 +261,38 @@ def test_an_answer_stopped_after_the_letter_text_is_checked_like_a_full_one(appl
     result = rewrite_cover_letter(*applicant)
     assert result.ok and result.text.strip() == GOOD.strip()
     assert seen["answer_complete"]('{"body": "x"') and not seen["answer_complete"]('{"body": "x')
+
+
+def test_writer_facts_say_each_fact_once_and_keep_what_the_references_lack():
+    from core.contacts.writer_contract import WriterContactClaims
+    from core.cover_quality import _writer_facts_json
+
+    station = dict(label="Teamkoordinatorin", role="Teamkoordinatorin", company="Westfalen Service GmbH",
+                   period="seit 2022", tasks=["Bearbeitung von Kundenanfragen"])
+    older = dict(label="Sachbearbeiterin", role="Sachbearbeiterin", company="Beispiel AG",
+                 period="2018 – 2022", tasks=["Pflege von Stammdaten", "Rechnungsprüfung"])
+    refs = [dict(kind="station", label="Teamkoordinatorin", role="Teamkoordinatorin",
+                 company="Westfalen Service GmbH", required_task_phrases=["Bearbeitung von Kundenanfragen"],
+                 period="seit 2022"),
+            # Only one of the two tasks is a required phrase: the fact keeps the other one for the writer.
+            dict(kind="station", label="Sachbearbeiterin", role="Sachbearbeiterin", company="Beispiel AG",
+                 required_task_phrases=["Pflege von Stammdaten"], period="2018 – 2022")]
+    job = Job(id="j", source="indeed", title="Kundenservice", company="Westnetz")
+
+    payload = json.loads(_writer_facts_json(name="Mara König", job=job, facts=[station, older], reference_facts=refs,
+                                            draft="Entwurf", profile="Profil", claims=WriterContactClaims.empty()))
+    assert payload["verified_profile_facts"] == [older]
+    assert payload["required_profile_references"] == refs
+    assert payload["contact_claims"] == dict(CONTACT_VERIFIED=False, SALUTATION_ALLOWED=False,
+                                             opening_line="Sehr geehrte Damen und Herren,")
+
+    only_station = json.loads(_writer_facts_json(name="Mara König", job=job, facts=[station], reference_facts=refs,
+                                                 draft="", profile="", claims=WriterContactClaims.empty()))
+    assert "verified_profile_facts" not in only_station
+
+    verified = WriterContactClaims(CONTACT_VERIFIED=True, CONTACT_NAME="Frau Beispiel", CONTACT_ROLE="Leitung",
+                                   SALUTATION_ALLOWED=True)
+    contact = json.loads(_writer_facts_json(name="Mara König", job=job, facts=[], reference_facts=[], draft="",
+                                            profile="", claims=verified))["contact_claims"]
+    assert contact == dict(CONTACT_VERIFIED=True, SALUTATION_ALLOWED=True, opening_line="Sehr geehrte Frau Beispiel,",
+                           CONTACT_NAME="Frau Beispiel", CONTACT_ROLE="Leitung")
