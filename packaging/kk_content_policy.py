@@ -170,6 +170,10 @@ ANALYSIS_EXCLUDES: tuple[str, ...] = (
     "numpy.polynomial",
     "numpy.f2py",
     "numpy.testing",
+    # Pillow comes with pypdf and Docpick (page images); nothing reads AVIF images, and its codec is 7.5 MB.
+    # Pillow imports it guarded, so without it only AVIF support is missing (tests/test_release_trim.py).
+    "PIL._avif",
+    "PIL.AvifImagePlugin",
     *UNUSED_TOOL_MODULES,
 )
 

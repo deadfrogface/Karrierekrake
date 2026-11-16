@@ -83,6 +83,29 @@ def test_the_numpy_parts_left_out_of_the_package_are_never_loaded():
     assert done.returncode == 0 and done.stdout.strip().endswith("ok"), done.stderr[-2000:]
 
 
+def test_pillow_reads_images_without_the_avif_codec_left_out_of_the_package():
+    """The AVIF codec (7.5 MB) is not packaged; Pillow, pypdf and Docpick must work as before without it."""
+    import subprocess
+    import sys
+
+    p = policy()
+    assert {"PIL._avif", "PIL.AvifImagePlugin"} <= set(p.ANALYSIS_EXCLUDES)
+    code = (
+        "import io, sys\n"
+        "sys.modules['PIL._avif'] = None\n"
+        "sys.modules['PIL.AvifImagePlugin'] = None\n"
+        "from PIL import Image\n"
+        "Image.init()\n"
+        "for fmt in ('PNG', 'JPEG'):\n"
+        "    buf = io.BytesIO(); Image.new('RGB', (4, 3), 'red').save(buf, fmt); buf.seek(0)\n"
+        "    assert Image.open(buf).size == (4, 3)\n"
+        "import pypdf, core.cv_extract, core.cv_docpick_import\n"
+        "print('ok')\n"
+    )
+    root = __import__("pathlib").Path(__file__).resolve().parents[1]
+    done = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0 and done.stdout.strip().endswith("ok"), done.stderr[-2000:]
+
 
 def test_unused_qt_and_duplicate_llama_libraries_stay_out_of_the_linux_package():
     p = policy()
