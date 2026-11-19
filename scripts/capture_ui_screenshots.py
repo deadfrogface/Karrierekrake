@@ -77,7 +77,7 @@ def main() -> int:
         for name, key in NAMES:
             window._navigate(window._page_index[key])
             app.processEvents()
-            page = window.stack.currentWidget()
+            window.stack.currentWidget()
             # Grab the whole window for consistent chrome (sidebar + content)
             pix = window.grab()
             target = OUT / name

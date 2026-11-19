@@ -22,7 +22,7 @@ from core.contacts.models import (
     SOURCE_PRIORITY,
     SourceType,
 )
-from core.models import Job, utc_now_iso
+from core.models import Job
 
 logger = logging.getLogger("karrierekrake.contacts")
 

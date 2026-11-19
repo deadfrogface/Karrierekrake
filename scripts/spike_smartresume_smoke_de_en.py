@@ -307,7 +307,7 @@ def main() -> int:
     passed_checks = 0
     for doc in man["documents"]:
         data = json.loads((OUT / f"{doc['id']}.json").read_text())
-        ev = data.get("eval", {})
+        data.get("eval", {})
         # recompute detailed
         pred = data.get("filtered") or {}
         gt = gt_all[Path(doc["path"]).name]

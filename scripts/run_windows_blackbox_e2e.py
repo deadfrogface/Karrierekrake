@@ -115,7 +115,7 @@ def _write_md(payload: dict) -> None:
         f"{'YES' if payload['real_product_acceptance_ready'] else 'NO'}",
         f"- Journey: `{journey.get('status')}`",
         f"- Provider matrix: `{matrix.get('status')}`",
-        f"- Synthetic offline suite: **SEPARATE** (`tests/e2e`) — not acceptance",
+        "- Synthetic offline suite: **SEPARATE** (`tests/e2e`) — not acceptance",
         "",
         "## Environment",
         "",

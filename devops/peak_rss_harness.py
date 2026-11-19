@@ -22,7 +22,6 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from core.hardware_peak_gate import (
-    HARD_PEAK_RSS_BYTES,
     evaluate_peak,
     verdict_for_run,
 )

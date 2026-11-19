@@ -85,10 +85,8 @@ def process_parsed_email(
         if classification.category in {"noise", "review", "other"} or not has_hiring_context(
                 payload.get("subject") or "", payload.get("body_text") or ""):
             raise LookupError("no_hiring_context")
-        from core.config import load_config
         from guenther.service import get_guenther_service
 
-        cfg = load_config()
         # Günther writing assist is always on; get_guenther_service still no-ops if model missing.
         g = get_guenther_service(
             enabled=True,

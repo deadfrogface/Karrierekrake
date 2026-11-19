@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QMessageBox,
     QPushButton,
-    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -710,7 +709,6 @@ class ProfilePage(QWidget):
             else self._exp_limit
         )
         for entry in experiences[:exp_limit]:
-            block = QVBoxLayout()
             title = QLabel(_entry_title(entry))
             title.setObjectName("NextActionTitle")
             title.setWordWrap(True)

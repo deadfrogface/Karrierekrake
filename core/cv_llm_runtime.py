@@ -1409,7 +1409,8 @@ def _run_chat_completion_inprocess(
                 saved = {"ok": False}
 
                 def _store_fixed_part() -> None:
-                    saved["ok"] = llm_prompt_cache.save(llm, cache_path, fixed_ids)
+                    # Runs during the prefill below; ``llm`` is released only in the outer finally.
+                    saved["ok"] = llm_prompt_cache.save(llm, cache_path, fixed_ids)  # noqa: F821
 
                 # Stored only when this prompt starts with the whole fixed part and it was not loaded.
                 store = cache_path is not None and whole_fixed_part and restored < shared

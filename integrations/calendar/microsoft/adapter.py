@@ -18,7 +18,6 @@ from integrations.calendar_write import CalendarEventDraft
 from integrations.mail.microsoft.oauth_pkce import (
     TOKEN_ACCOUNT_CALENDAR,
     delete_ms_token,
-    load_ms_token,
 )
 from integrations.providers.enums import CalendarProvider, ProviderError
 

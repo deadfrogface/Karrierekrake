@@ -21,7 +21,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from core.cv_llm_runtime import CV_MODEL_REL, CV_MODEL_SHA256
+from core.cv_llm_runtime import CV_MODEL_REL
 
 INSTALL_TXT = """Karrierekrake — Windows-Paket
 

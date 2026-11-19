@@ -6,7 +6,6 @@ from core.security.diskcache_guard import guard_diskcache
 
 guard_diskcache()
 
-import json
 import time
 from pathlib import Path
 from typing import Any
@@ -157,12 +156,6 @@ class LlamaCppProvider(LocalAIProvider):
                 provider_id=self.provider_id,
                 model_id=self._model_id,
             )
-        prompt = (
-            f"<|system|>\n{request.system}\n"
-            f"<|trusted|>\n{request.trusted}\n"
-            f"<|untrusted|>\n{request.untrusted}\n"
-            f"<|assistant|>\n"
-        )
         t0 = time.perf_counter()
         try:
             kwargs: dict[str, Any] = {

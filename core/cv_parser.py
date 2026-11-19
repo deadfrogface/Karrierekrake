@@ -20,7 +20,6 @@ from core.config import (
     QualificationsConfig,
     parse_qualifications,
 )
-from core.cv_extract import extract_text
 from core.licence_words import LEADING_CLASS_PREFIX_PATTERN
 from core.cv_sections import (
     is_document_title as _is_document_title,
@@ -2582,7 +2581,7 @@ _COUNTRY_TOKEN = (
 # Latin-1 + Latin Extended-A/B cover PL/CZ/SI/SE/DK/FR accented letters.
 _CITY_CHARS = r"A-Za-zÀ-ÖØ-öø-ÿ\u0100-\u024FÄÖÜäöüß\(\)"
 # Optional street prefix so city-only headers ("1234 City | AT", "350 02 City | CZ") match.
-_STREET_OPT = rf"(?:(?P<street>.+?)\s*[|,]?\s*)?"
+_STREET_OPT = r"(?:(?P<street>.+?)\s*[|,]?\s*)?"
 _POSTAL_DE = re.compile(
     rf"{_STREET_OPT}(?P<plz>\d{{5}})\s+(?P<city>[{_CITY_CHARS}][{_CITY_CHARS}\-\s']*?)"
     rf"(?:\s*[,|·]\s*(?P<country>{_COUNTRY_TOKEN}))?"

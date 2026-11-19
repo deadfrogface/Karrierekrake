@@ -8,10 +8,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
-import resource
-import subprocess
-import sys
 import time
 import urllib.error
 import urllib.parse
@@ -31,7 +27,7 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 def proc_tree_rss_kb(pid: int) -> int:
     """Sum RSS of pid + descendants from /proc (kB)."""
     try:
-        children = Path(f"/proc/{pid}/task")
+        Path(f"/proc/{pid}/task")
         pids = {pid}
         # BFS via /proc/*/status PPid
         for p in Path("/proc").iterdir():

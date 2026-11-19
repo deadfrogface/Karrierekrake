@@ -476,7 +476,7 @@ def test_reschedule_after_conflict(old_busy_end, new_text):
     prefs = _prefs(buffer_before_minutes=0, buffer_after_minutes=0)
     # First proposal collides with full-day busy Tue
     busy = [TimeWindow(_aware(2026, 9, 15, 8, 0), _aware(2026, 9, 15, old_busy_end, 0))]
-    first = propose_ranked_slots(
+    propose_ranked_slots(
         "Dienstag zwischen 9 und 12 Uhr",
         prefs=prefs,
         freebusy=MockFreeBusyProvider(busy),

@@ -9,7 +9,7 @@ rejected — only company+title and URL identities.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from core.deduplicator import company_key, title_key
 from core.lifecycle import KNOWN_SUPPRESS_STATUSES

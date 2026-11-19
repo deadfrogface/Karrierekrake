@@ -34,7 +34,6 @@ from core.geo_dataset import (
 )
 from core.geo_postal_index import PostalIndex
 from core.geo_normalize import (
-    DACH_COUNTRY_CODES,
     LOCAL_GEO_COUNTRY_CODES,
     NormalizedPlace,
     ResolutionStatus,

@@ -143,7 +143,7 @@ def main() -> int:
                 # "name","pid","session","session#","mem"
                 parts = [p.strip().strip('"') for p in out.split(",")]
                 if len(parts) >= 5:
-                    mem = parts[4].replace(".", "").replace(",", "").replace(" K", "").replace("k", "")
+                    parts[4].replace(".", "").replace(",", "").replace(" K", "").replace("k", "")
                     # German tasklist uses "156.815 K" style
                     digits = "".join(ch for ch in parts[4] if ch.isdigit())
                     if digits:

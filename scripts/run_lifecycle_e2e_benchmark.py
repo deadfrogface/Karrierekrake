@@ -14,7 +14,6 @@ from integrations.email_associate import associate_email
 from integrations.email_classify import classify_email
 from tests.lifecycle_e2e.gates import GateCounters, record_false_rejection
 from tests.lifecycle_e2e.loader import (
-    FIXTURE_DIR,
     load_association_scenarios,
     load_calendar_cases,
     load_full_lifecycles,
@@ -29,7 +28,6 @@ from tests.lifecycle_e2e.report import (
     BenchmarkReport,
     CorpusCounts,
     evaluate_acceptance,
-    sha256_file,
 )
 
 

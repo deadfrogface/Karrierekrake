@@ -354,7 +354,7 @@ def test_existing_intent_not_overwritten_by_legacy(tmp_path: Path):
     )
     save_config(cfg, **paths)
     # Corrupt dual-write jobs to differ
-    text = paths["profile_path"].read_text(encoding="utf-8")
+    paths["profile_path"].read_text(encoding="utf-8")
     # reload should keep Neu from search_intent
     loaded = load_config(**paths, root=tmp_path, strip_placeholders=False)
     assert loaded.profile.search_intent.target_roles == ["Neu"]

@@ -102,7 +102,7 @@ def main() -> None:
     median = _percentile(samples_ns, 0.50) / 1000.0
     p95 = _percentile(samples_ns, 0.95) / 1000.0
     total_us = sum(samples_us)
-    print(f"note=VM, nicht i3")
+    print("note=VM, nicht i3")
     print(f"seed={SEED} n={N}")
     print(f"median_us={median:.1f}")
     print(f"p95_us={p95:.1f}")

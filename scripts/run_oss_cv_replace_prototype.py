@@ -376,7 +376,7 @@ def _score_side(
     by_lang_rows: dict[str, list[FactResult]] = {"de": [], "en": []}
 
     for meta in docs_meta:
-        doc_id = meta["id"]
+        meta["id"]
         path = meta["path"]
         fname = Path(path).name
         lang = meta["lang"]

@@ -168,7 +168,6 @@ def main() -> int:
     gate_bytes = int(CV_IMPORT_PEAK_RSS_BYTES_MAX)
     gate_mb = float(CV_IMPORT_PEAK_RSS_MB_MAX)
     # Honest CV-path peak = combined import + LLM server (MiB from /proc)
-    measured_mb = combined_peak
     measured_bytes = int(round(combined_peak * 1024 * 1024))
     passed = measured_bytes <= gate_bytes and ok and err is None
 
@@ -231,8 +230,8 @@ def main() -> int:
             [
                 "# Peak-RSS (informational Agent-VM — NOT ship evidence)",
                 "",
-                f"- **Target (ship):** Intel Core i3 (11th gen), 8 GB RAM Windows + Job Object",
-                f"- **Gate:** ≤ **3_300_000_000 bytes** (hard fail above) — RETIRED_NOT_A_PASS soft 12 GB obsolete",
+                "- **Target (ship):** Intel Core i3 (11th gen), 8 GB RAM Windows + Job Object",
+                "- **Gate:** ≤ **3_300_000_000 bytes** (hard fail above) — RETIRED_NOT_A_PASS soft 12 GB obsolete",
                 f"- **PDF:** `{pdf.relative_to(ROOT)}`",
                 f"- **Import process Peak RSS:** {self_peak:.1f} MiB",
                 f"- **llama.cpp server Peak RSS:** {llama_peak:.1f} MiB",

@@ -19,7 +19,6 @@ from integrations.mail.contracts import (
 from integrations.mail.microsoft.oauth_pkce import (
     TOKEN_ACCOUNT_MAIL,
     delete_ms_token,
-    load_ms_token,
 )
 from integrations.providers.enums import MailProvider, ProviderError
 

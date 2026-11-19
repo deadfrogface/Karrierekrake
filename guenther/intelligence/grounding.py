@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
@@ -21,7 +21,7 @@ from guenther.intelligence.errors import (
     ValidatorError,
     make_error,
 )
-from guenther.intelligence.evidence import EvidenceKind, EvidenceStore
+from guenther.intelligence.evidence import EvidenceStore
 
 
 class GroundingStatus(str, Enum):

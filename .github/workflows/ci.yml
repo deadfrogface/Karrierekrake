@@ -267,6 +267,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-compile -c constraints-runtime.txt -r requirements-ci.txt
+      - name: Lint (ruff - syntax errors, unused and undefined names)
+        run: |
+          python -m pip install ruff==0.17.5
+          python -m ruff check . --output-format github
       - name: Salary / profile / pause / pipeline / dry-run / sources / search / deletion
         env:
           QT_QPA_PLATFORM: offscreen

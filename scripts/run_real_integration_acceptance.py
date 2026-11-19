@@ -126,7 +126,6 @@ def run() -> dict:
     try:
         from integrations.providers.connection_probe import (
             ConnectionState,
-            ProbeResult,
             clear_probe_cache,
         )
         from integrations.providers.diagnostics import DiagStage as DS

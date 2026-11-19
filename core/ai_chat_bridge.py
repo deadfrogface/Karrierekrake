@@ -6,7 +6,6 @@ The user manually submits the prompt and pastes the result back.
 from __future__ import annotations
 
 import re
-from urllib.parse import urlparse
 
 CHAT_URLS = {
     "chatgpt": "https://chatgpt.com/",

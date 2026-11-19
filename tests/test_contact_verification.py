@@ -449,7 +449,7 @@ def test_e2e_discovery_verification_plan_cover_only_verified():
         source=SourceType.COMPANY_CAREER_PAGE.value,
         email="company.recruiter@corp.example.com",
     )
-    discovery = DiscoveryResult(
+    DiscoveryResult(
         status=DiscoveryStatus.FOUND.value,
         candidates=[strong, weak],
         job_id="e2e-1",

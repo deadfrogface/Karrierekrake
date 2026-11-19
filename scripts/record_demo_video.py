@@ -11,7 +11,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,7 +122,7 @@ def main() -> int:
         QTimer.singleShot(delays_ms[i], step)
 
     QTimer.singleShot(800, step)
-    code = app.exec()
+    app.exec()
     try:
         ff.wait(timeout=60)
     except Exception:

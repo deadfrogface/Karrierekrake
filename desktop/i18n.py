@@ -1939,7 +1939,6 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "cv_import.progress_preflight": "Checking local analysis…",
         "cv_import.progress_pdf": "Reading PDF…",
         "cv_import.progress_model": "Analyzing CV…",
-        "cv_import.cancelled": "Cancelled.",
         "btn.reset_profile": "Reset profile",
         "settings.general": "General",
         "settings.appearance": "Appearance",

@@ -754,7 +754,7 @@ def test_wipe_creates_backup_hint(tmp_path: Path, monkeypatch):
 
 
 def test_hypothesis_normalize_text_roundtrip_ops():
-    hypothesis = pytest.importorskip("hypothesis")
+    pytest.importorskip("hypothesis")
     from hypothesis import given, strategies as st
 
     @given(st.one_of(st.none(), st.text(max_size=40)))
@@ -773,7 +773,7 @@ def test_hypothesis_normalize_text_roundtrip_ops():
 
 
 def test_hypothesis_set_clear_persist(tmp_path: Path):
-    hypothesis = pytest.importorskip("hypothesis")
+    pytest.importorskip("hypothesis")
     from hypothesis import given, settings, strategies as st
 
     alphabet = "abcdefghijklmnopqrstuvwxyzäöüßÄÖÜ "

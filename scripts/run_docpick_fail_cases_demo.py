@@ -47,7 +47,6 @@ def _run_case(name: str, fn) -> dict:
 def main() -> int:
     from core.cv_docpick_import import (
         CV_IMPORT_PEAK_RSS_BYTES_MAX,
-        CvImportError,
         _enforce_peak_rss,
         _enforce_timeout,
         cv_path_peak_rss_bytes,

@@ -197,7 +197,7 @@ def evaluate(parsed: dict[str, Any], exp: dict[str, Any]) -> list[dict[str, Any]
     if _is_absent(exp.get("TELEFON")):
         # Must not invent a real phone — date pollution counts as fail
         phones = parsed.get("phones") or []
-        real = [p for p in phones if _digits(p) and not re.search(r"\d{2}[./]\d{2}", p)]
+        [p for p in phones if _digits(p) and not re.search(r"\d{2}[./]\d{2}", p)]
         # Allow empty; fail if we have phone-like that isn't from PDF when absent
         # Soft: any phone when expected absent is invent
         if phones and any(re.search(r"\+\d|\d{3,}", p) and "/" not in p for p in phones):

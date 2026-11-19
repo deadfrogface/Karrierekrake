@@ -272,7 +272,7 @@ def score_side(label: str, pred_dir: Path, gt: dict[str, dict[str, Any]]) -> dic
         # prepare_gt expects holdout-ish shape; use flat scorer fields
         g = prepare_gt_for_scorer(g_raw.get("_scorer_flat") or g_raw)
         # evidence text from PDF extract if available
-        text_path = PRED_ROOT / f"text_{fname}.sha256"
+        PRED_ROOT / f"text_{fname}.sha256"
         pdf = CV_DIR / fname
         text = ""
         if pdf.exists():
@@ -303,7 +303,6 @@ def score_side(label: str, pred_dir: Path, gt: dict[str, dict[str, Any]]) -> dic
         if c["status"] == "hallucinated" and str(c.get("kind") or "").startswith("invented_")
     ]
     # text-ground check for invented
-    grounded = 0
     ungrounded = 0
     for c in invented:
         # rough: if we have no text skip

@@ -7,10 +7,9 @@ Does NOT modify expected_results_full.json.
 from __future__ import annotations
 
 import itertools
-import json
 import re
 from collections import defaultdict
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 

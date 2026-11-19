@@ -19,7 +19,6 @@ from typing import Any
 from core.contacts.classify import is_generic_mailbox
 from core.contacts.models import (
     ContactCandidate,
-    ContactEvidence,
     ContactKind,
     DiscoveryResult,
     SourceType,

@@ -7,7 +7,6 @@ Writes under artifacts/det_candidate_regression/ only.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import resource
 import sys

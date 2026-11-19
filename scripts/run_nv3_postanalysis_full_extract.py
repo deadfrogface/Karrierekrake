@@ -38,7 +38,7 @@ def _peak_rss_mb() -> float:
 
 def main() -> int:
     os.environ.setdefault("KARRIEREKRAKE_CV_LLM_BASE", "http://127.0.0.1:8765/v1")
-    from core.cv_docpick_import import CvImportError, DEFAULT_LLM_BASE, DEFAULT_MODEL, import_cv_docpick
+    from core.cv_docpick_import import DEFAULT_LLM_BASE, DEFAULT_MODEL, import_cv_docpick
 
     assert FROZEN_DIR.is_dir(), "frozen preds must remain untouched"
     OUT.mkdir(parents=True, exist_ok=True)
