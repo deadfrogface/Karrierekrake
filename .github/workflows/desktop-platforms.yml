@@ -147,6 +147,11 @@ jobs:
       - name: Remove duplicate macOS collection after bundling
         if: runner.os == 'macOS'
         run: rm -rf dist/Karrierekrake
+      - name: Package size by folder and file
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then package=dist/Karrierekrake.app; else package=dist/Karrierekrake; fi
+          python scripts/package_size_report.py --package "$package" --out native-release/package-size.json
       - name: Actual native binary smoke and offline DE/EN import
         timeout-minutes: 33
         run: python scripts/ci_native_acceptance.py --exe ${{ matrix.exe }} --out native-release/acceptance.json --model vendor/cv_model/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf ${{ matrix.acceptance_flags }}

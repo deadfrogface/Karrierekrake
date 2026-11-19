@@ -125,6 +125,8 @@ jobs:
           if ($subsystem -ne 2) { Write-Error "EXE subsystem=$subsystem (expected 2=WINDOWS_GUI / noconsole)"; exit 1 }
           Write-Host "EXE subsystem=WINDOWS_GUI (noconsole) OK"
         shell: pwsh
+      - name: Package size by folder and file
+        run: python scripts/package_size_report.py --package dist/Karrierekrake --out artifacts/package-size.json
       - name: EXE reads physical cores via psutil
         shell: pwsh
         run: |

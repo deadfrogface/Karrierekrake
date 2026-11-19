@@ -964,6 +964,18 @@ _LLM_STEP_TIMING = frozenset({"", "llama_perf_context", "phase_clock"})
 _last_llm_step: dict[str, Any] = _blank_llm_step()
 
 
+_llm_totals: dict[str, float] = {"calls": 0, "load_s": 0.0, "prompt_eval_s": 0.0, "gen_s": 0.0}
+
+
+def llm_totals() -> dict[str, float]:
+    """Running totals over every in-process completion in this process (calls, load, prompt, generation).
+
+    A task that needs several completions (a letter that is checked and shortened) shows here what the
+    timings of the last completion alone do not.
+    """
+    return dict(_llm_totals)
+
+
 def last_llm_step_metrics() -> dict[str, Any]:
     """Copy of the timings from the last in-process completion in this process."""
     return dict(_last_llm_step)
@@ -972,6 +984,14 @@ def last_llm_step_metrics() -> dict[str, Any]:
 def _publish_llm_step(step: dict[str, Any]) -> None:
     global _last_llm_step
     _last_llm_step = public_llm_step(step)
+    try:
+        _llm_totals["calls"] += 1
+        _llm_totals["load_s"] = round(_llm_totals["load_s"] + float(step.get("_load_s") or 0.0), 3)
+        _llm_totals["prompt_eval_s"] = round(
+            _llm_totals["prompt_eval_s"] + float(_last_llm_step.get("prompt_eval_s") or 0.0), 3)
+        _llm_totals["gen_s"] = round(_llm_totals["gen_s"] + float(_last_llm_step.get("gen_s") or 0.0), 3)
+    except (TypeError, ValueError, AttributeError):
+        pass
 
 
 def _safe_token(text: str, *, limit: int) -> str:
@@ -1266,7 +1286,10 @@ def _run_chat_completion_inprocess(
     from core.cv_docpick_import import CvImportError, note_import_progress
     from core.local_model_lock import hold_production_model
 
+    import time as _load_clock
+
     with hold_production_model(role="cv_import", timeout_s=90.0):
+        load_t0 = _load_clock.perf_counter()
         llm, load_log = _construct_llama(
             Llama,
             model_path=str(model_path),
@@ -1276,6 +1299,7 @@ def _run_chat_completion_inprocess(
             n_batch=512,
             verbose=False,
         )
+        obs["_load_s"] = _load_clock.perf_counter() - load_t0
         try:
             from core.local_chat_template import configure_non_thinking_chat
             configure_non_thinking_chat(llm)
