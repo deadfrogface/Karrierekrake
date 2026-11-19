@@ -45,8 +45,9 @@ Quellen: `docs/project/PR144_P_NICHT_MACHBAR.md` (P01–P32), `docs/project/PR14
 - [ ] Datenschutz: Verantwortlichen, Empfänger, Rechtsgrundlagen und Löschfristen festlegen (P08, P09)
 - [ ] Entscheiden: automatische Update-Prüfung und Kartendaten-Download ohne Nachfrage oder mit Opt-in (P32)
 - [ ] Freigegebene Texte auf die Website stellen; erst danach den Verkauf einschalten
-- [ ] Eigene Lizenz (EULA) freigeben und damit `LICENSE` und den Kopf von `NOTICE` ersetzen. Beide nennen noch
-      GPL-3.0, obwohl der GPL-Code entfernt ist (`docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md`, Nachtrag 21.10.)
+- [ ] In `LICENSE` und `NOTICE` (seit PR #216 „Alle Rechte vorbehalten“) deinen vollständigen Namen bzw. die Firma
+      als Rechteinhaber eintragen
+- [ ] Endnutzer-Lizenz (EULA) für Käufer freigeben und anwaltlich prüfen lassen
 
 ## 6. Sicherheit und Einstufung
 
