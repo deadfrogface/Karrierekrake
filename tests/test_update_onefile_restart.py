@@ -41,6 +41,10 @@ else:
     repo = Path(__file__).resolve().parents[1]
     subprocess.run([sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean',
                     '--onefile', '--name', 'Karrierekrake', '--paths', str(repo),
+                    # The fixture runs only launch_installer. Without these two, PyInstaller follows the lazy
+                    # imports of core.app_updates into the whole AI service (about 2,900 modules, 1.5-3 min
+                    # on a Windows runner) instead of about 350 modules in seconds.
+                    '--exclude-module', 'guenther', '--exclude-module', 'requests',
                     '--distpath', str(tmp_path / 'dist'), '--workpath', str(tmp_path / 'build'),
                     '--specpath', str(tmp_path), str(source)], check=True,
                    timeout=180)
