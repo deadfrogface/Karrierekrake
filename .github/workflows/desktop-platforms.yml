@@ -210,6 +210,8 @@ jobs:
           sudo apt-get install -y libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-xinput0
           xvfb-run -a python scripts/ci_native_gui_startup.py --exe ${{ matrix.exe }} --platform xcb --out native-release/gui-startup-xcb.json
       - name: Packaged self-check (diskcache guard, TLS runtime, free base, 200 % scaling, update check)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/ci_package_selfcheck.py --exe ${{ matrix.exe }} --checks diskcache_guard,tls_runtime,free_base,scaling_200,update_check --out native-release/package-selfcheck.json
       - name: Packaged model setup (guard, real transfer, repeated use), then the new-user journey at 200 % (setup, CV import, search)
         timeout-minutes: 80

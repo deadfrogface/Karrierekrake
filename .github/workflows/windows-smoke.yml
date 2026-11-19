@@ -275,6 +275,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Packaged backup/restore failed" }
       - name: Packaged self-check (diskcache guard, TLS runtime, free base, 200 % scaling, update check)
         shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python scripts/ci_package_selfcheck.py --exe "$env:INSTALL_DIR/Karrierekrake.exe" --checks diskcache_guard,tls_runtime,free_base,scaling_200,update_check --out artifacts/package-selfcheck.json
           if ($LASTEXITCODE -ne 0) { throw "Packaged self-check failed" }

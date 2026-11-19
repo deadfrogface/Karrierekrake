@@ -234,12 +234,27 @@ def _github_rate_limited() -> bool:
         return False
 
 
+RELEASE_CHANNEL_ENV = "KARRIEREKRAKE_SELFCHECK_RELEASE_CHANNEL"
+
+
+def _release_channel_private() -> bool:
+    """True when the CI run established that the release repository is private.
+
+    GitHub answers 404 to an anonymous request for a private repository's releases, exactly like
+    for a missing one, so the packaged program cannot tell the two apart. The CI script asks GitHub
+    with its token and passes the answer in (see scripts/ci_package_selfcheck.py).
+    """
+    return os.environ.get(RELEASE_CHANNEL_ENV, "") == "private"
+
+
 def classify_update_mode(outcome: dict[str, Any] | None, *, finished: bool, managed: bool,
-                         platform: str, rate_limited: Callable[[], bool]) -> dict[str, Any]:
+                         platform: str, rate_limited: Callable[[], bool],
+                         channel_private: Callable[[], bool] = lambda: False) -> dict[str, Any]:
     """One update check (startup or manual) -> {"ok", "reason"}.
 
     Fails only on real errors: timeout, an error code (HTTP 4xx included,
-    except a 403 caused by the GitHub rate limit) or a release for another
+    except a 403 caused by the GitHub rate limit and a 404 while the release
+    repository is private: no public update channel exists yet) or a release for another
     platform. No newer release, a missing model and a standalone Windows
     install (no update-current.json, updates are manual by design) pass.
     """
@@ -254,6 +269,8 @@ def classify_update_mode(outcome: dict[str, Any] | None, *, finished: bool, mana
         code = outcome["code"]
         if code == "http_403" and rate_limited():
             return {"ok": True, "reason": "github_rate_limited", "code": code}
+        if code == "http_404" and channel_private():
+            return {"ok": True, "reason": "release_channel_private", "code": code}
         return {"ok": False, "reason": "error", "code": code}
     if outcome.get("wrong_platform"):
         return {"ok": False, "reason": "wrong_platform", "target": outcome.get("target")}
@@ -305,7 +322,8 @@ def check_update_check() -> dict[str, Any]:
             panel.check(quiet=quiet)
             finished = _wait(lambda: not panel.busy, 90)
             verdict = classify_update_mode(dict(outcome) or None, finished=finished, managed=panel.managed,
-                                           platform=sys.platform, rate_limited=_github_rate_limited)
+                                           platform=sys.platform, rate_limited=_github_rate_limited,
+                                           channel_private=_release_channel_private)
             results[mode] = {"finished": finished, "status": panel.status.text(), **verdict}
         panel._open_notes()
     finally:
@@ -318,6 +336,9 @@ def check_update_check() -> dict[str, Any]:
     # A tagged link is only possible when a release was found.
     found = any(r.get("reason", "").startswith("update_available") for r in results.values())
     notes_ok = reachable and ("/releases/tag/" in notes if found else "/releases" in notes)
+    if not reachable and _release_channel_private():
+        # The release page of a private repository is not public either; the link must still point there.
+        notes_ok = "/releases" in notes
     return {"ok": all(r["ok"] for r in results.values()) and notes_ok,
             "managed": panel.managed, "native": bool(panel.native), "checks": results,
             "release_notes_url": notes, "release_notes_reachable": reachable}
