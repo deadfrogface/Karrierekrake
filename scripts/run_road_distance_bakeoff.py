@@ -86,7 +86,7 @@ def proc_tree_rss_kb(pid: int) -> int:
 def http_get(url: str, timeout: float = 120.0) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers={"User-Agent": "Karrierekrake-Bakeoff/0.1"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310  # routing service URL from this benchmark
             return resp.status, resp.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read() if e.fp else b""

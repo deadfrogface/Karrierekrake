@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from core.security.url_open import open_url
 from integrations.providers.enums import ProviderError
 from integrations.secure_tokens import (
     KeyringUnavailable,
@@ -157,7 +158,7 @@ def exchange_code_pkce(
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with open_url(req, timeout=30) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
     except Exception as exc:
         log_stage(

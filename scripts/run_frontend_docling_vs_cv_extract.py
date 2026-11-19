@@ -40,12 +40,12 @@ CACHE = OUT / "llm_cache"
 MODELS = {
     "qwen": {
         "id": "qwen3.5-4b",
-        "path": Path("/tmp/karrierekrake-models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf"),
+        "path": Path("/tmp/karrierekrake-models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf"),  # nosec B108  # developer benchmark model path
     },
     "phi": {
         "id": "phi4-mini",
         "path": Path(
-            "/tmp/karrierekrake-models/phi4-mini/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf"
+            "/tmp/karrierekrake-models/phi4-mini/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf"  # nosec B108  # developer benchmark model path
         ),
     },
 }

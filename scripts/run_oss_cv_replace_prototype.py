@@ -298,8 +298,8 @@ def load_smartresume():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(str(MODEL_DIR), trust_remote_code=True)
-    model = AutoModelForCausalLM.from_pretrained(
+    tok = AutoTokenizer.from_pretrained(str(MODEL_DIR), trust_remote_code=True)  # nosec B615  # local model folder, no Hub download
+    model = AutoModelForCausalLM.from_pretrained(  # nosec B615  # local model folder, no Hub download
         str(MODEL_DIR),
         dtype=torch.float32,
         device_map="cpu",

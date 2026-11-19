@@ -659,7 +659,7 @@ def _post_revoke(token: str) -> None:
         headers={"Content-Type": "application/x-www-form-urlencoded"},
         method="POST",
     )
-    with urlopen(req, timeout=10) as resp:  # noqa: S310 — fixed Google revoke endpoint
+    with urlopen(req, timeout=10) as resp:  # nosec B310  # fixed Google HTTPS endpoint; noqa: S310 — fixed Google revoke endpoint
         resp.read()
 
 

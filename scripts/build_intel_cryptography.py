@@ -27,7 +27,7 @@ def digest(path):
 
 def fetch_source(entry, destination):
     size, value = 0, hashlib.sha256()
-    with urlopen(entry['url'], timeout=90) as response, destination.open('xb') as output:
+    with urlopen(entry['url'], timeout=90) as response, destination.open('xb') as output:  # nosec B310  # pinned HTTPS source, SHA-256 checked
         while block := response.read(1024 * 1024):
             size += len(block)
             if size > entry['size']:

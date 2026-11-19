@@ -16,6 +16,7 @@ from guenther.provider import (
     ProviderStatus,
 )
 from guenther.validation import extract_json_object
+from core.security.url_open import open_url
 
 
 class OllamaProvider(LocalAIProvider):
@@ -35,7 +36,7 @@ class OllamaProvider(LocalAIProvider):
         try:
             assert_no_cloud_endpoint(self.base_url)
             req = urllib.request.Request(self.base_url + "/api/tags", method="GET")
-            with urllib.request.urlopen(req, timeout=2) as resp:
+            with open_url(req, allow_http=True, timeout=2) as resp:
                 if resp.status == 200:
                     self._status = ProviderStatus.MODEL_MISSING
                     return
@@ -56,7 +57,7 @@ class OllamaProvider(LocalAIProvider):
     def list_models(self) -> list[str]:
         try:
             req = urllib.request.Request(self.base_url + "/api/tags", method="GET")
-            with urllib.request.urlopen(req, timeout=3) as resp:
+            with open_url(req, allow_http=True, timeout=3) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             return [m.get("name", "") for m in data.get("models", []) if m.get("name")]
         except Exception:
@@ -113,7 +114,7 @@ class OllamaProvider(LocalAIProvider):
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=request.timeout_s) as resp:
+            with open_url(req, allow_http=True, timeout=request.timeout_s) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             text = (data.get("message") or {}).get("content") or ""
             parsed = extract_json_object(text)

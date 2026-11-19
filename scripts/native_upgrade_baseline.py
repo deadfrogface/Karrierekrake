@@ -57,7 +57,7 @@ def github_get(path, token):
     request = Request('https://api.github.com/repos/' + REPOSITORY + path,
                       headers={'Authorization': 'Bearer ' + token,
                                'Accept': 'application/vnd.github+json'})
-    with urlopen(request, timeout=60) as response:
+    with urlopen(request, timeout=60) as response:  # nosec B310  # GitHub API HTTPS URL
         return json.load(response)
 
 

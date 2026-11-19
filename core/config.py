@@ -29,7 +29,7 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
     with path.open(encoding="utf-8") as f:
-        data = yaml.load(f, Loader=_YAML_LOADER) or {}
+        data = yaml.load(f, Loader=_YAML_LOADER) or {}  # nosec B506  # SafeLoader (C variant when available)
     if not isinstance(data, dict):
         raise ValueError(f"Config must be a mapping: {path}")
     return data

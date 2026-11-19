@@ -22,7 +22,7 @@ def get_json(url):
     parsed = urlsplit(url)
     if parsed.scheme != 'https' or parsed.netloc != 'api.launchpad.net' or not parsed.path.startswith('/1.0/'):
         raise ValueError('unexpected_provenance_origin')
-    with urlopen(url, timeout=60) as response:
+    with urlopen(url, timeout=60) as response:  # nosec B310  # origin checked just above (https, api.launchpad.net)
         data = response.read(8 * 1024**2 + 1)
     if len(data) > 8 * 1024**2:
         raise ValueError('provenance_response_too_large')

@@ -18,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from core.security.url_open import open_url
 
 logger = logging.getLogger("karrierekrake.geo")
 
@@ -504,7 +505,7 @@ class GeoDatasetManager:
                         "User-Agent": "Karrierekrake-GeoDataset/1.0 (local desktop)"
                     },
                 )
-                with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                with open_url(req, timeout=timeout_s) as resp:
                     data = resp.read()
                 if url.endswith(".zip") or data[:2] == b"PK":
                     import zipfile

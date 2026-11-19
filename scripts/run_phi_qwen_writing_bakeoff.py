@@ -25,13 +25,13 @@ OUT = ROOT / "artifacts" / "one_model_dual_use" / "writing_bakeoff"
 PHI = Path(
     os.environ.get(
         "KARRIEREKRAKE_PHI_CV_MODEL",
-        "/tmp/karrierekrake-models/phi4-mini/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+        "/tmp/karrierekrake-models/phi4-mini/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",  # nosec B108  # developer benchmark model path
     )
 )
 QWEN = Path(
     os.environ.get(
         "KARRIEREKRAKE_CV_LLM_MODEL",
-        "/tmp/karrierekrake-models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf",
+        "/tmp/karrierekrake-models/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf",  # nosec B108  # developer benchmark model path
     )
 )
 

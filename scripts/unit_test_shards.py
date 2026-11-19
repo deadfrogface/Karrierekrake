@@ -140,7 +140,7 @@ def load_junit_cases(path: Path, known: set[str] | None = None) -> list[JunitCas
     ``nodeid`` property. ``build-durations`` still passes the collected set so
     historical JUnit files (no property) can be mapped.
     """
-    root = ET.parse(path).getroot()
+    root = ET.parse(path).getroot()  # nosec B314  # JUnit XML written by our own CI test run
     cases: list[JunitCase] = []
     for tc in root.findall(".//testcase"):
         classname = tc.get("classname") or ""

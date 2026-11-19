@@ -147,13 +147,9 @@ def resolve_cv_model_path() -> Path | None:
         candidates.append(root / CV_MODEL_FILENAME)
     except Exception:  # noqa: BLE001
         pass
-    candidates.extend(
-        [
-            Path.home() / ".cache" / "karrierekrake-models" / CV_MODEL_DIRNAME / CV_MODEL_FILENAME,
-            Path("/var/tmp") / "karrierekrake-models" / CV_MODEL_DIRNAME / CV_MODEL_FILENAME,
-            Path(os.sep) / "tmp" / "karrierekrake-models" / CV_MODEL_DIRNAME / CV_MODEL_FILENAME,  # noqa: S108
-        ]
-    )
+    # Only folders that belong to this user. A shared temp folder (/tmp, /var/tmp) is never searched:
+    # any other account on the machine could leave a crafted model file there.
+    candidates.append(Path.home() / ".cache" / "karrierekrake-models" / CV_MODEL_DIRNAME / CV_MODEL_FILENAME)
     for c in candidates:
         if c.is_file():
             return c

@@ -77,7 +77,7 @@ def _candidate_sources(explicit: Path | None) -> list[Path]:
     out.append(_ROOT / VENDOR_REL)
     out.extend(
         [
-            Path("/tmp/karrierekrake-models") / CV_MODEL_DIRNAME / CV_MODEL_FILENAME,
+            Path("/tmp/karrierekrake-models") / CV_MODEL_DIRNAME / CV_MODEL_FILENAME,  # nosec B108  # CI/developer model cache, never read by the app
             Path.home() / ".cache" / "karrierekrake-models" / CV_MODEL_DIRNAME / CV_MODEL_FILENAME,
         ]
     )
@@ -98,7 +98,7 @@ def _hf_auth_headers() -> dict[str, str]:
 def _download_one(url: str, part: Path) -> None:
     req = urllib.request.Request(url, headers=_hf_auth_headers())
     print(f"download: {url}", flush=True)
-    with urllib.request.urlopen(req, timeout=600) as resp:  # noqa: S310
+    with urllib.request.urlopen(req, timeout=600) as resp:  # nosec B310  # Hugging Face HTTPS URL; file hash checked; noqa: S310
         raw_size = getattr(resp, 'headers', {}).get('Content-Length', '')
         try:
             expected_size = int(raw_size)

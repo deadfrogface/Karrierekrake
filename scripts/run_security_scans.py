@@ -98,25 +98,13 @@ def run_pip_audit() -> int:
 
 
 def run_bandit() -> int:
+    """Gate: no finding of medium or high severity (medium or high confidence).
+
+    Every accepted pattern carries a ``# nosec <rule> - <reason>`` note at its line, so a new finding
+    fails the build instead of disappearing among known ones.
+    """
     targets = ["core", "guenther", "integrations", "search", "desktop", "scripts"]
     existing = [t for t in targets if (ROOT / t).exists()]
-    # Report medium+ for visibility
-    _run(
-        [
-            sys.executable,
-            "-m",
-            "bandit",
-            "-q",
-            "-r",
-            *existing,
-            "-ll",
-            "-ii",
-            "-c",
-            str(ROOT / ".bandit"),
-        ],
-        check=False,
-    )
-    # Gate: high severity only
     try:
         _run(
             [
@@ -126,7 +114,7 @@ def run_bandit() -> int:
                 "-q",
                 "-r",
                 *existing,
-                "-lll",
+                "-ll",
                 "-ii",
                 "-c",
                 str(ROOT / ".bandit"),

@@ -1073,13 +1073,11 @@ class Database:
             JobStatus.APPLYING.value,
         )
         placeholders = ",".join("?" for _ in prior_statuses)
-        rows = conn.execute(
-            f"""
-            SELECT id, status, url, application_url, company, title FROM jobs
-            WHERE status IN ({placeholders})
-            """,
-            prior_statuses,
-        ).fetchall()
+        query = (  # nosec B608  # only '?' placeholders are interpolated
+            "SELECT id, status, url, application_url, company, title FROM jobs "
+            f"WHERE status IN ({placeholders})"
+        )
+        rows = conn.execute(query, prior_statuses).fetchall()
         applied_ids: set[str] = set()
         blocked_urls: set[str] = set()
         blocked_pairs: set[tuple[str, str]] = set()
@@ -2136,7 +2134,7 @@ class Database:
     def count_unrelated_emails(self) -> int:
         with self.connection() as conn:
             return int(conn.execute(
-                f"SELECT COUNT(*) FROM email_messages WHERE {self.UNRELATED_MAIL_SQL}").fetchone()[0])
+                f"SELECT COUNT(*) FROM email_messages WHERE {self.UNRELATED_MAIL_SQL}").fetchone()[0])  # nosec B608  # constant SQL fragment
 
     def list_inbox_emails(self, *, limit: int = 200, query: str = "", category: str = "",
                           relevant_only: bool = False) -> list[dict[str, Any]]:
@@ -2154,11 +2152,12 @@ class Database:
         where = "WHERE " + " AND ".join(clauses) if clauses else ""
         parameters.append(int(limit))
         with self.connection() as conn:
-            rows = conn.execute(
-                f"""SELECT * FROM email_messages {where}
-                ORDER BY CASE WHEN association_status IN ('ambiguous', 'review_required') THEN 0 ELSE 1 END,
-                  COALESCE(NULLIF(received_at, ''), created_at) DESC
-                LIMIT ?""", parameters).fetchall()
+            query = (  # nosec B608  # fixed clauses, values bound as parameters
+                f"SELECT * FROM email_messages {where} "
+                "ORDER BY CASE WHEN association_status IN ('ambiguous', 'review_required') THEN 0 ELSE 1 END, "
+                "COALESCE(NULLIF(received_at, ''), created_at) DESC LIMIT ?"
+            )
+            rows = conn.execute(query, parameters).fetchall()
         return [dict(row) for row in rows]
 
     def resolve_email_association(self, email_id: str, case_id: str) -> None:
@@ -2284,7 +2283,7 @@ class Database:
         values = list(updates.values()) + [reminder_id]
         with self.connection() as conn:
             conn.execute(
-                f"UPDATE followup_reminders SET {sets}, auto_send = 0 WHERE id = ?",
+                f"UPDATE followup_reminders SET {sets}, auto_send = 0 WHERE id = ?",  # nosec B608  # column names from a fixed allow list
                 values,
             )
 

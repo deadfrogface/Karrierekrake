@@ -24,7 +24,7 @@ from scripts.run_road_distance_bakeoff import brouter_route, haversine_km, proc_
 ROOT = Path(__file__).resolve().parents[1]
 PAIRS = ROOT / "artifacts" / "road_distance_bakeoff" / "PAIRS_30.json"
 OUT_DIR = ROOT / "artifacts" / "road_distance_bakeoff"
-RUNTIME = Path(os.environ.get("KARRIEREKRAKE_BROUTER_DIR", "/tmp/kk_brouter_runtime"))
+RUNTIME = Path(os.environ.get("KARRIEREKRAKE_BROUTER_DIR", "/tmp/kk_brouter_runtime"))  # nosec B108  # developer measurement default, overridable
 
 
 def _kill_port(port: int) -> None:
