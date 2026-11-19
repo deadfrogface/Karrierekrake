@@ -12,7 +12,7 @@ from apply.detector import ATSDetector, ats_coverage_bucket
 from apply.manager import ApplicationManager
 from core.known_jobs import should_suppress_as_new
 from browser.browser_manager import BrowserManager
-from core.cancel import register_executor, unregister_executor
+from core.cancel import cancel_active_searches, register_executor, unregister_executor  # noqa: F401 - re-exported for callers of app.main
 from core.config import AppConfig, load_config
 from core.database import Database
 from core.deduplicator import deduplicate
