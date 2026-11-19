@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from core.database import Database
-from core.models import Job, JobStatus, utc_now_iso
+from core.models import ApplicationRecord, Job, JobStatus, utc_now_iso
 
 
 DEMO_PROFILE = {
@@ -95,4 +95,20 @@ def seed_demo_database(db_path) -> int:
         )
         db.upsert_job(job)
         count += 1
+        if row["status"] in _DEMO_APPLICATION_STATUS:
+            db.save_application(ApplicationRecord(
+                id=f"demo-app-{i}",
+                job_id=job.id,
+                company=job.company,
+                position=job.title,
+                platform=row["source"],
+                status=_DEMO_APPLICATION_STATUS[row["status"]],
+            ))
     return count
+
+
+# Jobs of the demo set that already have an application, and the state shown for it.
+_DEMO_APPLICATION_STATUS = {
+    JobStatus.APPLIED.value: JobStatus.APPLIED.value,
+    JobStatus.NEEDS_REVIEW.value: JobStatus.NEEDS_REVIEW.value,
+}
