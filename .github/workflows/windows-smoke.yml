@@ -367,18 +367,10 @@ jobs:
           "@
           if ($LASTEXITCODE -ne 0) { throw "legacy migration assert failed" }
           & ".\scripts\ci_wait_exe_smoke.ps1" -ExePath $exe -LocalAppData $tmp.FullName -ExpectedDbSubstring $data
-      - name: Find prior successful Windows package
-        id: windows_baseline
+      - name: Download the newest released Windows package (the previous version)
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/native_upgrade_baseline.py --target Windows-Smoke --workflow windows-smoke.yml
-      - name: Download prior Windows package
-        uses: actions/download-artifact@v4
-        with:
-          name: Karrierekrake-Windows-Smoke
-          path: ${{ runner.temp }}/kk-windows-upgrade-baseline
-          run-id: ${{ steps.windows_baseline.outputs.run_id }}
-          github-token: ${{ github.token }}
+        run: python scripts/download_release_baseline.py --target windows --out "$env:RUNNER_TEMP/kk-windows-upgrade-baseline"
       - name: Installed Windows upgrade from the previous package with profile
         shell: pwsh
         run: |
@@ -390,13 +382,12 @@ jobs:
           $tmp = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\jhs-reset-$([guid]::NewGuid())"
           $env:LOCALAPPDATA = $tmp.FullName
           python scripts/ci_packaged_reset_check.py
-      - name: Upload EXE + metadata
+      - name: Upload reports (the package itself is not kept: storage quota of a private repository)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Karrierekrake-Windows-Smoke
           path: |
-            dist/Karrierekrake-Windows.zip
             dist/Karrierekrake-Windows.zip.json
             dist/build_metadata.txt
             dist/content_manifest.json
@@ -406,8 +397,7 @@ jobs:
             artifacts/search-deps.json
             build/release-compliance/*
           if-no-files-found: warn
-          compression-level: 0
-          retention-days: 14
+          retention-days: 3
       - name: Summary
         if: always()
         shell: pwsh

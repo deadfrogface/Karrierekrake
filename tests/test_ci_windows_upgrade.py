@@ -39,6 +39,6 @@ def test_failure_is_reported_not_raised(tmp_path):
 
 def test_windows_smoke_runs_the_upgrade_against_an_older_package():
     workflow = (ROOT / ".github" / "workflows" / "windows-smoke.yml").read_text(encoding="utf-8")
-    assert "native_upgrade_baseline.py --target Windows-Smoke --workflow windows-smoke.yml" in workflow
+    assert "download_release_baseline.py --target windows" in workflow
     assert "scripts/ci_windows_upgrade.py --old-zip" in workflow
     assert "actions: read" in workflow
