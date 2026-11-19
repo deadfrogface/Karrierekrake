@@ -1,4 +1,4 @@
-# Was Damiano selbst erledigen muss (Stand 13.11.2026)
+# Was Damiano selbst erledigen muss (Stand 19.11.2026)
 
 Diese Liste sammelt alles, was nur der Anbieter liefern oder entscheiden kann. Sie ist zum Abhaken gedacht, sobald
 das Programm fertig ist. Die Reihenfolge ist die empfohlene: jeder Block braucht die Blöcke davor.
@@ -45,6 +45,8 @@ Quellen: `docs/project/PR144_P_NICHT_MACHBAR.md` (P01–P32), `docs/project/PR14
 - [ ] Datenschutz: Verantwortlichen, Empfänger, Rechtsgrundlagen und Löschfristen festlegen (P08, P09)
 - [ ] Entscheiden: automatische Update-Prüfung und Kartendaten-Download ohne Nachfrage oder mit Opt-in (P32)
 - [ ] Freigegebene Texte auf die Website stellen; erst danach den Verkauf einschalten
+- [ ] Eigene Lizenz (EULA) freigeben und damit `LICENSE` und den Kopf von `NOTICE` ersetzen. Beide nennen noch
+      GPL-3.0, obwohl der GPL-Code entfernt ist (`docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md`, Nachtrag 21.10.)
 
 ## 6. Sicherheit und Einstufung
 
@@ -53,6 +55,10 @@ Quellen: `docs/project/PR144_P_NICHT_MACHBAR.md` (P01–P32), `docs/project/PR14
 - [ ] Person benennen, die eine ausgenutzte Lücke binnen 24 Stunden meldet, plus Vertretung
 - [ ] Einstufung „Standardprodukt“ aus `EINSTUFUNG_CRA_BFSG_2026-11-13.md` bestätigen lassen (P07)
 - [ ] Schriftlich festhalten, dass die Alpha nicht verkauft wird, solange das so ist
+- [ ] Öffentlichen Update-Kanal einrichten: Das Quell-Repo ist privat, deshalb bekommt die Update-Prüfung jedes
+      installierten Programms von GitHub „404“ (keine Updates). Empfohlen: ein öffentliches Repo nur für Releases
+      (z. B. `Karrierekrake-Releases`, ohne Quellcode), ein Token mit Schreibrecht darauf als Secret, und den
+      Release-Workflow dorthin veröffentlichen lassen. Danach `REPOSITORY` in `core/app_updates.py` umstellen
 
 ## 7. Barrierefreiheit
 
