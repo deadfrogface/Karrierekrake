@@ -36,7 +36,7 @@ jobs:
               if (!run || run.status !== 'completed' || run.conclusion !== 'success') return;
             }
             const {data: all} = await github.rest.actions.listWorkflowRunsForRepo({...repo, head_sha: sha, per_page: 100});
-            const windows = all.workflow_runs.filter(r => r.name === 'Publish component update' && r.event === 'workflow_run' && r.head_branch === 'main').sort((a,b) => b.id-a.id)[0];
+            const windows = all.workflow_runs.filter(r => r.name === 'Publish component update' && ['workflow_dispatch', 'workflow_run'].includes(r.event) && r.head_branch === 'main').sort((a,b) => b.id-a.id)[0];
             if (!windows || windows.status !== 'completed' || windows.conclusion !== 'success') return;
             core.setOutput('publish', 'true'); core.setOutput('sha', sha);
             core.setOutput('run', String(native.id)); core.setOutput('windows_run', String(windows.id));
