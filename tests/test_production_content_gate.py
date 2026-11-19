@@ -387,9 +387,18 @@ def test_tls_shared_libraries_are_not_hidden_python_modules():
     assert policy.filter_hiddenimports(modules) == []
 
 
-def test_distributed_project_license_contains_all_gpl3_sections():
-    import re
+def test_project_license_is_proprietary():
     text = (ROOT / 'LICENSE').read_text(encoding='utf-8')
+    assert 'Alle Rechte vorbehalten' in text and 'All rights reserved' in text
+    assert 'GNU GENERAL PUBLIC LICENSE' not in text
+    # The licence must not take away the right to replace Qt (LGPL-3.0 section 4 d).
+    assert 'LGPL-3.0' in text
+
+
+def test_shipped_gpl3_text_for_qt_contains_all_sections():
+    """The LGPL-3.0 chosen for Qt incorporates the GPL-3.0; its full text goes into THIRD_PARTY_NOTICES.txt."""
+    import re
+    text = (ROOT / 'packaging' / 'licenses' / 'GPL-3.0.txt').read_text(encoding='utf-8')
     sections = {int(value) for value in re.findall(r'^  (\d+)\. ', text, flags=re.MULTILINE)}
     assert sections == set(range(18))
     assert 'END OF TERMS AND CONDITIONS' in text

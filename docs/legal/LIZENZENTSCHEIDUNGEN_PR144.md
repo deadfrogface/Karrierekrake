@@ -23,6 +23,11 @@ Entscheidung offen für Widerspruch ist, steht das ausdrücklich dabei.
 > (GPL-2.0+ oder LGPL-3.0+, statisch in der Linux-Wheel von `curl_cffi`). JobSpy ist MIT-lizenziert; Endpunkt,
 > App-Schlüssel und Kartenaufbau stammen daraus, die Namensnennung steht in `NOTICE`.
 >
+> **Vollzogen am 2026-11-19:** `LICENSE` ist eine proprietäre Lizenz („Alle Rechte vorbehalten“), der Kopf von
+> `NOTICE` ebenso. Der GPL-3.0- und LGPL-3.0-Text, den Qt/PySide6 verlangt, wird weiter aus `packaging/licenses/` in
+> `THIRD_PARTY_NOTICES.txt` jedes Pakets geschrieben. Offen bleiben der Name des Rechteinhabers in `LICENSE` und
+> der Text der Endnutzer-Lizenz für Käufer.
+>
 > **Noch offen vor dem Wechsel:** der Text der eigenen Lizenz (EULA), den Damiano freigibt. Der Indeed-Client nutzt den App-Schlüssel und die App-Kennung von Indeed; ob das mit
 > den Nutzungsbedingungen von Indeed vereinbar ist, ist rechtlich ungeklärt (schon vor dem Wechsel so).
 

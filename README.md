@@ -245,9 +245,12 @@ Messungen, Recht und Projektverlauf.
 
 ## ⚖️ Lizenz
 
-Karrierekrake wird kommerziell unter einer **eigenen Lizenz** vertrieben. Der früher übernommene GPL-Code ist
-vollständig ersetzt; der Lizenztext für Endnutzer wird vor dem Verkauf festgelegt
-([`docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md`](docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md)).
-Mitgelieferte Fremdkomponenten und ihre Lizenzen: [`NOTICE`](NOTICE) und die `THIRD_PARTY_NOTICES.txt` jedes Pakets.
+**Proprietär – alle Rechte vorbehalten.** Karrierekrake darf ohne schriftliche Zustimmung des Rechteinhabers
+weder verändert noch veröffentlicht oder verkauft werden ([`LICENSE`](LICENSE)). Wer das Programm kauft, nutzt es
+nach der beim Kauf vereinbarten Endnutzer-Lizenz.
+
+Früher übernommener GPL-Code ist vollständig ersetzt ([`docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md`](docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md)).
+Mitgelieferte Fremdkomponenten behalten ihre eigenen Lizenzen: [`NOTICE`](NOTICE) und die `THIRD_PARTY_NOTICES.txt`
+jedes Pakets (darunter Qt/PySide6 unter LGPL-3.0).
 
 <p align="center"><sub>© 2026 Karrierekrake</sub></p>
