@@ -9,6 +9,7 @@ Der Einstieg in alle Dokumente von Karrierekrake. Oben steht, was heute gilt; un
 | 🏠 | [`../README.md`](../README.md) | Überblick, Installation, Messwerte |
 | 🖥️ | [`desktop-platforms.md`](desktop-platforms.md) | Windows, macOS, Linux: Pakete, Datenordner, Grenzen |
 | 🧠 | [`device-model-setup.md`](device-model-setup.md) | Wie der Assistent das passende KI-Modell wählt |
+| ☁️ | [`cloud-ai.md`](cloud-ai.md) | Optionale Cloud-Modelle (Grok, ChatGPT, Claude, Kimi) mit eigenem Schlüssel |
 | ⚡ | [`PERFORMANCE.md`](PERFORMANCE.md) | Gemessene Zeiten und Paketgrößen |
 
 ## 🏗️ Architektur und Produkt

@@ -348,6 +348,17 @@ class PrivacyLifecycleService:
         return DeleteResult(action="delete_oauth_tokens", ok=not residuals, verified=not residuals,
                             residuals=residuals, message="verification_failed" if residuals else "ok")
 
+    def delete_cloud_ai_settings(self) -> DeleteResult:
+        """The cloud model choice (provider, model, consent); its API keys go with delete_oauth_tokens."""
+        from core.platform_paths import user_data_dir
+        path = self.dirs.get("root", user_data_dir()) / "cloud_ai.json"
+        existed = path.exists()
+        path.unlink(missing_ok=True)
+        ok = not path.exists()
+        return DeleteResult(action="delete_cloud_ai_settings", ok=ok, verified=ok,
+                            removed=[str(path)] if existed else [],
+                            residuals=[] if ok else [str(path)], message="ok" if ok else "verification_failed")
+
     def delete_logs(self) -> DeleteResult:
         removed: list[str] = []
         logs = self.dirs.get("logs")
@@ -426,6 +437,7 @@ class PrivacyLifecycleService:
 
         steps = [
             self.delete_oauth_tokens(),
+            self.delete_cloud_ai_settings(),
             self.delete_mail_cache(),
             self.delete_calendar_cache(),
             self.delete_hr_contacts(),

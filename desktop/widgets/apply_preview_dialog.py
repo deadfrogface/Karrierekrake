@@ -539,10 +539,15 @@ class ApplyPreviewDialog(QDialog):
                 self.cover_edit.setPlainText(self._rewrite_previous_text)
             self._run_cover_guard()
             german = self._config.settings.language == "de"
-            self._guard_notice.setText(
-                "Der Entwurf konnte lokal nicht ausreichend ausformuliert und geprüft werden. Bitte die lokale Installation prüfen oder konkrete Tätigkeiten im Profil ergänzen."
-                if german else "The local draft could not be refined and verified. Check the local installation or add concrete responsibilities to your profile."
-            )
+            if str(result.reason).startswith("cloud_"):
+                from core.cloud_ai import CloudAiError
+                # The provider's answer (key, quota, network) in plain words; the previous text stays.
+                self._guard_notice.setText(str(CloudAiError(str(result.reason)[len("cloud_"):])))
+            else:
+                self._guard_notice.setText(
+                    "Der Entwurf konnte lokal nicht ausreichend ausformuliert und geprüft werden. Bitte die lokale Installation prüfen oder konkrete Tätigkeiten im Profil ergänzen."
+                    if german else "The local draft could not be refined and verified. Check the local installation or add concrete responsibilities to your profile."
+                )
             self._guard_notice.show()
             self._mark_check_needed()
         else:
