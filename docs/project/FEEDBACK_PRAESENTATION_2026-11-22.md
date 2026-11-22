@@ -11,7 +11,7 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 4 | **Einstellungen exportieren und importieren** | Einstellungen → Daten & Datenschutz → „Einstellungen exportieren/importieren“ (JSON; ohne persönliche Daten, Konten, Pfade; Auto-Absenden nie importiert) | klein | ⭐⭐ | ✅ |
 | 5 | **Deutlicher Hinweis: Was kann es, was nicht** (Rechner-Anforderung, lokales Modell schwächer als ChatGPT) | Kasten „Was Karrierekrake kann – und was nicht“ im Einrichtungsassistenten (Schritt 1) und im Über-Dialog | klein | ⭐⭐⭐ | ✅ |
 | 6 | **Snapshot der Stellenanzeige** – nachlesbar, auch wenn sie offline genommen wird | Anzeige wird beim Speichern der Bewerbung festgehalten; Bewerbungsdetail → „Stellenanzeige“ (auch als PDF) | klein–mittel | ⭐⭐⭐ | ✅ |
-| 7 | **Teilzeit genau**: Stunden pro Woche, Tage, Spanne | nur Vollzeit/Teilzeit | mittel | ⭐⭐ | 📋 |
+| 7 | **Teilzeit genau**: Stunden pro Woche, Tage, Spanne | Suche → Konditionen: Stunden pro Woche (von–bis) und Arbeitstage; Passung liest Wochenstunden und Wochenendarbeit aus der Anzeige | mittel | ⭐⭐ | ✅ |
 | 8 | **Erweiterte Sucheinstellungen** | „Weitere Filter“ existiert | mittel | ⭐⭐ | 📋 |
 | 9 | **Vorlagen**: Anschreiben als Vorlage speichern, aus eigenem Anschreiben eine Vorlage machen | – | mittel | ⭐⭐ | 📋 |
 | 10 | **Unterschrift hochladen und einfügen** | – | mittel | ⭐⭐ | 📋 |

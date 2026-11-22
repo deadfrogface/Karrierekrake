@@ -39,7 +39,7 @@ from desktop.i18n import escape_mnemonic, tr
 from desktop.services import ConfigService
 from desktop.design_system.primitives import KkButton, ButtonVariant
 from desktop.widgets.scroll_page import wrap_scrollable
-from desktop.widgets.wheel_guard import IntentionalWheelDoubleSpinBox
+from desktop.widgets.wheel_guard import IntentionalWheelDoubleSpinBox, IntentionalWheelSpinBox
 
 
 class SearchCard(QFrame):
@@ -191,6 +191,34 @@ class SearchPage(QWidget):
         self.lbl_working_time = QLabel()
         cond_form.addRow(self.lbl_working_time, wt_row)
 
+        # Exact part-time: weekly hours (0 = no wish) and working days.
+        self.hours_min = IntentionalWheelSpinBox()
+        self.hours_max = IntentionalWheelSpinBox()
+        for box in (self.hours_min, self.hours_max):
+            box.setRange(0, 60)
+            box.setSuffix(" h")
+            box.setMinimumWidth(90)
+        self.lbl_hours_to = QLabel()
+        hours_row = QHBoxLayout()
+        hours_row.addWidget(self.hours_min)
+        hours_row.addWidget(self.lbl_hours_to)
+        hours_row.addWidget(self.hours_max)
+        hours_row.addStretch()
+        self.lbl_hours = QLabel()
+        cond_form.addRow(self.lbl_hours, hours_row)
+        self.day_boxes: dict[str, QCheckBox] = {}
+        days_row = QHBoxLayout()
+        days_row.setSpacing(8)
+        from core.working_hours import WEEKDAYS
+
+        for day in WEEKDAYS:
+            box = QCheckBox()
+            self.day_boxes[day] = box
+            days_row.addWidget(box)
+        days_row.addStretch()
+        self.lbl_days = QLabel()
+        cond_form.addRow(self.lbl_days, days_row)
+
         self.emp_permanent = QCheckBox()
         self.emp_temporary = QCheckBox()
         self.emp_contract = QCheckBox()
@@ -281,6 +309,15 @@ class SearchPage(QWidget):
         self.lbl_working_time.setText(tr("search.working_time"))
         self.full_time.setText(tr("full_time"))
         self.part_time.setText(tr("part_time"))
+        self.lbl_hours.setText(tr("search.weekly_hours"))
+        self.lbl_hours_to.setText(tr("search.hours_to"))
+        for box in (self.hours_min, self.hours_max):
+            box.setSpecialValueText(tr("search.hours_any"))
+            box.setToolTip(tr("search.weekly_hours_tip"))
+        self.lbl_days.setText(tr("search.work_days"))
+        for day, box in self.day_boxes.items():
+            box.setText(tr(f"search.day_{day}"))
+            box.setToolTip(tr("search.work_days_tip"))
         self.lbl_employment.setText(tr("search.employment_types"))
         self.emp_permanent.setText(tr("search.emp_permanent"))
         self.emp_temporary.setText(tr("search.emp_temporary"))
@@ -348,6 +385,12 @@ class SearchPage(QWidget):
         wt = {w.casefold() for w in (intent.working_time or [])}
         self.full_time.setChecked("full_time" in wt)
         self.part_time.setChecked("part_time" in wt)
+        employment = cfg.profile.employment
+        self.hours_min.setValue(int(getattr(employment, "weekly_hours_min", 0) or 0))
+        self.hours_max.setValue(int(getattr(employment, "weekly_hours_max", 0) or 0))
+        chosen_days = {str(d).lower()[:2] for d in (getattr(employment, "work_days", None) or [])}
+        for day, box in self.day_boxes.items():
+            box.setChecked(day in chosen_days)
 
         emp = {e.casefold() for e in (intent.employment_types or [])}
         self.emp_permanent.setChecked("permanent" in emp or "unbefristet" in emp)
@@ -468,6 +511,11 @@ class SearchPage(QWidget):
             emp.minimum_salary = float(intent.salary_min)
         emp.full_time = "full_time" in intent.working_time
         emp.part_time = "part_time" in intent.working_time
+        low, high = int(self.hours_min.value()), int(self.hours_max.value())
+        if low and high and low > high:
+            low, high = high, low
+        emp.weekly_hours_min, emp.weekly_hours_max = low, high
+        emp.work_days = [day for day, box in self.day_boxes.items() if box.isChecked()]
         emp.remote = intent.remote_mode == "remote"
         emp.hybrid = intent.remote_mode == "hybrid"
         emp.onsite = intent.remote_mode == "onsite"

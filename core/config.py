@@ -73,6 +73,10 @@ class EmploymentConfig:
     hybrid: bool = True
     onsite: bool = True
     minimum_salary: float | None = None
+    # Wished weekly hours (0 = no wish) and working days ("mo".."so"; empty = any day).
+    weekly_hours_min: int = 0
+    weekly_hours_max: int = 0
+    work_days: list[str] = field(default_factory=list)
 
 
 @dataclass
