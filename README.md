@@ -33,7 +33,7 @@
 - [⚡ Gemessen](#-gemessen)
 - [🔒 Datenschutz und Sicherheit](#-datenschutz-und-sicherheit)
 - [📦 Installation](#-installation)
-- [🧠 Lokale KI](#-lokale-ki)
+- [🧠 KI: lokal oder Cloud](#-ki-lokal-oder-cloud)
 - [🏗️ Aufbau](#️-aufbau)
 - [🧪 Qualitätssicherung](#-qualitätssicherung)
 - [🛠️ Entwicklung](#️-entwicklung)
@@ -113,7 +113,7 @@ Modellaufrufs mit. Hintergrund und Methode: [`docs/PERFORMANCE.md`](docs/PERFORM
 ## 🔒 Datenschutz und Sicherheit
 
 - 💻 **Alles lokal:** Profil, Bewerbungen und Mails liegen in einer SQLite-Datenbank im Benutzerordner.
-- 🧠 **KI ohne Cloud:** Lebenslauf und Anschreiben werden auf deinem Rechner verarbeitet. Nach dem einmaligen Modell-Download braucht das kein Internet.
+- 🧠 **KI ohne Cloud als Standard:** Lebenslauf und Anschreiben werden auf deinem Rechner verarbeitet. Nach dem einmaligen Modell-Download braucht das kein Internet. Ein Cloud-Modell nutzt Karrierekrake nur, wenn du es mit eigenem Schlüssel einrichtest und zustimmst.
 - 📵 **Keine Telemetrie**, kein Konto, keine Werbung.
 - 🔑 **Zugangsdaten** (Mail, Kalender) im Schlüsselbund des Betriebssystems, nie im Klartext.
 - 🧾 **Export und Löschen** aller eigenen Daten mit einem Klick (DSGVO Art. 15, 17, 20).
@@ -154,7 +154,27 @@ Plattform-Details: [`docs/desktop-platforms.md`](docs/desktop-platforms.md)
 
 ---
 
-## 🧠 Lokale KI
+## 🧠 KI: lokal oder Cloud
+
+**Standard: lokal.** Die KI läuft auf deinem Rechner, offline und ohne laufende Kosten.
+
+**Optional: Cloud-Modell mit eigenem API-Schlüssel** – Einstellungen → *KI-Anbieter wählen*:
+
+| Anbieter | Anbindung | Einsatz |
+|---|---|---|
+| 🤖 **Grok** (xAI) | OpenAI-kompatible API | Lebenslauf einlesen und/oder Anschreiben |
+| 💬 **ChatGPT** (OpenAI) | OpenAI-API | Lebenslauf einlesen und/oder Anschreiben |
+| ✳️ **Claude** (Anthropic) | offizielles Anthropic-SDK | Lebenslauf einlesen und/oder Anschreiben |
+| 🌙 **Kimi** (Moonshot AI) | OpenAI-kompatible API | Lebenslauf einlesen und/oder Anschreiben |
+
+- 🔑 Schlüssel im Schlüsselbund des Systems, nie in einer Datei; die Modellliste kommt live vom Anbieter.
+- ✋ Vor dem ersten Senden steht, **was** an **wen** geht; ohne Zustimmung geht nichts raus.
+- ✅ Die Prüfung auf erfundene Angaben läuft **immer lokal**, auch bei Cloud-Antworten.
+- 🗑️ „Nur lokal“ stoppt alles; „Alle Daten löschen“ entfernt auch Schlüssel und Auswahl.
+
+Details: [`docs/cloud-ai.md`](docs/cloud-ai.md)
+
+### Lokale Modelle
 
 | Modell | Datei | ab RAM | Einsatz |
 |---|---:|---:|---|
@@ -177,6 +197,7 @@ flowchart LR
     UI["🖥️ Desktop-Oberfläche<br/>PySide6 / Qt 6"] --> CORE["⚙️ core<br/>Profil, Matching, Bewerbungen"]
     CORE --> DB[("🗄️ SQLite<br/>lokal")]
     CORE --> AI["🧠 Lokale KI<br/>llama.cpp + Qwen"]
+    CORE -.->|optional, eigener Schlüssel| CLOUD(("☁️ Cloud-Modell<br/>Grok · ChatGPT · Claude · Kimi"))
     CORE --> SEARCH["🔎 search<br/>Jobquellen"]
     CORE --> INT["📬 integrations<br/>Mail, Kalender, OAuth"]
     AI -.-> GUARD["✅ Prüfung<br/>gegen Dokument und Profil"]
