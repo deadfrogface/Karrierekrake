@@ -223,6 +223,25 @@ def test_preview_rewrite_runs_in_worker_and_keeps_manual_changes(applicant, monk
     dialog.close()
 
 
+def test_failed_refinement_keeps_the_verified_draft_approvable(applicant, monkeypatch, qtbot):
+    """A refined letter that fails its check must not lock the verified draft that stays on screen."""
+    from apply.preview import build_application_preview
+    from desktop.widgets.apply_preview_dialog import ApplyPreviewDialog
+    monkeypatch.setattr("core.cover_quality.local_writer_available", lambda: False)
+    job, cfg = applicant
+    dialog = ApplyPreviewDialog(build_application_preview(job, cfg), config=cfg, job=job)
+    qtbot.addWidget(dialog)
+    draft = dialog.cover_edit.toPlainText()
+    approvable_before = dialog.approve_btn.isEnabled()
+    monkeypatch.setattr("core.cover_quality.rewrite_cover_letter", lambda *a: CoverRewrite(False, reason="writer_failed"))
+    dialog._start_cover_rewrite()
+    qtbot.waitUntil(lambda: not dialog._rewrite_active, timeout=3000)
+    assert dialog.cover_edit.toPlainText() == draft
+    assert dialog.approve_btn.isEnabled() == approvable_before
+    assert approvable_before, "the verified draft of this applicant passes its check"
+    dialog.close()
+
+
 def test_closed_preview_ignores_late_model_result(applicant, monkeypatch, qtbot):
     from apply.preview import build_application_preview
     from desktop.widgets.apply_preview_dialog import ApplyPreviewDialog
