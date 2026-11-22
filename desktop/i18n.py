@@ -1110,6 +1110,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "about.tech": "{display} — {exe}",
         "about.data_dir": "Deine Daten liegen lokal unter:\n{path}",
         "about.open_data_dir": "Datenordner öffnen",
+        "about.license": (
+            "© 2026 Karrierekrake. Proprietäre Software – alle Rechte vorbehalten. "
+            "Mitgelieferte Fremdkomponenten: siehe THIRD_PARTY_NOTICES.txt im Programmordner."
+        ),
         "about.help_hint": (
             "So geht's: Profil ausfüllen → Jobs suchen → Treffer prüfen. "
             "Bei Problemen: Einstellungen → Erweitert → Protokolle öffnen."
@@ -2284,6 +2288,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "about.tech": "{display} — {exe}",
         "about.data_dir": "Your data is stored locally in:\n{path}",
         "about.open_data_dir": "Open data folder",
+        "about.license": (
+            "© 2026 Karrierekrake. Proprietary software – all rights reserved. "
+            "Bundled third-party components: see THIRD_PARTY_NOTICES.txt in the program folder."
+        ),
         "about.help_hint": (
             "How it works: complete your profile → find jobs → review matches. "
             "Having trouble? Settings → Advanced → Open logs."

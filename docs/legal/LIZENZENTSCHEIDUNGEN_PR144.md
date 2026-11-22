@@ -31,7 +31,7 @@ Entscheidung offen für Widerspruch ist, steht das ausdrücklich dabei.
 > **Noch offen vor dem Wechsel:** der Text der eigenen Lizenz (EULA), den Damiano freigibt. Der Indeed-Client nutzt den App-Schlüssel und die App-Kennung von Indeed; ob das mit
 > den Nutzungsbedingungen von Indeed vereinbar ist, ist rechtlich ungeklärt (schon vor dem Wechsel so).
 
-## 1. Ausgangspunkt: Karrierekrake steht unter GPL-3.0-or-later
+## 1. Früherer Ausgangspunkt (bis 19.11.2026): Karrierekrake stand unter GPL-3.0-or-later
 
 `NOTICE` und `LICENSE` nennen GPL-3.0-or-later. Das ist keine freie Wahl: Teile der Jobquellen-Adapter sind aus
 JobRadar (GPL-3.0) übernommen. Dadurch gilt für alles, was wir ausliefern:

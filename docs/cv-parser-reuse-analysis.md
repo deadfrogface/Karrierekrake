@@ -1,5 +1,7 @@
 # CV-Parser reuse analysis
 
+> **Lizenz (Stand 19.11.2026):** Karrierekrake ist proprietär – alle Rechte vorbehalten (`LICENSE`). Aussagen unten, Karrierekrake stehe unter GPL-3.0, beschreiben den früheren Stand; der GPL-Code ist seit 21.10.2026 ersetzt (`docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md`).
+
 ## Goal
 
 Decide whether Karrierekrake should vendor or depend on an external CV/resume parser, or keep the lightweight local heuristic parser (`core/cv_parser.py`).

@@ -18,14 +18,21 @@ Quelle ist der Abnahmeschritt „Offline CV import + cover letter acceptance“ 
 | 🔁 Neustart mit Profil | 3,8 s | – | – | – |
 | ✍️ Anschreiben | 90,5 s | 36,3 s (1.024 Token) | 25,9 s (277 Token) | 28,2 s |
 
+**Zweite Messung, 22.11.2026 (schwächste Maschine):** Seit das Repository privat ist, stellt GitHub für
+Windows nur noch einen Runner mit **2 logischen und 1 physischen Kern**. Dieselbe Arbeit (gleiche Tokenzahlen) dauert
+dort: Start 6,2 s, Import DE 400 s, Import EN 170 s, Anschreiben 325 s. Lesen 7,9 statt 27,6 Token/s, Schreiben
+2,4 statt 10,2 Token/s. Das ist eine Untergrenze; ein Laptop mit 4 oder mehr Kernen liegt deutlich darüber.
+Das Anschreiben brauchte dabei **genau einen** Modellaufruf (`llm_totals`: 1 Aufruf, Laden 3,8 s): Der „Rest“ von
+28 s am 16.11. war also kein zweiter Aufruf, sondern Laden und Prüfen außerhalb des Modells.
+
 **Was man daran sieht:**
 
 - **Prompt-Cache:** Beim Folge-Import liest das Modell nur 369 statt rund 1.900 Token. Die festen Anweisungen
   kommen als gespeicherter Modellzustand von der Platte (`core/llm_prompt_cache.py`).
 - **Lesen ist teurer als Schreiben:** Auf 2 Kernen kostet das Lesen des Prompts mehr Zeit als die Antwort.
   Deshalb bekommt das Anschreiben jeden Fakt nur noch einmal (−17 bis −26 % Prompt).
-- **„Rest“ beim Anschreiben (28 s):** Seit dem 19.11. schreibt die Abnahme jeden Modellaufruf mit
-  (`llm_totals`: Anzahl, Laden, Lesen, Schreiben), um diesen Anteil aufzuschlüsseln.
+- **„Rest“ beim Anschreiben:** Die Abnahme schreibt jeden Modellaufruf mit (`llm_totals`: Anzahl, Laden, Lesen,
+  Schreiben). Ergebnis: ein einziger Aufruf; der Rest ist Laden des Modells und die Prüfung des Briefs.
 
 ## 💻 Optimierungen, gemessen auf dem Entwicklungsrechner
 
@@ -53,6 +60,27 @@ Jeweils dieselben Daten vorher und nachher, gleicher Build bis auf die Änderung
 
 Seit dem 19.11. schreibt jeder Paket-Lauf `package-size.json` mit den 40 größten Ordnern und Dateien
 (`scripts/package_size_report.py`) und gibt sie im Job-Log aus.
+
+**Windows-Programmordner in der CI (22.11.2026): 283,6 MiB** in 1.845 Dateien; davon Playwright 102,7 MiB (36 %),
+PySide6 45,3 MiB, numpy.libs 20,2 MiB.
+
+### Wohin der Platz geht (Linux-Paket, CI-Lauf vom 22.11.2026)
+
+**439 MiB** in 1.311 Dateien, unkomprimiert (das `.tar.gz` ist rund die Hälfte).
+
+| Ordner | Größe | Anteil | Bemerkung |
+|---|---:|---:|---|
+| `playwright` | 134,2 MiB | 31 % | Browser-Automatisierung (Treiber); **größter Hebel** |
+| `PySide6` | 91,3 MiB | 21 % | Qt-Oberfläche, bereits um Quick/QML/PDF gekürzt |
+| `_internal` (Einzeldateien) | 51,6 MiB | 12 % | u. a. llama.cpp-Bibliotheken, Python-Archiv |
+| `numpy.libs` + `numpy` | 36,7 MiB | 8 % | OpenBLAS; nur llama-cpp-python braucht numpy |
+| `python3.12` | 15,2 MiB | 3 % | Standardbibliothek |
+| `primp` | 14,7 MiB | 3 % | HTTP-Client der Websuche |
+| `cryptography` | 13,8 MiB | 3 % | TLS, Token-Verschlüsselung |
+| Rest | 81,5 MiB | 19 % | rapidfuzz, lxml, pypdfium2, Pillow, … |
+
+**Nächster Schritt:** Den Playwright-Treiber erst bei der ersten Browser-Automatisierung herunterladen, so wie
+Chromium schon heute. Das würde das Paket um knapp ein Drittel verkleinern.
 
 ## 🔁 Selbst nachmessen
 

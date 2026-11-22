@@ -222,6 +222,9 @@ def test_about_dialog_shows_resolved_data_dir(qapp, tmp_path):
     dlg.deleteLater()
     assert any(str(tmp_path / "Karrierekrake") in t for t in texts)
     assert not any("%LOCALAPPDATA%" in t for t in texts)
+    # The program states its proprietary licence, never the GPL it used to carry.
+    assert any("alle Rechte vorbehalten" in t for t in texts)
+    assert not any("GPL" in t or "General Public" in t for t in texts)
 
 
 def test_dashboard_home_notice_follows_live_resolver(qapp, config_service):
