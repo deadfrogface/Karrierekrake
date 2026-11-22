@@ -296,6 +296,10 @@ class ModelStepPage(QWizardPage):
 
         self.setTitle(tr("setup.model.title"))
         layout = QVBoxLayout(self)
+        from desktop.widgets.capabilities_notice import CapabilitiesNotice
+
+        self.capabilities = CapabilitiesNotice(self)
+        layout.addWidget(self.capabilities)
         hint = QLabel(tr("setup.model.body"))
         hint.setWordWrap(True)
         layout.addWidget(hint)
