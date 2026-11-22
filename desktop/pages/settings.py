@@ -1322,7 +1322,7 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
     def _export_settings_file(self) -> None:
         from datetime import date
 
-        from core.settings_transfer import export_settings
+        from core.settings_transfer import export_all
         from desktop import __version__
 
         path, _ = QFileDialog.getSaveFileName(self, tr("settings.transfer_export"),
@@ -1330,22 +1330,24 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
         if not path:
             return
         try:
-            export_settings(self.config_service.load().settings, path, app_version=__version__)
+            export_all(self.config_service.load(), path, app_version=__version__)
         except OSError:
             QMessageBox.warning(self, tr("nav.settings"), tr("apps.export_failed"))
             return
         QMessageBox.information(self, tr("nav.settings"), tr("settings.transfer_exported", path=path))
 
     def _import_settings_file(self) -> None:
-        from core.settings_transfer import SettingsImportError, import_settings
+        from core.settings_transfer import SettingsImportError, import_all
 
         path, _ = QFileDialog.getOpenFileName(self, tr("settings.transfer_import"), "", "JSON (*.json)")
         if not path:
             return
-        cfg = self.config_service.load()
+        if not confirm_action(self, tr("settings.transfer_import"), tr("settings.transfer_confirm"),
+                              confirm_text=tr("settings.transfer_import_go")):
+            return
         try:
-            cfg.settings, applied, skipped = import_settings(cfg.settings, path)
-        except (OSError, SettingsImportError):
+            cfg, applied, skipped, _profile = import_all(self.config_service.load(), path)
+        except (OSError, ValueError, SettingsImportError):
             QMessageBox.warning(self, tr("nav.settings"), tr("settings.transfer_invalid"))
             return
         errors = self.config_service.validate(cfg)

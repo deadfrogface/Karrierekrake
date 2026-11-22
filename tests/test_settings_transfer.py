@@ -86,6 +86,7 @@ def test_settings_page_export_then_import(tmp_path, monkeypatch, qtbot):
     cfg = service.load()
     cfg.settings.archive_after_days = 30
     service.save(cfg)
+    monkeypatch.setattr(settings, "confirm_action", lambda *a, **k: True)
     page = settings.SettingsPage(service)
     qtbot.addWidget(page)
     page.load_from_config()
@@ -104,3 +105,41 @@ def test_settings_page_export_then_import(tmp_path, monkeypatch, qtbot):
     assert "übernommen" in messages[-1]
     page.model_setup.shutdown()
     qtbot.waitUntil(lambda: not page.model_setup.busy, timeout=10000)
+
+
+def test_profile_skills_and_applicant_travel_but_paths_do_not(tmp_path):
+    from core.config import empty_app_config
+    from core.settings_transfer import export_all, import_all
+
+    old = empty_app_config(root=tmp_path)
+    old.profile.jobs.desired_titles = ["Sachbearbeitung"]
+    old.profile.qualifications.skills = ["SAP", "Buchhaltung"]
+    old.profile.employment.weekly_hours_min, old.profile.employment.weekly_hours_max = 20, 30
+    old.application.first_name, old.application.city = "Kim", "Berlin"
+    old.application.cv_path = "D:/Old/cv.pdf"
+    old.settings.theme = "dark"
+    path = export_all(old, tmp_path / "all.json")
+    assert "D:/Old" not in path.read_text(encoding="utf-8")
+
+    new_laptop = empty_app_config(root=tmp_path)
+    new_laptop.application.cv_path = "E:/New/cv.pdf"
+    new, applied, skipped, included = import_all(new_laptop, path)
+    assert included and new.settings.theme == "dark"
+    assert "Sachbearbeitung" in new.profile.jobs.desired_titles
+    assert [s.value if hasattr(s, "value") else s for s in new.profile.qualifications.skills] == ["SAP", "Buchhaltung"]
+    assert (new.profile.employment.weekly_hours_min, new.profile.employment.weekly_hours_max) == (20, 30)
+    assert (new.application.first_name, new.application.city) == ("Kim", "Berlin")
+    assert new.application.cv_path == "E:/New/cv.pdf"  # this computer's file stays
+
+
+def test_old_settings_only_file_still_imports(tmp_path):
+    from core.config import empty_app_config
+    from core.settings_transfer import import_all
+
+    path = tmp_path / "v1.json"
+    path.write_text(json.dumps({"format": "karrierekrake-settings", "version": 1, "settings": {"theme": "dark"}}),
+                    encoding="utf-8")
+    cfg = empty_app_config(root=tmp_path)
+    cfg.profile.jobs.desired_titles = ["Bleibt"]
+    new, _, _, included = import_all(cfg, path)
+    assert not included and new.settings.theme == "dark" and new.profile.jobs.desired_titles == ["Bleibt"]

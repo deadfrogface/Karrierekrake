@@ -1,8 +1,9 @@
-"""Export app settings to a file and import them on another computer.
+"""Move settings and profile to another computer (e.g. a new laptop) with one file.
 
-Only app settings travel: no profile, no CV, no applications, no account names, no file paths. Switches that
-let the app act on the user's behalf (send applications or mails, write to the calendar, leave test mode) are
-never taken from a file; the user turns those on deliberately on each computer.
+Version 2 files carry the app settings, the search profile (skills, keywords, wished roles, filters, languages,
+experience) and the applicant data, so nothing has to be typed in again. They never carry file paths, account
+names or keys, CV files or applications. Switches that let the app act on the user's behalf (send applications
+or mails, write to the calendar, leave test mode) are never taken from a file.
 """
 from __future__ import annotations
 
@@ -15,8 +16,8 @@ from typing import Any
 from core.config import SettingsConfig
 
 FORMAT = "karrierekrake-settings"
-VERSION = 1
-MAX_FILE_BYTES = 1_000_000
+VERSION = 2
+MAX_FILE_BYTES = 5_000_000
 
 # Device-specific or personal: never written to the file.
 PRIVATE_FIELDS = frozenset({
@@ -78,7 +79,7 @@ def import_settings(current: SettingsConfig, path: str | Path) -> tuple[Settings
         raise SettingsImportError("not_json") from exc
     if not isinstance(payload, dict) or payload.get("format") != FORMAT or not isinstance(payload.get("settings"), dict):
         raise SettingsImportError("wrong_format")
-    if not isinstance(payload.get("version"), int) or payload["version"] > VERSION:
+    if not isinstance(payload.get("version"), int) or payload["version"] > VERSION:  # v1 = settings only
         raise SettingsImportError("newer_version")
     defaults = SettingsConfig()
     known = {f.name for f in fields(SettingsConfig)}
@@ -93,3 +94,61 @@ def import_settings(current: SettingsConfig, path: str | Path) -> tuple[Settings
             values[name] = value
             applied.append(name)
     return SettingsConfig(**values), sorted(applied), sorted(skipped)
+
+
+def _without_paths(data: dict) -> dict:
+    return {k: v for k, v in data.items() if not str(k).endswith("_path")}
+
+
+def export_all(config, path: str | Path, *, app_version: str = "") -> Path:
+    """Settings + profile + applicant data, serialised exactly like the app's own config files."""
+    import tempfile
+
+    from core.config import _load_yaml, save_config
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        save_config(config, profile_path=tmp_path / "p.yaml", application_path=tmp_path / "a.yaml",
+                    settings_path=tmp_path / "s.yaml")
+        profile = _load_yaml(tmp_path / "p.yaml")
+        application = _without_paths(_load_yaml(tmp_path / "a.yaml"))
+    path = export_settings(config.settings, path, app_version=app_version)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload.update({"profile": profile, "application": application})
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True, default=str), encoding="utf-8")
+    return path
+
+
+def import_all(config, path: str | Path):
+    """Return (new config, applied setting names, skipped setting names, profile_included).
+
+    Settings follow the rules of ``import_settings``. Profile and applicant data replace the current ones when the
+    file has them; device-specific paths on this computer (e.g. the stored CV) are kept.
+    """
+    import copy
+    import tempfile
+
+    from core.config import _dump_yaml, load_config
+
+    settings, applied, skipped = import_settings(config.settings, path)
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    new = copy.deepcopy(config)
+    new.settings = settings
+    profile, application = payload.get("profile"), payload.get("application")
+    included = isinstance(profile, dict) or isinstance(application, dict)
+    if included:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            _dump_yaml(tmp_path / "p.yaml", profile if isinstance(profile, dict) else {})
+            _dump_yaml(tmp_path / "a.yaml", _without_paths(application) if isinstance(application, dict) else {})
+            _dump_yaml(tmp_path / "s.yaml", {})
+            loaded = load_config(profile_path=tmp_path / "p.yaml", application_path=tmp_path / "a.yaml",
+                                 settings_path=tmp_path / "s.yaml", root=config.root, strip_placeholders=False)
+        if isinstance(profile, dict):
+            new.profile = loaded.profile
+        if isinstance(application, dict):
+            keep = {k: getattr(config.application, k) for k in vars(config.application) if k.endswith("_path")}
+            new.application = loaded.application
+            for key, value in keep.items():
+                setattr(new.application, key, value)
+    return new, applied, skipped, included
