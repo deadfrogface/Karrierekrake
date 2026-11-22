@@ -228,6 +228,9 @@ class ApplicationsPage(QWidget):
         self.confirm_sent_btn.clicked.connect(self._confirm_sent)
         self.confirm_sent_btn.hide()
         self._detail_case_id = ""
+        self.withdraw_btn = QPushButton()
+        self.withdraw_btn.setObjectName("SecondaryButton")
+        self.withdraw_btn.clicked.connect(self._withdraw)
         self.folder_btn = QPushButton()
         self.folder_btn.setObjectName("SecondaryButton")
         self.folder_btn.clicked.connect(self._save_folder)
@@ -247,7 +250,7 @@ class ApplicationsPage(QWidget):
         self.detail_preview.setObjectName("PrimaryButton")
         self.detail_preview.clicked.connect(self.preview_selected)
         polish_interactive(self.detail_preview)
-        detail_l.addLayout(footer_actions_layout(self.folder_btn, self.ad_btn, self.star_btn, self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
+        detail_l.addLayout(footer_actions_layout(self.withdraw_btn, self.folder_btn, self.ad_btn, self.star_btn, self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
         self.stack.addWidget(detail_page)
 
         self.retranslate_ui()
@@ -282,6 +285,7 @@ class ApplicationsPage(QWidget):
         self.starred_only.setText(tr("apps.starred_only"))
         self.ad_btn.setText(tr("apps.ad"))
         self.folder_btn.setText(tr("apps.folder"))
+        self.withdraw_btn.setText(tr("withdraw.button"))
         self.folder_btn.setToolTip(tr("apps.folder_tip"))
         self.lbl_sort.setText(tr("apps.sort_label"))
         self.search.setPlaceholderText(tr("apps.search_placeholder"))
@@ -399,6 +403,32 @@ class ApplicationsPage(QWidget):
             self.timeline.bind(vm)
             self._bind_rail(events, rec.status, case.id)
         self.stack.setCurrentIndex(1)
+
+    def _withdraw(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        from core.lifecycle import LifecycleEvent
+        from desktop.widgets.withdraw_dialog import WithdrawDialog
+
+        rec = self._records[row]
+        cfg = self.config_service.load()
+        db = Database(cfg.db_path)
+        case = next((c for c in db.list_cases(limit=500) if rec.job_id and c.job_id == rec.job_id), None)
+        case_dict = {"id": case.id, "contact_name": case.contact_name, "contact_email": case.contact_email} if case else {}
+        dialog = WithdrawDialog(case=case_dict, company=rec.company or "", position=rec.position or "",
+                                applicant_name=cfg.application.full_name, parent=self)
+        dialog.exec()
+        if not dialog.should_mark():
+            return
+        from datetime import date
+
+        rec.result = tr("withdraw.result", day=date.today().strftime("%d.%m.%Y"))
+        db.set_application_result(rec.id, rec.result)
+        if case is not None:
+            db.append_lifecycle_event(LifecycleEvent(event_type="WITHDRAWN", case_id=case.id, source="user"))
+        self._back_to_list()
+        self.refresh()
 
     def _save_folder(self) -> None:
         row = getattr(self, "_selected_row", -1)

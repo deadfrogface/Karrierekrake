@@ -1278,6 +1278,10 @@ class Database:
                 out.append((record.id, url))
         return out
 
+    def set_application_result(self, application_id: str, result: str) -> None:
+        with self.connection() as conn:
+            conn.execute("UPDATE applications SET result = ? WHERE id = ?", (result, application_id))
+
     def set_application_starred(self, application_id: str, starred: bool) -> None:
         with self.connection() as conn:
             conn.execute("UPDATE applications SET starred = ? WHERE id = ?", (1 if starred else 0, application_id))

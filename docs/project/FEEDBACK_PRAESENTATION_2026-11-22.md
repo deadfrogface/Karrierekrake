@@ -16,7 +16,7 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 9 | **Vorlagen**: Anschreiben als Vorlage speichern, aus eigenem Anschreiben eine Vorlage machen | Einstellungen → Allgemein → „Anschreiben-Vorlagen“: speichern, wählen, löschen, aus eigenem Anschreiben (Firma/Stelle/Name → Platzhalter) | mittel | ⭐⭐ | ✅ |
 | 10 | **Unterschrift hochladen und einfügen** | Profil → Unterschrift (PNG/JPG, verkleinert, ohne Metadaten); erscheint unter der Grußformel in der Bewerbungsmappe | mittel | ⭐⭐ | ✅ |
 | 11 | **Bewerbungsunterlagen exportieren und mitnehmen** (Mappe: Anschreiben + Lebenslauf) | Bewerbungsdetail → „Bewerbungsmappe (PDF)“: Anschreiben mit Briefkopf + Unterschrift, Lebenslauf, angehakte PDF-Unterlagen | mittel | ⭐⭐ | ✅ |
-| 12 | **Absage-E-Mail schicken** (Bewerbung zurückziehen) | Status „zurückgezogen“, Antwort-Entwürfe existieren | mittel | ⭐ | 📋 |
+| 12 | **Absage-E-Mail schicken** (Bewerbung zurückziehen) | Bewerbungsdetail → „Bewerbung zurückziehen“: geprüfter Entwurf → eigenes Mailprogramm oder kopieren; danach als zurückgezogen markiert | mittel | ⭐ | ✅ |
 | 13 | **LinkedIn-Profil importieren** (Skills, Keywords) → Profil → Anschreiben | Profil → „Von LinkedIn importieren“: offizieller Datenexport (ZIP) → Kenntnisse, Stationen, Ausbildung, Sprachen, Zertifikate, Stichwörter der Überschrift; Nachrichten/Kontakte werden nie gelesen | mittel | ⭐⭐ | ✅ |
 | 14 | **Google Fonts / Material** (kostenlos) | eigene Schrift im Design-System | klein | ⭐ | 💬 welche Schrift? |
 | 15 | **Testabdeckung im Build** (Coverage-Bericht) | >10.000 Tests, kein Coverage-Bericht | klein | ⭐⭐ | 📋 (kostet CI-Minuten) |
