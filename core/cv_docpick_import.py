@@ -1521,10 +1521,11 @@ def _extraction_messages(text: str) -> list[dict[str, str]]:
 def _llm_extract(
     text: str, *, transport: str = "http", messages: list[dict[str, str]] | None = None
 ) -> dict[str, Any]:
-    """Docpick schema extract via local Qwen (HTTP server or in-process).
+    """Docpick schema extract via local Qwen (HTTP server or in-process) or the user's cloud model.
 
-    ``transport`` is ``http`` or ``inprocess`` from ``ensure_cv_llm_ready``.
-    Same model and prompts either way — not a different-model fallback.
+    ``transport`` is ``http`` or ``inprocess`` from ``ensure_cv_llm_ready``, or ``cloud`` when the user
+    chose a cloud model for the import. Same prompts either way; the source-bound repairs after the
+    model run locally in every case.
     """
     try:
         from docpick.llm.prompt import parse_llm_json
@@ -1534,7 +1535,15 @@ def _llm_extract(
     standard_prompt = messages is None
     messages = messages if messages is not None else _extraction_messages(text)
     try:
-        if transport == "http":
+        if transport == "cloud":
+            from core.cloud_ai import CloudAiError, chat
+
+            try:
+                raw_text = chat(messages, task="import", json_output=True,
+                                timeout=max(10.0, remaining_import_timeout_s()))
+            except CloudAiError as exc:
+                raise CvImportError(f"cloud_{exc.code}", str(exc)) from exc
+        elif transport == "http":
             from docpick.llm.vllm_provider import VLLMProvider
 
             cap, _cap_source = llm_max_tokens_cap()
@@ -2888,7 +2897,10 @@ def import_cv_docpick(
     _enforce_timeout(t0, stage="llm_preflight")
     from core.cv_llm_runtime import ensure_cv_llm_ready
 
-    transport = ensure_cv_llm_ready()
+    # A cloud model the user set up for the import (own API key, consent given) replaces the local one.
+    from core.cloud_ai import active_settings
+
+    transport = "cloud" if active_settings("import") is not None else ensure_cv_llm_ready()
     include_llama = transport == "http"
     # Peak gate before expensive work — hard fail if already over 3_300_000_000 bytes.
     _enforce_peak_rss(stage="preflight", include_llama_server=include_llama)
