@@ -119,6 +119,8 @@ def _host(qtbot, monkeypatch, config_service, context, device):
         window.resize(640, 560)
     window.show()
     qtbot.waitExposed(window)
+    if context == "wizard":
+        window.next()  # past the welcome page to the model step
     # Width is the constraint under test (640 px). With doubled fonts the
     # whole wizard page needs more than 560 px height; give it that height so
     # Qt does not squeeze every row (not what this test is about).

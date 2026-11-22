@@ -13,16 +13,20 @@ from core.platform_paths import user_data_dir
 
 DEFAULT_SETTING = "templates/cover_letter.txt"
 MAX_CHARS = 20_000
-PLACEHOLDERS = {
-    "salutation": "Anrede (z. B. „Sehr geehrte Frau …“)",
-    "company": "Firma",
-    "company_bei": "„bei“ + Firma, richtig gebeugt",
-    "job_title": "Stellentitel",
-    "position_phrase": "Stelle für den Einleitungssatz",
-    "experience_sentence": "Satz zu deiner Erfahrung (geprüft)",
-    "skills": "passende Kenntnisse (geprüft)",
-    "full_name": "dein Name",
+PLACEHOLDERS = {  # key: (German, English)
+    "salutation": ("Anrede (z. B. „Sehr geehrte Frau …“)", "salutation (e.g. “Dear Ms …”)"),
+    "company": ("Firma", "company"),
+    "company_bei": ("„bei“ + Firma, richtig gebeugt", "“at” + company (German letters)"),
+    "job_title": ("Stellentitel", "job title"),
+    "position_phrase": ("Stelle für den Einleitungssatz", "position for the opening sentence"),
+    "experience_sentence": ("Satz zu deiner Erfahrung (geprüft)", "sentence about your experience (checked)"),
+    "skills": ("passende Kenntnisse (geprüft)", "matching skills (checked)"),
+    "full_name": ("dein Name", "your name"),
 }
+
+
+def placeholder_help(*, english: bool = False) -> str:
+    return " · ".join("{" + key + "} " + labels[1 if english else 0] for key, labels in PLACEHOLDERS.items())
 _SALUTATION = re.compile(r"^\s*(sehr geehrte[^\n,]*|hallo[^\n,]*|liebe[^\n,]*|guten tag[^\n,]*|dear[^\n,]*|hello[^\n,]*)(,?)",
                          re.I)
 

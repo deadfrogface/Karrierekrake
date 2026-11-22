@@ -106,3 +106,9 @@ def test_dialog_save_use_and_delete(qtbot, tmp_path, monkeypatch):
     assert dialog.choice.currentText() == "Kurz" and dialog.delete_btn.isEnabled()
     dialog._delete()
     assert service.cfg.settings.cover_letter_template == ct.DEFAULT_SETTING and ct.list_templates() == []
+
+
+def test_placeholder_help_in_both_languages():
+    assert "{company} Firma" in ct.placeholder_help()
+    english = ct.placeholder_help(english=True)
+    assert "{company} company" in english and "Firma" not in english

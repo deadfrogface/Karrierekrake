@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout
 
 from core import cover_templates as ct
 from core.cover_letter import resolve_cover_letter_template
-from desktop.i18n import tr
+from desktop.i18n import i18n, tr
 from desktop.widgets.confirm_dialog import label_button_box
 
 _STANDARD = ""
@@ -65,7 +65,7 @@ class CoverTemplatesDialog(QDialog):
         self.editor = QPlainTextEdit()
         layout.addWidget(self.editor, 1)
         self.placeholders = QLabel(tr("templates.placeholders") + " "
-                                   + " · ".join("{" + key + "} " + label for key, label in ct.PLACEHOLDERS.items()))
+                                   + ct.placeholder_help(english=(i18n.language or "de").startswith("en")))
         self.placeholders.setWordWrap(True)
         self.placeholders.setObjectName("PageSubtitle")
         layout.addWidget(self.placeholders)
