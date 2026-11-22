@@ -537,19 +537,23 @@ class ApplyPreviewDialog(QDialog):
         elif not result.ok:
             if self.cover_edit.toPlainText() == self._rewrite_seed:
                 self.cover_edit.setPlainText(self._rewrite_previous_text)
-            self._run_cover_guard()
-            german = self._config.settings.language == "de"
-            if str(result.reason).startswith("cloud_"):
-                from core.cloud_ai import CloudAiError
-                # The provider's answer (key, quota, network) in plain words; the previous text stays.
-                self._guard_notice.setText(str(CloudAiError(str(result.reason)[len("cloud_"):])))
-            else:
-                self._guard_notice.setText(
-                    "Der Entwurf konnte lokal nicht ausreichend ausformuliert und geprüft werden. Bitte die lokale Installation prüfen oder konkrete Tätigkeiten im Profil ergänzen."
-                    if german else "The local draft could not be refined and verified. Check the local installation or add concrete responsibilities to your profile."
-                )
-            self._guard_notice.show()
-            self._mark_check_needed()
+            # The letter on screen is the verified base draft (or the user's own text). The writer's failure
+            # says nothing against it: when its own check passes, it stays approvable.
+            letter_ok = self._run_cover_guard()
+            if letter_ok:
+                german = self._config.settings.language == "de"
+                if str(result.reason).startswith("cloud_"):
+                    from core.cloud_ai import CloudAiError
+                    # The provider's answer (key, quota, network) in plain words; the verified draft stays.
+                    self._guard_notice.setText(str(CloudAiError(str(result.reason)[len("cloud_"):])))
+                else:
+                    self._guard_notice.setText(
+                        "Die ausformulierte Fassung hat die Prüfung nicht bestanden. Der geprüfte Entwurf oben bleibt "
+                        "stehen und kann übernommen oder bearbeitet werden."
+                        if german else "The refined version did not pass the check. The verified draft above stays and "
+                        "can be approved or edited."
+                    )
+                self._guard_notice.show()
         else:
             self._run_cover_guard()
 
