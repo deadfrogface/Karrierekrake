@@ -382,7 +382,7 @@ jobs:
           $tmp = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\jhs-reset-$([guid]::NewGuid())"
           $env:LOCALAPPDATA = $tmp.FullName
           python scripts/ci_packaged_reset_check.py
-      - name: Upload reports (the package itself is not kept: storage quota of a private repository)
+      - name: Upload reports (no package; storage quota of a private repository)
         if: always()
         uses: actions/upload-artifact@v4
         with:
