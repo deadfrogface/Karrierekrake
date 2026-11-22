@@ -20,7 +20,7 @@ def test_round_trip_moves_preferences(tmp_path):
 
 def test_private_fields_are_never_written(tmp_path):
     source = SettingsConfig(local_calendar_feed_url="https://cal.example/secret.ics", imap_username="person@example.org",
-                            browser_automation_profile="C:/Users/someone/profile")
+                            browser_automation_profile="D:/Automation/profile")
     data = json.loads(export_settings(source, tmp_path / "s.json").read_text(encoding="utf-8"))["settings"]
     assert not (PRIVATE_FIELDS & data.keys())
     assert "secret.ics" not in json.dumps(data) and "example.org" not in json.dumps(data)
