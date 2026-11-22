@@ -106,6 +106,7 @@ CREATE TABLE IF NOT EXISTS applications (
     result TEXT,
     error_message TEXT,
     archived_at TEXT DEFAULT '',
+    starred INTEGER DEFAULT 0,
     FOREIGN KEY(job_id) REFERENCES jobs(id)
 );
 
@@ -493,6 +494,8 @@ class Database:
             app_cols = {row[1] for row in conn.execute("PRAGMA table_info(applications)").fetchall()}
             if app_cols and "archived_at" not in app_cols:
                 conn.execute("ALTER TABLE applications ADD COLUMN archived_at TEXT DEFAULT ''")
+            if app_cols and "starred" not in app_cols:
+                conn.execute("ALTER TABLE applications ADD COLUMN starred INTEGER DEFAULT 0")
 
             # Geocode cache provenance (data_source / version) for DACH invalidation.
             geo_cols = {
@@ -1155,6 +1158,7 @@ class Database:
         statuses: list[str] | None = None,
         limit: int = 500,
         archived: bool | None = None,
+        starred_only: bool = False,
     ) -> list[ApplicationRecord]:
         """``archived``: None = all, False = only active, True = only archived."""
         sql = "SELECT * FROM applications"
@@ -1166,6 +1170,8 @@ class Database:
             params.extend(statuses)
         if archived is not None:
             where.append("COALESCE(archived_at, '') " + ("<> ''" if archived else "= ''"))
+        if starred_only:
+            where.append("COALESCE(starred, 0) = 1")
         if where:
             sql += " WHERE " + " AND ".join(where)
         sql += " ORDER BY application_date DESC LIMIT ?"
@@ -1189,12 +1195,17 @@ class Database:
                     result=data.get("result") or "",
                     error_message=data.get("error_message") or "",
                     archived_at=data.get("archived_at") or "",
+                    starred=bool(data.get("starred") or 0),
                 )
             )
         return result
 
     # Statuses where the user still has to act; these never leave the active list on their own.
     _NEVER_AUTO_ARCHIVE = ("needs_review", "applying", "queued", "captcha")
+
+    def set_application_starred(self, application_id: str, starred: bool) -> None:
+        with self.connection() as conn:
+            conn.execute("UPDATE applications SET starred = ? WHERE id = ?", (1 if starred else 0, application_id))
 
     def set_application_archived(self, application_id: str, archived: bool, *, now: str | None = None) -> None:
         with self.connection() as conn:
@@ -1272,8 +1283,8 @@ class Database:
                 """
                 INSERT INTO applications (
                     id, job_id, company, position, application_date, platform,
-                    status, cv_used, cover_letter_used, result, error_message, archived_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    status, cv_used, cover_letter_used, result, error_message, archived_at, starred
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record.id,
@@ -1288,6 +1299,7 @@ class Database:
                     record.result,
                     record.error_message,
                     record.archived_at,
+                    1 if record.starred else 0,
                 ),
             )
         return record.id

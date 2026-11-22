@@ -154,6 +154,8 @@ class ApplicationRecord:
     error_message: str = ""
     # When the application was moved out of the active list ("" = active). Status and history stay.
     archived_at: str = ""
+    # Marked by the user (star), e.g. a favourite or "check again before sending".
+    starred: bool = False
 
 
 @dataclass

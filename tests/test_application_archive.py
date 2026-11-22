@@ -70,3 +70,44 @@ def test_old_database_gets_the_column(tmp_path):
         conn.execute("INSERT INTO applications (id, job_id, status, application_date) VALUES ('a', '', 'applied', '2026-01-01')")
     db = Database(path)
     assert db.list_applications(archived=False)[0].archived_at == ""
+
+
+def test_star_survives_and_filters(tmp_path):
+    db = _db(tmp_path)
+    starred = _app(db, 1)
+    _app(db, 2)
+    db.set_application_starred(starred, True)
+    assert [r.id for r in db.list_applications(starred_only=True)] == [starred]
+    assert db.list_applications(starred_only=True)[0].starred is True
+    db.set_application_starred(starred, False)
+    assert db.list_applications(starred_only=True) == []
+
+
+def test_applications_page_star_and_archive_controls(tmp_path, qtbot):
+    from desktop.pages.applications import ApplicationsPage
+
+    db = _db(tmp_path)
+    app_id = _app(db, 1)
+
+    class _Cfg:
+        db_path = str(tmp_path / "jobs.db")
+        settings = type("S", (), {"archive_after_days": 14, "language": "de"})()
+
+    service = type("Svc", (), {"load": lambda self: _Cfg()})()
+    page = ApplicationsPage(service)
+    qtbot.addWidget(page)
+    page.refresh()
+    assert page.table.rowCount() == 1
+    page.table.selectRow(0)
+    page._open_detail()
+    page._toggle_starred()
+    assert page.table.item(0, 0).text().startswith("★ ")
+    page.starred_only.setChecked(True)
+    assert page.table.rowCount() == 1
+    page.table.selectRow(0)
+    page._open_detail()
+    page._toggle_archived()
+    assert page.table.rowCount() == 0  # archived and hidden
+    page.show_archive.setChecked(True)
+    assert page.table.rowCount() == 1 and "archiviert" in page.table.item(0, 1).text()
+    assert db.list_applications(archived=True)[0].id == app_id

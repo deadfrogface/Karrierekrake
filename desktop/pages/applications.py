@@ -99,6 +99,9 @@ class ApplicationsPage(QWidget):
         self.show_archive = QCheckBox()
         self.show_archive.toggled.connect(self.refresh)
         left_tools.addWidget(self.show_archive)
+        self.starred_only = QCheckBox()
+        self.starred_only.toggled.connect(self.refresh)
+        left_tools.addWidget(self.starred_only)
         self.refresh_btn = QPushButton("↻")
         self.refresh_btn.setObjectName("SecondaryButton")
         self.refresh_btn.setFixedWidth(36)
@@ -108,6 +111,7 @@ class ApplicationsPage(QWidget):
         sort_row = QHBoxLayout()
         self.lbl_sort = QLabel()
         self.sort = QComboBox()
+        self.sort.setMinimumWidth(150)
         self.sort.addItem("", "updated")
         self.sort.addItem("", "company")
         self.sort.addItem("", "status")
@@ -224,6 +228,9 @@ class ApplicationsPage(QWidget):
         self.confirm_sent_btn.clicked.connect(self._confirm_sent)
         self.confirm_sent_btn.hide()
         self._detail_case_id = ""
+        self.star_btn = QPushButton()
+        self.star_btn.setObjectName("SecondaryButton")
+        self.star_btn.clicked.connect(self._toggle_starred)
         self.archive_btn = QPushButton()
         self.archive_btn.setObjectName("SecondaryButton")
         self.archive_btn.clicked.connect(self._toggle_archived)
@@ -234,7 +241,7 @@ class ApplicationsPage(QWidget):
         self.detail_preview.setObjectName("PrimaryButton")
         self.detail_preview.clicked.connect(self.preview_selected)
         polish_interactive(self.detail_preview)
-        detail_l.addLayout(footer_actions_layout(self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
+        detail_l.addLayout(footer_actions_layout(self.star_btn, self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
         self.stack.addWidget(detail_page)
 
         self.retranslate_ui()
@@ -266,6 +273,7 @@ class ApplicationsPage(QWidget):
         self.page_subtitle.setText(tr("apps.page_subtitle"))
         self.lbl_status.setText(tr("jobs.status"))
         self.show_archive.setText(tr("apps.show_archive"))
+        self.starred_only.setText(tr("apps.starred_only"))
         self.lbl_sort.setText(tr("apps.sort_label"))
         self.search.setPlaceholderText(tr("apps.search_placeholder"))
         self.status.setItemText(0, tr("jobs.all"))
@@ -366,6 +374,7 @@ class ApplicationsPage(QWidget):
         self.detail_company.setText(rec.company or "—")
         self.detail_status.set_status(status_label(rec.status), kind="info")
         self.archive_btn.setText(tr("apps.unarchive") if rec.archived_at else tr("apps.archive"))
+        self._show_star(rec.starred)
         cfg = self.config_service.load()
         db = Database(cfg.db_path)
         case = None
@@ -381,6 +390,22 @@ class ApplicationsPage(QWidget):
             self.timeline.bind(vm)
             self._bind_rail(events, rec.status, case.id)
         self.stack.setCurrentIndex(1)
+
+    def _show_star(self, starred: bool) -> None:
+        self.star_btn.setText(tr("apps.unstar") if starred else tr("apps.star"))
+        self.star_btn.setToolTip(tr("apps.star_tip"))
+
+    def _toggle_starred(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        rec = self._records[row]
+        rec.starred = not rec.starred
+        Database(self.config_service.load().db_path).set_application_starred(rec.id, rec.starred)
+        self._show_star(rec.starred)
+        item = self.table.item(row, 0)
+        if item is not None:
+            item.setText(("★ " if rec.starred else "") + f"{rec.company}\n{rec.position}")
 
     def _toggle_archived(self) -> None:
         row = getattr(self, "_selected_row", -1)
@@ -403,6 +428,7 @@ class ApplicationsPage(QWidget):
             statuses=[status_val] if status_val else None,
             limit=500,
             archived=None if self.show_archive.isChecked() else False,
+            starred_only=self.starred_only.isChecked(),
         )
         q = self.search.text().strip().lower()
         if q:
@@ -445,7 +471,7 @@ class ApplicationsPage(QWidget):
                 fit_label = _fit_i18n.get(fit.headline_key, tr("fit.unbekannt"))
             row = self.table.rowCount()
             self.table.insertRow(row)
-            company_role = f"{rec.company}\n{rec.position}"
+            company_role = ("★ " if rec.starred else "") + f"{rec.company}\n{rec.position}"
             next_step = rec.error_message or rec.result or "—"
             when = format_human_datetime(rec.application_date, lang=(cfg.settings.language or "de"))
             status_text = status_label(rec.status)
