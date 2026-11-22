@@ -8,7 +8,7 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 1 | **Bewerbungsübersicht exportieren** (z. B. für Arbeitsamt/Jobcenter: Datum, Firma, Stelle, Status) | Bewerbungen → „Übersicht exportieren“: PDF (Jobcenter) oder CSV (Excel) | klein | ⭐⭐⭐ | ✅ |
 | 2 | **Bewerbungen nach X Tagen als inaktiv archivieren** (Standard 14 Tage, einstellbar) | Automatisch nach 14 Tagen ohne Aktivität (Einstellungen → Kommunikation, 0 = nie); „Archiv anzeigen“, „Wieder aktivieren“; Export enthält alles | klein | ⭐⭐⭐ | ✅ |
 | 3 | **Bewerbungen markieren (Stern)** und vor dem Absenden noch einmal prüfen | ☆/★ im Bewerbungsdetail, Filter „Nur markierte“; Vorschau vor dem Absenden existiert | klein | ⭐⭐⭐ | ✅ |
-| 4 | **Einstellungen exportieren und importieren** | Datensicherung (Backup) existiert, kein gezielter Einstellungs-Export | klein | ⭐⭐ | 📋 |
+| 4 | **Einstellungen exportieren und importieren** | Einstellungen → Daten & Datenschutz → „Einstellungen exportieren/importieren“ (JSON; ohne persönliche Daten, Konten, Pfade; Auto-Absenden nie importiert) | klein | ⭐⭐ | ✅ |
 | 5 | **Deutlicher Hinweis: Was kann es, was nicht** (Rechner-Anforderung, lokales Modell schwächer als ChatGPT) | Kasten „Was Karrierekrake kann – und was nicht“ im Einrichtungsassistenten (Schritt 1) und im Über-Dialog | klein | ⭐⭐⭐ | ✅ |
 | 6 | **Snapshot der Stellenanzeige** – nachlesbar, auch wenn sie offline genommen wird | Anzeige wird beim Speichern der Bewerbung festgehalten; Bewerbungsdetail → „Stellenanzeige“ (auch als PDF) | klein–mittel | ⭐⭐⭐ | ✅ |
 | 7 | **Teilzeit genau**: Stunden pro Woche, Tage, Spanne | nur Vollzeit/Teilzeit | mittel | ⭐⭐ | 📋 |

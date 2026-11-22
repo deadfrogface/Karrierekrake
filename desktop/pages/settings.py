@@ -475,6 +475,14 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
         self.privacy_export_cancel_btn.clicked.connect(self._cancel_privacy_export)
         self.privacy_export_cancel_btn.hide()
         pform.addWidget(self.privacy_export_cancel_btn)
+        self.settings_export_btn = QPushButton()
+        self.settings_export_btn.setObjectName("SecondaryButton")
+        self.settings_export_btn.clicked.connect(self._export_settings_file)
+        pform.addWidget(self.settings_export_btn)
+        self.settings_import_btn = QPushButton()
+        self.settings_import_btn.setObjectName("SecondaryButton")
+        self.settings_import_btn.clicked.connect(self._import_settings_file)
+        pform.addWidget(self.settings_import_btn)
         self.local_backup_btn = QPushButton('Lokales Backup erstellen …')
         self.local_backup_btn.setObjectName('SecondaryButton')
         self.local_backup_btn.clicked.connect(self._create_local_backup)
@@ -749,6 +757,10 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
         self.privacy_connect_gmail_btn.setText("E-Mail kostenlos verbinden …")
         self.privacy_connect_cal_btn.setText("Kalender kostenlos verbinden / importieren …")
         self.privacy_export_btn.setText(tr("privacy.export"))
+        self.settings_export_btn.setText(tr("settings.transfer_export"))
+        self.settings_export_btn.setToolTip(tr("settings.transfer_tip"))
+        self.settings_import_btn.setText(tr("settings.transfer_import"))
+        self.settings_import_btn.setToolTip(tr("settings.transfer_tip"))
         self.privacy_disconnect_btn.setText(tr("integrations.disconnect_selected"))
         self.privacy_mail_btn.setText(tr("privacy.delete_mail"))
         self.privacy_cal_btn.setText(tr("privacy.delete_calendar"))
@@ -1296,6 +1308,46 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
             QMessageBox.information(self, tr("privacy.tab"), tr("privacy.action_ok"))
         else:
             QMessageBox.warning(self, tr("privacy.tab"), tr("privacy.action_failed"))
+
+    def _export_settings_file(self) -> None:
+        from datetime import date
+
+        from core.settings_transfer import export_settings
+        from desktop import __version__
+
+        path, _ = QFileDialog.getSaveFileName(self, tr("settings.transfer_export"),
+                                              f"Karrierekrake_Einstellungen_{date.today().isoformat()}.json", "JSON (*.json)")
+        if not path:
+            return
+        try:
+            export_settings(self.config_service.load().settings, path, app_version=__version__)
+        except OSError:
+            QMessageBox.warning(self, tr("nav.settings"), tr("apps.export_failed"))
+            return
+        QMessageBox.information(self, tr("nav.settings"), tr("settings.transfer_exported", path=path))
+
+    def _import_settings_file(self) -> None:
+        from core.settings_transfer import SettingsImportError, import_settings
+
+        path, _ = QFileDialog.getOpenFileName(self, tr("settings.transfer_import"), "", "JSON (*.json)")
+        if not path:
+            return
+        cfg = self.config_service.load()
+        try:
+            cfg.settings, applied, skipped = import_settings(cfg.settings, path)
+        except (OSError, SettingsImportError):
+            QMessageBox.warning(self, tr("nav.settings"), tr("settings.transfer_invalid"))
+            return
+        errors = self.config_service.validate(cfg)
+        if errors:
+            QMessageBox.warning(self, tr("nav.settings"), "\n".join(errors))
+            return
+        self.config_service.save(cfg)
+        self.load_from_config()
+        self.appearance_changed.emit()
+        self.settings_saved.emit()
+        QMessageBox.information(self, tr("nav.settings"),
+                                tr("settings.transfer_imported", applied=str(len(applied)), skipped=str(len(skipped))))
 
     def _create_local_backup(self):
         """Explicit user-selected folder and archive; never uploads data."""
