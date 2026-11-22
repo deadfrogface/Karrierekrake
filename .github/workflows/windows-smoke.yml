@@ -236,6 +236,24 @@ jobs:
           if (!(Test-Path "$install\Karrierekrake.exe")) { Write-Error "staged EXE missing"; exit 1 }
           "INSTALL_DIR=$install" | Out-File -FilePath $env:GITHUB_ENV -Append
           Write-Host "Staged install: $install"
+      # Started by hand (Actions -> Windows Smoke -> Run workflow): also keep the real setup program of this build,
+      # e.g. for a demo. Built from the untouched staged program, before any check writes into it. No model inside.
+      - name: Build the setup program of this build (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          python scripts/build_windows_setup.py --source "$env:INSTALL_DIR" --out setup-demo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload the setup program (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Karrierekrake-Windows-Setup
+          path: setup-demo/*Setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
       - name: Packaged EXE smoke-test (isolated LOCALAPPDATA)
         shell: pwsh
         run: |

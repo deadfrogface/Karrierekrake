@@ -1,6 +1,6 @@
 import pytest
 
-from scripts.download_release_baseline import SAVE_AS, SUFFIXES, pick_asset
+from scripts.download_release_baseline import SAVE_AS, SUFFIXES, identity_from_manifest, pick_asset
 
 
 def _release(tag, published, names, draft=False):
@@ -26,3 +26,9 @@ def test_no_release_with_the_file_is_an_error():
 
 def test_windows_zip_gets_the_name_the_upgrade_test_looks_for():
     assert SAVE_AS["windows"] == "Karrierekrake-Windows.zip"
+
+
+def test_identity_is_the_manifest_without_release_fields():
+    identity = {"target": "linux-x86_64", "commit": "abc", "sequence": 7, "version": "Alpha 1.1"}
+    manifest = dict(identity, protocol=1, tag="update-7-abc", size=10, sha256="00", url="https://x", model={"a": 1})
+    assert identity_from_manifest(manifest) == identity

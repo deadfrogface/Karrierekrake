@@ -26,6 +26,8 @@ SUFFIXES = {
 }
 # scripts/ci_windows_upgrade.py looks for exactly this name.
 SAVE_AS = {"windows": "Karrierekrake-Windows.zip"}
+# Keys publish_native_assets.py adds to the package identity (native-current.json) in native-manifest-<target>.json.
+MANIFEST_ONLY_KEYS = ("protocol", "tag", "size", "sha256", "url", "model")
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -49,6 +51,21 @@ def pick_asset(releases: list[dict], suffix: str) -> tuple[str, dict]:
             if str(asset.get("name", "")).endswith(suffix):
                 return release["tag_name"], asset
     raise LookupError(f"release_baseline_unavailable:{suffix}")
+
+
+def identity_from_manifest(manifest: dict) -> dict:
+    """native-current.json of a released package: its release manifest without the release-only fields."""
+    return {key: value for key, value in manifest.items() if key not in MANIFEST_ONLY_KEYS}
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while chunk := handle.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def download(asset: dict, token: str, target: Path) -> None:
@@ -92,6 +109,22 @@ def main(argv: list[str] | None = None) -> int:
     target = args.out / SAVE_AS.get(args.target, asset["name"])
     download(asset, token, target)
     print(f"release baseline: {tag} {asset['name']} -> {target} ({target.stat().st_size} bytes)", flush=True)
+    if args.target != "windows":
+        # The native upgrade test compares the package's embedded identity with native-current.json.
+        release = next(r for r in releases if r.get("tag_name") == tag)
+        name = f"native-manifest-{args.target}.json"
+        manifest_asset = next((a for a in release.get("assets", []) if a.get("name") == name), None)
+        if manifest_asset is None:
+            print(f"::error title=release baseline::{name} missing in {tag}", flush=True)
+            return 1
+        manifest_path = args.out / name
+        download(manifest_asset, token, manifest_path)
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("sha256") != _sha256(target):
+            print("::error title=release baseline::package does not match its release manifest", flush=True)
+            return 1
+        (args.out / "native-current.json").write_text(json.dumps(identity_from_manifest(manifest), indent=2),
+                                                      encoding="utf-8")
     return 0
 
 
