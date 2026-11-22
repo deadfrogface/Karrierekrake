@@ -111,3 +111,32 @@ def test_applications_page_star_and_archive_controls(tmp_path, qtbot):
     page.show_archive.setChecked(True)
     assert page.table.rowCount() == 1 and "archiviert" in page.table.item(0, 1).text()
     assert db.list_applications(archived=True)[0].id == app_id
+
+
+def _case(db, case_id="c1", job_id="j1"):
+    from core.lifecycle import ApplicationCase
+    return db.upsert_case(ApplicationCase(id=case_id, job_id=job_id, company="Muster GmbH", position="Sachbearbeitung"))
+
+
+def test_a_reply_brings_the_application_back(tmp_path):
+    from core.lifecycle import LifecycleEvent
+
+    db = _db(tmp_path)
+    app_id = _app(db, 30)
+    case = _case(db)
+    assert db.archive_inactive_applications(14, now=NOW) == 1
+    db.append_lifecycle_event(LifecycleEvent(event_type="FOLLOWUP_SENT", case_id=case.id))
+    assert db.list_applications(archived=False) == []  # own follow-up is not a reply
+    db.append_lifecycle_event(LifecycleEvent(event_type="INTERVIEW_REQUESTED", case_id=case.id))
+    assert [r.id for r in db.list_applications(archived=False)] == [app_id]
+
+
+def test_a_linked_mail_brings_it_back_and_counts_as_activity(tmp_path):
+    db = _db(tmp_path)
+    app_id = _app(db, 30)
+    case = _case(db)
+    db.archive_inactive_applications(14, now=NOW)
+    db.save_email_message({"gmail_id": "m1", "subject": "Ihre Bewerbung", "case_id": case.id,
+                           "association_status": "linked", "received_at": NOW.isoformat()})
+    assert [r.id for r in db.list_applications(archived=False)] == [app_id]
+    assert db.archive_inactive_applications(14, now=NOW) == 0  # the recent mail keeps it active

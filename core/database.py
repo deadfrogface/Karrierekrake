@@ -296,6 +296,12 @@ BUSY_TIMEOUT_S = 5.0
 # application crash; the open chunk is the crash window, same as before.
 
 
+# Events the user or the app records themselves; everything else (confirmation, invitation, offer,
+# rejection, request for documents) is a sign of life from the employer.
+_NOT_A_REPLY = frozenset({"APPLICATION_CREATED", "APPLICATION_SENT", "FOLLOWUP_SENT", "WITHDRAWN", "GHOSTED",
+                          "ARCHIVED", "MANUAL_OVERRIDE"})
+
+
 def ad_snapshot_from_job(job: Job) -> dict[str, Any]:
     """What a user needs to reread a job ad later; no scores or internal fields."""
     return {
@@ -1272,8 +1278,14 @@ class Database:
                       WHERE c.job_id = applications.job_id AND applications.job_id <> ''
                         AND e.occurred_at >= ?
                   )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM application_cases c JOIN email_messages m ON m.case_id = c.id
+                      WHERE c.job_id = applications.job_id AND applications.job_id <> ''
+                        AND m.association_status = 'linked'
+                        AND COALESCE(NULLIF(m.received_at, ''), m.created_at) >= ?
+                  )
                 """,
-                (now.isoformat(), cutoff, *self._NEVER_AUTO_ARCHIVE, cutoff),
+                (now.isoformat(), cutoff, *self._NEVER_AUTO_ARCHIVE, cutoff, cutoff),
             )
             return int(cursor.rowcount or 0)
 
@@ -1833,9 +1845,24 @@ class Database:
                 if row:
                     ev = self._row_to_lifecycle_event(row)
 
+        if inserted and ev.event_type not in _NOT_A_REPLY:
+            self.reactivate_case_applications(ev.case_id)
         if recompute:
             self.recompute_case_status(ev.case_id)
         return ev, inserted
+
+    def reactivate_case_applications(self, case_id: str) -> int:
+        """A reply or a new step brings archived applications of this case back to the active list."""
+        with self.connection() as conn:
+            cursor = conn.execute(
+                """
+                UPDATE applications SET archived_at = ''
+                WHERE COALESCE(archived_at, '') <> '' AND job_id <> ''
+                  AND job_id IN (SELECT job_id FROM application_cases WHERE id = ? AND COALESCE(job_id, '') <> '')
+                """,
+                (case_id,),
+            )
+            return int(cursor.rowcount or 0)
 
     def _ensure_seed_lifecycle_event(self, case: ApplicationCase) -> None:
         with self.connection() as conn:
@@ -2202,6 +2229,8 @@ class Database:
                     row.get("created_at") or utc_now_iso(),
                 ),
             )
+        if row.get("case_id") and row.get("association_status") == "linked":
+            self.reactivate_case_applications(str(row["case_id"]))
         return mid
 
 
@@ -2287,6 +2316,7 @@ class Database:
                     email_id,
                 ),
             )
+        self.reactivate_case_applications(case_id)
         self.add_case_event(
             CaseEvent(
                 case_id=case_id,
