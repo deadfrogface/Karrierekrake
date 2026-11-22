@@ -17,18 +17,28 @@ def export_overview(db, path: str | Path, *, applicant: str = "", german: bool =
         return len(rows)
     if path.suffix.lower() != ".pdf":
         path = path.with_suffix(".pdf")
+    write_html_pdf(overview_html(rows, applicant=applicant, german=german), path,
+                   title="Bewerbungsübersicht" if german else "Applications", landscape=True)
+    return len(rows)
+
+
+def write_html_pdf(html: str, path: str | Path, *, title: str, landscape: bool = False) -> Path:
+    """Render simple HTML to an A4 PDF."""
     from PySide6.QtCore import QMarginsF, QSizeF
     from PySide6.QtGui import QPageLayout, QPageSize, QPdfWriter, QTextDocument
 
+    path = Path(path)
     writer = QPdfWriter(str(path))
     writer.setResolution(96)  # the text document lays out in screen points; 1200 dpi would print it tiny
-    writer.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4), QPageLayout.Orientation.Landscape,
-                                     QMarginsF(12, 12, 12, 12), QPageLayout.Unit.Millimeter))
-    writer.setTitle("Bewerbungsübersicht" if german else "Applications")
+    orientation = QPageLayout.Orientation.Landscape if landscape else QPageLayout.Orientation.Portrait
+    writer.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4), orientation,
+                                     QMarginsF(15, 15, 15, 15), QPageLayout.Unit.Millimeter))
+    writer.setTitle(title)
     document = QTextDocument()
-    document.setHtml(overview_html(rows, applicant=applicant, german=german))
+    document.setHtml(html)
     document.setPageSize(QSizeF(writer.width(), writer.height()))
     document.print_(writer)
+    del writer  # finishes the file
     if not path.is_file():
         raise OSError("pdf_not_written")
-    return len(rows)
+    return path

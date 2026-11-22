@@ -228,6 +228,9 @@ class ApplicationsPage(QWidget):
         self.confirm_sent_btn.clicked.connect(self._confirm_sent)
         self.confirm_sent_btn.hide()
         self._detail_case_id = ""
+        self.ad_btn = QPushButton()
+        self.ad_btn.setObjectName("SecondaryButton")
+        self.ad_btn.clicked.connect(self._show_ad)
         self.star_btn = QPushButton()
         self.star_btn.setObjectName("SecondaryButton")
         self.star_btn.clicked.connect(self._toggle_starred)
@@ -241,7 +244,7 @@ class ApplicationsPage(QWidget):
         self.detail_preview.setObjectName("PrimaryButton")
         self.detail_preview.clicked.connect(self.preview_selected)
         polish_interactive(self.detail_preview)
-        detail_l.addLayout(footer_actions_layout(self.star_btn, self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
+        detail_l.addLayout(footer_actions_layout(self.ad_btn, self.star_btn, self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
         self.stack.addWidget(detail_page)
 
         self.retranslate_ui()
@@ -274,6 +277,7 @@ class ApplicationsPage(QWidget):
         self.lbl_status.setText(tr("jobs.status"))
         self.show_archive.setText(tr("apps.show_archive"))
         self.starred_only.setText(tr("apps.starred_only"))
+        self.ad_btn.setText(tr("apps.ad"))
         self.lbl_sort.setText(tr("apps.sort_label"))
         self.search.setPlaceholderText(tr("apps.search_placeholder"))
         self.status.setItemText(0, tr("jobs.all"))
@@ -390,6 +394,15 @@ class ApplicationsPage(QWidget):
             self.timeline.bind(vm)
             self._bind_rail(events, rec.status, case.id)
         self.stack.setCurrentIndex(1)
+
+    def _show_ad(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        from desktop.widgets.ad_snapshot_dialog import AdSnapshotDialog
+
+        snapshot = Database(self.config_service.load().db_path).application_ad_snapshot(self._records[row].id)
+        AdSnapshotDialog(snapshot, self).exec()
 
     def _show_star(self, starred: bool) -> None:
         self.star_btn.setText(tr("apps.unstar") if starred else tr("apps.star"))

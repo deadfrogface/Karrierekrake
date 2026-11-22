@@ -107,6 +107,7 @@ CREATE TABLE IF NOT EXISTS applications (
     error_message TEXT,
     archived_at TEXT DEFAULT '',
     starred INTEGER DEFAULT 0,
+    ad_snapshot TEXT DEFAULT '',
     FOREIGN KEY(job_id) REFERENCES jobs(id)
 );
 
@@ -293,6 +294,18 @@ BUSY_TIMEOUT_S = 5.0
 # here). WAL with synchronous=NORMAL keeps the per-job savepoint and still
 # commits a chunk of 500 far under BUSY_TIMEOUT_S. NORMAL survives an
 # application crash; the open chunk is the crash window, same as before.
+
+
+def ad_snapshot_from_job(job: Job) -> dict[str, Any]:
+    """What a user needs to reread a job ad later; no scores or internal fields."""
+    return {
+        "captured_at": utc_now_iso(),
+        "title": job.title, "company": job.company,
+        "location": ", ".join(p for p in (job.postal_code, job.city) if p) or job.address,
+        "employment_type": job.employment_type, "salary": job.salary_text,
+        "published_at": job.published_at, "source": job.source,
+        "url": job.application_url or job.url, "description": job.description,
+    }
 
 
 class Database:
@@ -496,6 +509,8 @@ class Database:
                 conn.execute("ALTER TABLE applications ADD COLUMN archived_at TEXT DEFAULT ''")
             if app_cols and "starred" not in app_cols:
                 conn.execute("ALTER TABLE applications ADD COLUMN starred INTEGER DEFAULT 0")
+            if app_cols and "ad_snapshot" not in app_cols:
+                conn.execute("ALTER TABLE applications ADD COLUMN ad_snapshot TEXT DEFAULT ''")
 
             # Geocode cache provenance (data_source / version) for DACH invalidation.
             geo_cols = {
@@ -1196,12 +1211,34 @@ class Database:
                     error_message=data.get("error_message") or "",
                     archived_at=data.get("archived_at") or "",
                     starred=bool(data.get("starred") or 0),
+                    ad_snapshot=data.get("ad_snapshot") or "",
                 )
             )
         return result
 
     # Statuses where the user still has to act; these never leave the active list on their own.
     _NEVER_AUTO_ARCHIVE = ("needs_review", "applying", "queued", "captcha")
+
+    def application_ad_snapshot(self, application_id: str) -> dict[str, Any]:
+        """The saved job ad of an application. Older applications get one from the stored job on first use."""
+        with self.connection() as conn:
+            row = conn.execute("SELECT job_id, ad_snapshot FROM applications WHERE id = ?", (application_id,)).fetchone()
+        if row is None:
+            return {}
+        if row["ad_snapshot"]:
+            try:
+                data = json.loads(row["ad_snapshot"])
+                return data if isinstance(data, dict) else {}
+            except ValueError:
+                return {}
+        job = self.get_job(row["job_id"]) if row["job_id"] else None
+        if job is None:
+            return {}
+        snapshot = ad_snapshot_from_job(job)
+        with self.connection() as conn:
+            conn.execute("UPDATE applications SET ad_snapshot = ? WHERE id = ? AND COALESCE(ad_snapshot, '') = ''",
+                         (json.dumps(snapshot, ensure_ascii=False), application_id))
+        return snapshot
 
     def set_application_starred(self, application_id: str, starred: bool) -> None:
         with self.connection() as conn:
@@ -1278,13 +1315,17 @@ class Database:
     def save_application(self, record: ApplicationRecord) -> str:
         if not record.id:
             record.id = str(uuid.uuid4())
+        if not record.ad_snapshot and record.job_id:
+            job = self.get_job(record.job_id)
+            if job is not None:
+                record.ad_snapshot = json.dumps(ad_snapshot_from_job(job), ensure_ascii=False)
         with self.connection() as conn:
             conn.execute(
                 """
                 INSERT INTO applications (
                     id, job_id, company, position, application_date, platform,
-                    status, cv_used, cover_letter_used, result, error_message, archived_at, starred
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    status, cv_used, cover_letter_used, result, error_message, archived_at, starred, ad_snapshot
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record.id,
@@ -1300,6 +1341,7 @@ class Database:
                     record.error_message,
                     record.archived_at,
                     1 if record.starred else 0,
+                    record.ad_snapshot,
                 ),
             )
         return record.id

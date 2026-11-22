@@ -156,6 +156,8 @@ class ApplicationRecord:
     archived_at: str = ""
     # Marked by the user (star), e.g. a favourite or "check again before sending".
     starred: bool = False
+    # The job ad as it was when the application was saved (JSON), readable even after the ad goes offline.
+    ad_snapshot: str = ""
 
 
 @dataclass

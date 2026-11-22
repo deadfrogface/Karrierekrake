@@ -10,7 +10,7 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 3 | **Bewerbungen markieren (Stern)** und vor dem Absenden noch einmal prüfen | ☆/★ im Bewerbungsdetail, Filter „Nur markierte“; Vorschau vor dem Absenden existiert | klein | ⭐⭐⭐ | ✅ |
 | 4 | **Einstellungen exportieren und importieren** | Datensicherung (Backup) existiert, kein gezielter Einstellungs-Export | klein | ⭐⭐ | 📋 |
 | 5 | **Deutlicher Hinweis: Was kann es, was nicht** (Rechner-Anforderung, lokales Modell schwächer als ChatGPT) | Kasten „Was Karrierekrake kann – und was nicht“ im Einrichtungsassistenten (Schritt 1) und im Über-Dialog | klein | ⭐⭐⭐ | ✅ |
-| 6 | **Snapshot der Stellenanzeige** – nachlesbar, auch wenn sie offline genommen wird | Anzeigetext liegt beim Job in der Datenbank | klein–mittel | ⭐⭐⭐ | 📋 |
+| 6 | **Snapshot der Stellenanzeige** – nachlesbar, auch wenn sie offline genommen wird | Anzeige wird beim Speichern der Bewerbung festgehalten; Bewerbungsdetail → „Stellenanzeige“ (auch als PDF) | klein–mittel | ⭐⭐⭐ | ✅ |
 | 7 | **Teilzeit genau**: Stunden pro Woche, Tage, Spanne | nur Vollzeit/Teilzeit | mittel | ⭐⭐ | 📋 |
 | 8 | **Erweiterte Sucheinstellungen** | „Weitere Filter“ existiert | mittel | ⭐⭐ | 📋 |
 | 9 | **Vorlagen**: Anschreiben als Vorlage speichern, aus eigenem Anschreiben eine Vorlage machen | – | mittel | ⭐⭐ | 📋 |

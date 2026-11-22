@@ -133,3 +133,30 @@ def overview_html(rows: list[ExportRow], *, applicant: str, german: bool = True,
         f"<h1>{escape(title)}</h1>{name}<p class='meta'>{escape(stamp)}</p>"
         f"<table width='100%' cellpadding='5' cellspacing='0'><tr>{head}</tr>{body}</table></body></html>"
     )
+
+
+def ad_snapshot_html(snapshot: dict, *, german: bool = True) -> str:
+    """The saved job ad as a readable page. Plain text only: the ad's own markup is never rendered."""
+    from html import escape
+
+    if not snapshot:
+        return "<p>" + ("Für diese Bewerbung ist keine Stellenanzeige gespeichert." if german
+                        else "No job ad is saved for this application.") + "</p>"
+    labels = (("location", "Ort", "Location"), ("employment_type", "Arbeitszeit", "Working time"),
+              ("salary", "Gehalt", "Salary"), ("published_at", "Veröffentlicht", "Published"),
+              ("source", "Quelle", "Source"), ("url", "Link", "Link"))
+    facts = "".join(
+        f"<tr><td><b>{escape(de if german else en)}</b></td><td>{escape(str(snapshot.get(key) or ''))}</td></tr>"
+        for key, de, en in labels if snapshot.get(key)
+    )
+    saved = _display_date(_iso_day(str(snapshot.get("captured_at") or "")), german=german)
+    note = (f"Gespeichert am {saved} – so stand die Anzeige, als du dich beworben hast." if german
+            else f"Saved on {saved} – the ad as it was when you applied.")
+    body = escape(str(snapshot.get("description") or "")).replace("\n", "<br>") or "–"
+    return (
+        "<html><head><meta charset='utf-8'><style>body{font-family:sans-serif;font-size:10pt;color:#1d2733}"
+        "h1{font-size:15pt;color:#132238;margin:0}h2{font-size:11pt;color:#5b6b7b;margin:2pt 0 8pt}"
+        ".meta{color:#5b6b7b}td{padding:2pt 10pt 2pt 0;vertical-align:top}</style></head><body>"
+        f"<h1>{escape(str(snapshot.get('title') or ''))}</h1><h2>{escape(str(snapshot.get('company') or ''))}</h2>"
+        f"<p class='meta'>{escape(note)}</p><table>{facts}</table><hr><p>{body}</p></body></html>"
+    )
