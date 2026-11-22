@@ -514,3 +514,21 @@ def test_lifecycle_case_count_gate():
 
     tests = [n for n in dir(mod) if n.startswith("test_")]
     assert len(tests) >= 40
+
+
+def test_delete_all_removes_the_cloud_model_choice_and_its_keys(life, app_dirs, monkeypatch):
+    from core import cloud_ai
+    from integrations.secure_tokens import MANAGED_TOKEN_ACCOUNTS
+
+    monkeypatch.delenv("KARRIEREKRAKE_DATA_DIR", raising=False)
+    cloud_ai.save_settings(cloud_ai.CloudAiSettings(provider="anthropic", model="m", use_for_cover=True,
+                                                    consent_version=cloud_ai.CONSENT_VERSION))
+    assert (app_dirs["root"] / "cloud_ai.json").exists()
+    # Every provider's API key is a managed credential, so delete_all removes it with the OAuth tokens.
+    assert {f"cloud_ai_{pid}" for pid in cloud_ai.PROVIDERS} <= set(MANAGED_TOKEN_ACCOUNTS)
+
+    result = life.delete_all()
+
+    assert result.ok and result.verified
+    assert not (app_dirs["root"] / "cloud_ai.json").exists()
+    assert cloud_ai.load_settings() == cloud_ai.CloudAiSettings()

@@ -11,6 +11,12 @@
       "inventory_class": null,
       "note": "Loopback: lokaler LLM-/OAuth-Callback-/BRouter-Port; kein externer Fluss."
     },
+    "api.anthropic.com": {
+      "kind": "request",
+      "status": "DOKUMENTIERT",
+      "inventory_class": "cloud_ai",
+      "note": "Nur nach Wahl des Anbieters, gespeichertem Schlüssel und Zustimmung: Lebenslauftext (Import) bzw. bestätigte Profilangaben und Stellenanzeige (Anschreiben) an das Modell des Nutzers (DATA_INVENTORY cloud_ai)."
+    },
     "api.ashbyhq.com": {
       "kind": "request",
       "status": "DOKUMENTIERT",
@@ -34,6 +40,24 @@
       "status": "DOKUMENTIERT",
       "inventory_class": "jobs",
       "note": "Öffentliche ATS-Job-API."
+    },
+    "api.moonshot.ai": {
+      "kind": "request",
+      "status": "DOKUMENTIERT",
+      "inventory_class": "cloud_ai",
+      "note": "Nur nach Wahl des Anbieters, gespeichertem Schlüssel und Zustimmung: Lebenslauftext (Import) bzw. bestätigte Profilangaben und Stellenanzeige (Anschreiben) an das Modell des Nutzers (DATA_INVENTORY cloud_ai)."
+    },
+    "api.openai.com": {
+      "kind": "request",
+      "status": "DOKUMENTIERT",
+      "inventory_class": "cloud_ai",
+      "note": "Nur nach Wahl des Anbieters, gespeichertem Schlüssel und Zustimmung: Lebenslauftext (Import) bzw. bestätigte Profilangaben und Stellenanzeige (Anschreiben) an das Modell des Nutzers (DATA_INVENTORY cloud_ai)."
+    },
+    "api.x.ai": {
+      "kind": "request",
+      "status": "DOKUMENTIERT",
+      "inventory_class": "cloud_ai",
+      "note": "Nur nach Wahl des Anbieters, gespeichertem Schlüssel und Zustimmung: Lebenslauftext (Import) bzw. bestätigte Profilangaben und Stellenanzeige (Anschreiben) an das Modell des Nutzers (DATA_INVENTORY cloud_ai)."
     },
     "apis.indeed.com": {
       "kind": "request",
@@ -82,6 +106,12 @@
       "status": "DOKUMENTIERT",
       "inventory_class": "ai_chat_bridge",
       "note": "Wie chatgpt.com (DATA_INVENTORY ai_chat_bridge)."
+    },
+    "console.x.ai": {
+      "kind": "browser_link",
+      "status": "DOKUMENTIERT",
+      "inventory_class": null,
+      "note": "Nur Link im Dialog KI-Anbieter zum Erstellen eines API-Schlüssels; der Nutzer öffnet ihn im Browser, die App ruft den Host nicht auf."
     },
     "developers.google.com": {
       "kind": "documentation",
@@ -244,6 +274,24 @@
       "status": "DOKUMENTIERT",
       "inventory_class": "mail_content",
       "note": "DATA_INVENTORY mail_content: Microsoft-IMAP (XOAUTH2). Scope IMAP.AccessAsUser.All ist der einzige Scope, den Microsoft für IMAP-OAuth anbietet; Token nur im OS-Schlüsselbund."
+    },
+    "platform.claude.com": {
+      "kind": "browser_link",
+      "status": "DOKUMENTIERT",
+      "inventory_class": null,
+      "note": "Nur Link im Dialog KI-Anbieter zum Erstellen eines API-Schlüssels; der Nutzer öffnet ihn im Browser, die App ruft den Host nicht auf."
+    },
+    "platform.moonshot.ai": {
+      "kind": "browser_link",
+      "status": "DOKUMENTIERT",
+      "inventory_class": null,
+      "note": "Nur Link im Dialog KI-Anbieter zum Erstellen eines API-Schlüssels; der Nutzer öffnet ihn im Browser, die App ruft den Host nicht auf."
+    },
+    "platform.openai.com": {
+      "kind": "browser_link",
+      "status": "DOKUMENTIERT",
+      "inventory_class": null,
+      "note": "Nur Link im Dialog KI-Anbieter zum Erstellen eines API-Schlüssels; der Nutzer öffnet ihn im Browser, die App ruft den Host nicht auf."
     },
     "rest.arbeitsagentur.de": {
       "kind": "request",

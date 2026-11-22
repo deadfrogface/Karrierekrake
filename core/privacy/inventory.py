@@ -419,6 +419,26 @@ DATA_INVENTORY: tuple[DataClassRecord, ...] = (
         export_path="(not exported)",
         notes="Recipient role of the chat providers needs legal review (P32).",
     ),
+    DataClassRecord(
+        id="cloud_ai",
+        label="Cloud-Modell mit eigenem API-Schlüssel (optional)",
+        source="Einstellungen > KI-Anbieter (core/cloud_ai.py, desktop/widgets/cloud_ai_dialog.py)",
+        data_subjects="Applicant (CV text for the import; confirmed profile facts and the job ad for a cover letter)",
+        purpose="Read the CV or write the cover letter with a cloud model the user chose instead of the local one",
+        storage="Settings: cloud_ai.json in the data folder (provider, model, tasks, consent version). "
+                "API key: operating system credential store only",
+        cloud_transfer="Only for the ticked tasks, after consent naming the provider and the data: HTTPS request "
+                       "to the provider's fixed API host (api.x.ai, api.openai.com, api.anthropic.com, api.moonshot.ai)",
+        retention="Governed by the chosen provider's terms; the app keeps no copy of the request",
+        pii="high",
+        special_category_risk="Possible if the CV contains special category data",
+        deletion_trigger="'Nur lokal' stops all requests; 'Schlüssel löschen' removes the key; delete_all removes the settings",
+        security="Off by default; fixed HTTPS endpoints, no user-editable address; key never logged or shown again; "
+                 "the checks for invented facts run locally on every answer",
+        processor="The provider the user chose (xAI, OpenAI, Anthropic, Moonshot AI) under the user's own contract",
+        export_path="(not exported; the key is not part of any export)",
+        notes="Recipient role and transfers outside the EU need legal review before sale (P32).",
+    ),
 )
 
 
