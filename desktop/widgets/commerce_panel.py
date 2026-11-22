@@ -4,9 +4,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from PySide6.QtCore import Qt, QUrl, Signal, QTimer
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QCheckBox, QFileDialog, QGroupBox, QLabel, QMessageBox, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QGroupBox, QHBoxLayout, QInputDialog, QLabel,
+                               QLineEdit, QMessageBox, QPushButton, QVBoxLayout)
 from core.commercial import sponsors
-from core.commercial.license_file import current_license, import_license, license_path
+from core.commercial.device_id import device_code
+from core.commercial.license_file import current_license, import_license, import_license_key, license_path
 from core.commercial.release_policy import load_policy, public_url
 from desktop.widgets.confirm_dialog import confirm_action
 
@@ -21,6 +23,20 @@ class CommercePanel(QGroupBox):
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.status)
+        device_row = QHBoxLayout()
+        self.device_label = QLabel('Gerätecode für deine Lizenz:')
+        self.device_code = QLineEdit(device_code())
+        self.device_code.setReadOnly(True)
+        self.device_code.setAccessibleName('Gerätecode')
+        self.copy_device_button = QPushButton('Kopieren')
+        self.copy_device_button.clicked.connect(self.copy_device_code)
+        device_row.addWidget(self.device_label)
+        device_row.addWidget(self.device_code, 1)
+        device_row.addWidget(self.copy_device_button)
+        layout.addLayout(device_row)
+        self.key_button = QPushButton('Lizenzschlüssel eingeben …')
+        self.key_button.clicked.connect(self.enter_key)
+        layout.addWidget(self.key_button)
         self.import_button = QPushButton('Signierte Lizenzdatei importieren …')
         self.import_button.clicked.connect(self.import_file)
         layout.addWidget(self.import_button)
@@ -55,10 +71,14 @@ class CommercePanel(QGroupBox):
             policy = {}
         license = current_license(policy=policy) if policy else None
         if license:
-            end = datetime.fromtimestamp(license['expires_at'], timezone.utc).strftime('%d.%m.%Y %H:%M UTC')
+            if license.get('expires_at'):
+                end = 'gültig bis ' + datetime.fromtimestamp(license['expires_at'], timezone.utc).strftime('%d.%m.%Y')
+            else:
+                end = 'unbefristet'
             features = ', '.join(license['features']) or 'Keine Premiumberechtigung'
             mode = 'Testlizenz (keine Produktivfreischaltung)' if policy.get('environment') == 'sandbox' else 'Lizenz'
-            self.status.setText(f'{mode} · gültig bis {end}\n{features}')
+            bound = ' · an dieses Gerät gebunden' if license.get('devices') else ''
+            self.status.setText(f'{mode} · {end}{bound}\n{features}')
         else:
             self.status.setText('Kostenlose lokale Basis aktiv. Keine gültige Premiumlizenz installiert.')
         self.remove_button.setEnabled(license_path().exists())
@@ -72,6 +92,26 @@ class CommercePanel(QGroupBox):
         self.ads.setEnabled(value is not None)
         self.ads.setChecked(bool(value and sponsors.consented(value)))
         self.ads.blockSignals(False)
+
+    def copy_device_code(self):
+        QApplication.clipboard().setText(self.device_code.text())
+        self.copy_device_button.setText('Kopiert ✓')
+        QTimer.singleShot(2000, lambda: self.copy_device_button.setText('Kopieren'))
+
+    def enter_key(self):
+        text, ok = QInputDialog.getMultiLineText(
+            self, 'Lizenzschlüssel eingeben',
+            'Füge den Lizenzschlüssel ein, den du nach dem Kauf erhalten hast (beginnt mit „KKL1.“).')
+        if not ok or not text.strip():
+            return
+        try:
+            import_license_key(text)
+        except (OSError, ValueError, TypeError):
+            QMessageBox.warning(self, 'Lizenz nicht übernommen',
+                                'Der Schlüssel ist ungültig, abgelaufen oder für ein anderes Gerät ausgestellt. '
+                                f'Dein Gerätecode: {self.device_code.text()}. Deine bisherige Lizenz bleibt erhalten.')
+            return
+        self.refresh(); self.changed.emit()
 
     def import_file(self):
         filename, _ = QFileDialog.getOpenFileName(self, 'Lizenz importieren', '', 'Lizenzdatei (*.json)')

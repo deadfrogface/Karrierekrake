@@ -20,24 +20,23 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 13 | **LinkedIn-Profil importieren** (Skills, Keywords) → Profil → Anschreiben | Import liest PDF; LinkedIn bietet „Als PDF speichern“ | mittel | ⭐⭐ | 📋 |
 | 14 | **Google Fonts / Material** (kostenlos) | eigene Schrift im Design-System | klein | ⭐ | 💬 welche Schrift? |
 | 15 | **Testabdeckung im Build** (Coverage-Bericht) | >10.000 Tests, kein Coverage-Bericht | klein | ⭐⭐ | 📋 (kostet CI-Minuten) |
-| 16 | **Lizenzschlüssel gegen Raubkopien** | signierte Offline-Lizenzdatei (Ed25519) in `core/commercial/license_file.py`; Aktivierung in der App fehlt | mittel | ⭐⭐⭐ vor Verkauf | 💬 Paddle-Anbindung |
+| 16 | **Lizenzschlüssel gegen Raubkopien** | Gerätegebundene Lizenzschlüssel ohne Server (siehe unten) | mittel | ⭐⭐⭐ vor Verkauf | ✅ |
 | 17 | **Mobile Version** mit Benachrichtigung bei Antworten von Firmen | Konzept in `docs/mobile/` | groß | ⭐ später | 💬 |
 | 18 | **Eigener Server mit KI** anbieten | Cloud-Modelle mit eigenem Schlüssel (#219) | groß | ⭐ später | 💬 Geschäftsmodell |
 | 19 | **Kopie vom Repo** | – | – | – | 💬 was genau ist gemeint? |
 
-## Vorschlag zu #16 (Lizenz gegen Raubkopien)
+## #16 Lizenzschlüssel ohne Server (umgesetzt)
 
-Vorhanden: signierte Offline-Lizenzdatei (Ed25519, läuft nach höchstens 31 Tagen ab) und Import in Einstellungen →
-„Lizenz und Partnerhinweise“. Offline allein verhindert kein Weitergeben der Datei.
+1. **Einmalig:** `python scripts/issue_license_key.py keygen --out <sicherer Ort>/karrierekrake-signing.key`
+   → Datei geheim halten und sichern (nie ins Repo); ausgegebene Key-ID + öffentlichen Schlüssel in
+   `config/commercial_release.json` → `public_keys` eintragen.
+2. **Pro Verkauf:** Käufer kopiert den **Gerätecode** (Einstellungen → Lizenz, `KK-XXXX-XXXX-XXXX-XXXX`) und schickt ihn.
+   `python scripts/issue_license_key.py issue --private-key … --key-id … --device KK-… --license-id <Bestellnr.> --features ad_free,…`
+   → Schlüssel `KKL1.…` an den Käufer; er fügt ihn unter „Lizenzschlüssel eingeben“ ein.
+3. **Neuer Rechner:** gleiche `--license-id`, `--revision` +1, alte und neue Gerätecodes (max. 5).
 
-Wirksamer Schutz braucht drei Entscheidungen des Inhabers:
-
-1. **Zahlungsanbieter** (z. B. Paddle als Merchant of Record: übernimmt Umsatzsteuer und Rechnungen).
-2. **Kleiner Aktivierungsdienst**: Lizenzschlüssel + Gerätekennung → signierte Datei für dieses Gerät,
-   Anzahl Geräte pro Schlüssel begrenzt (z. B. 2), Verlängerung alle 30 Tage automatisch.
-3. **Geräte-Bindung** in der App: Kennung aus Betriebssystem-ID (gehasht, nicht rückrechenbar) in der Lizenz.
-
-Sobald 1–3 entschieden sind: Schlüssel-Eingabe in der App, Gerätebindung und Verlängerung umsetzen (Aufwand mittel).
+Ein Schlüssel gilt nur auf den genannten Geräten, unbefristet oder bis `--expires`. Grenze ohne Server:
+Sperren eines ausgegebenen Schlüssels ist nicht möglich, und wer den Programmcode verändert, kann jede Prüfung umgehen.
 
 ## Reihenfolge
 

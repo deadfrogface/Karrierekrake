@@ -268,7 +268,9 @@ DATA_INVENTORY: tuple[DataClassRecord, ...] = (
         source="User-imported signed license; optional external Paddle checkout",
         data_subjects="License holder; purchaser at payment provider",
         purpose="Offline premium authorization; payments and invoices at provider",
-        storage="AppData commerce/license.json: pseudonymous license ID, validity, features, signature; no card data",
+        storage="AppData commerce/license.json: pseudonymous license ID, validity, features, signature; no card data. "
+                "Keys bind to device codes: a salted SHA-256 of the OS installation ID, shown to the user, sent only "
+                "if the user passes it on to get a key",
         cloud_transfer="No desktop payment API. Explicit browser handoff to configured provider; merchant tools query Paddle separately.",
         retention="Local license until remove/delete_all; provider records follow merchant/provider retention decision",
         pii="low", special_category_risk="Not requested",
