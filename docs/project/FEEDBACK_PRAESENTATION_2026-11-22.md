@@ -13,7 +13,7 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 6 | **Snapshot der Stellenanzeige** – nachlesbar, auch wenn sie offline genommen wird | Anzeige wird beim Speichern der Bewerbung festgehalten; Bewerbungsdetail → „Stellenanzeige“ (auch als PDF) | klein–mittel | ⭐⭐⭐ | ✅ |
 | 7 | **Teilzeit genau**: Stunden pro Woche, Tage, Spanne | Suche → Konditionen: Stunden pro Woche (von–bis) und Arbeitstage; Passung liest Wochenstunden und Wochenendarbeit aus der Anzeige | mittel | ⭐⭐ | ✅ |
 | 8 | **Erweiterte Sucheinstellungen** | „Weitere Filter“ existiert | mittel | ⭐⭐ | 📋 |
-| 9 | **Vorlagen**: Anschreiben als Vorlage speichern, aus eigenem Anschreiben eine Vorlage machen | – | mittel | ⭐⭐ | 📋 |
+| 9 | **Vorlagen**: Anschreiben als Vorlage speichern, aus eigenem Anschreiben eine Vorlage machen | Einstellungen → Allgemein → „Anschreiben-Vorlagen“: speichern, wählen, löschen, aus eigenem Anschreiben (Firma/Stelle/Name → Platzhalter) | mittel | ⭐⭐ | ✅ |
 | 10 | **Unterschrift hochladen und einfügen** | – | mittel | ⭐⭐ | 📋 |
 | 11 | **Bewerbungsunterlagen exportieren und mitnehmen** (Mappe: Anschreiben + Lebenslauf) | Export aller Daten (DSGVO) | mittel | ⭐⭐ | 📋 |
 | 12 | **Absage-E-Mail schicken** (Bewerbung zurückziehen) | Status „zurückgezogen“, Antwort-Entwürfe existieren | mittel | ⭐ | 📋 |

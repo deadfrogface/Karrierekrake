@@ -250,6 +250,10 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
         aform.addRow(self.lbl_max_fail, self.max_fail)
         aform.addRow(self.lbl_delay, self.delay)
         aform.addRow(self.auto_cover)
+        self.cover_templates_btn = QPushButton()
+        self.cover_templates_btn.setObjectName("SecondaryButton")
+        self.cover_templates_btn.clicked.connect(self._open_cover_templates)
+        aform.addRow(self.cover_templates_btn)
         aform.addRow(self.auto_submit)
         self.safety_toggle = QToolButton()
         self.safety_toggle.setCheckable(True)
@@ -820,6 +824,7 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
         self.lbl_max_fail.setText(tr("settings.max_fail"))
         self.lbl_delay.setText(tr("settings.delay"))
         self.auto_cover.setText(tr("settings.auto_cover"))
+        self.cover_templates_btn.setText(tr("templates.open"))
         self.auto_submit.setText(tr("settings.auto_submit"))
         if hasattr(self, "life_box"):
             self.life_box.setTitle(tr("settings.lifecycle"))
@@ -1308,6 +1313,11 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
             QMessageBox.information(self, tr("privacy.tab"), tr("privacy.action_ok"))
         else:
             QMessageBox.warning(self, tr("privacy.tab"), tr("privacy.action_failed"))
+
+    def _open_cover_templates(self) -> None:
+        from desktop.widgets.cover_templates_dialog import CoverTemplatesDialog
+
+        CoverTemplatesDialog(self.config_service, self).exec()
 
     def _export_settings_file(self) -> None:
         from datetime import date
