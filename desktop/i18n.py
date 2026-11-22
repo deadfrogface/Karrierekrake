@@ -1110,6 +1110,44 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "about.tech": "{display} — {exe}",
         "about.data_dir": "Deine Daten liegen lokal unter:\n{path}",
         "about.open_data_dir": "Datenordner öffnen",
+        "cloud_ai.title": "KI-Anbieter",
+        "cloud_ai.open": "KI-Anbieter wählen …",
+        "cloud_ai.intro": (
+            "Standardmäßig liest und schreibt die lokale KI auf diesem Rechner – offline und ohne Kosten. "
+            "Optional kannst du ein Cloud-Modell mit deinem eigenen API-Schlüssel nutzen: oft schneller und auf "
+            "schwachen Rechnern besser. Die Kosten rechnet der Anbieter direkt mit dir ab, und die gewählten Daten "
+            "werden an ihn gesendet. Die Prüfung auf erfundene Angaben läuft in jedem Fall hier auf dem Rechner."
+        ),
+        "cloud_ai.provider": "Anbieter",
+        "cloud_ai.provider_local": "Nur lokal (empfohlen)",
+        "cloud_ai.key": "API-Schlüssel",
+        "cloud_ai.key_placeholder": "Schlüssel einfügen – er wird im Schlüsselbund des Systems gespeichert",
+        "cloud_ai.key_saved": "Ein Schlüssel ist gespeichert. Feld leer lassen, um ihn zu behalten.",
+        "cloud_ai.key_missing": "Noch kein Schlüssel gespeichert.",
+        "cloud_ai.key_delete": "Schlüssel löschen",
+        "cloud_ai.key_page": 'Schlüssel erstellen: <a href="{url}">{url}</a>',
+        "cloud_ai.key_invalid": "Der Schlüssel ist leer oder enthält Leerzeichen.",
+        "cloud_ai.key_store_failed": "Der Schlüssel konnte nicht im Schlüsselbund des Systems gespeichert werden.",
+        "cloud_ai.test": "Verbindung testen",
+        "cloud_ai.testing": "Verbinde mit dem Anbieter …",
+        "cloud_ai.test_ok": "Verbunden. {count} Modelle verfügbar – bitte eines auswählen.",
+        "cloud_ai.test_failed": "Die Verbindung ist fehlgeschlagen.",
+        "cloud_ai.model": "Modell",
+        "cloud_ai.tasks": "Verwenden für",
+        "cloud_ai.task_import": "Lebenslauf einlesen",
+        "cloud_ai.task_cover": "Anschreiben schreiben",
+        "cloud_ai.consent": (
+            "Für die angehakten Aufgaben werden Daten an {provider} gesendet: beim Einlesen der Text deines "
+            "Lebenslaufs, beim Anschreiben deine bestätigten Profilangaben und die Stellenanzeige. Es gelten die "
+            "Datenschutz- und Nutzungsbedingungen von {provider}."
+        ),
+        "cloud_ai.consent_box": "Ich bin einverstanden.",
+        "cloud_ai.summary_local": "KI: lokal auf diesem Rechner.",
+        "cloud_ai.summary_cloud": "KI: {provider} ({model}) für {tasks}.",
+        "about.license": (
+            "© 2026 Karrierekrake. Proprietäre Software – alle Rechte vorbehalten. "
+            "Mitgelieferte Fremdkomponenten: siehe THIRD_PARTY_NOTICES.txt im Programmordner."
+        ),
         "about.help_hint": (
             "So geht's: Profil ausfüllen → Jobs suchen → Treffer prüfen. "
             "Bei Problemen: Einstellungen → Erweitert → Protokolle öffnen."
@@ -2284,6 +2322,44 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "about.tech": "{display} — {exe}",
         "about.data_dir": "Your data is stored locally in:\n{path}",
         "about.open_data_dir": "Open data folder",
+        "cloud_ai.title": "AI provider",
+        "cloud_ai.open": "Choose AI provider …",
+        "cloud_ai.intro": (
+            "By default the local AI on this computer reads CVs and writes letters – offline and free. "
+            "Optionally you can use a cloud model with your own API key: often faster and better on slower "
+            "computers. The provider bills you directly, and the chosen data is sent to it. The check for "
+            "invented facts always runs here on this computer."
+        ),
+        "cloud_ai.provider": "Provider",
+        "cloud_ai.provider_local": "Local only (recommended)",
+        "cloud_ai.key": "API key",
+        "cloud_ai.key_placeholder": "Paste your key – it is stored in the system's credential store",
+        "cloud_ai.key_saved": "A key is stored. Leave the field empty to keep it.",
+        "cloud_ai.key_missing": "No key stored yet.",
+        "cloud_ai.key_delete": "Delete key",
+        "cloud_ai.key_page": 'Create a key: <a href="{url}">{url}</a>',
+        "cloud_ai.key_invalid": "The key is empty or contains spaces.",
+        "cloud_ai.key_store_failed": "The key could not be stored in the system's credential store.",
+        "cloud_ai.test": "Test connection",
+        "cloud_ai.testing": "Connecting to the provider …",
+        "cloud_ai.test_ok": "Connected. {count} models available – please choose one.",
+        "cloud_ai.test_failed": "The connection failed.",
+        "cloud_ai.model": "Model",
+        "cloud_ai.tasks": "Use for",
+        "cloud_ai.task_import": "Reading CVs",
+        "cloud_ai.task_cover": "Writing cover letters",
+        "cloud_ai.consent": (
+            "For the ticked tasks, data is sent to {provider}: the text of your CV when reading it, your "
+            "confirmed profile details and the job ad when writing a cover letter. The privacy and usage terms "
+            "of {provider} apply."
+        ),
+        "cloud_ai.consent_box": "I agree.",
+        "cloud_ai.summary_local": "AI: local on this computer.",
+        "cloud_ai.summary_cloud": "AI: {provider} ({model}) for {tasks}.",
+        "about.license": (
+            "© 2026 Karrierekrake. Proprietary software – all rights reserved. "
+            "Bundled third-party components: see THIRD_PARTY_NOTICES.txt in the program folder."
+        ),
         "about.help_hint": (
             "How it works: complete your profile → find jobs → review matches. "
             "Having trouble? Settings → Advanced → Open logs."

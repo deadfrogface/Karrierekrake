@@ -431,6 +431,15 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
         self.model_setup.model_ready.connect(self._model_setup_ready)
         gform.addRow(self.model_setup)
         gform.addRow(self.guenther_writer_status)
+        # Optional cloud model with the user's own API key; the local model stays the default.
+        self.cloud_ai_status = QLabel()
+        self.cloud_ai_status.setWordWrap(True)
+        self.cloud_ai_status.setObjectName("PageSubtitle")
+        self.cloud_ai_btn = QPushButton()
+        self.cloud_ai_btn.setObjectName("SecondaryButton")
+        self.cloud_ai_btn.clicked.connect(self._open_cloud_ai_dialog)
+        gform.addRow(self.cloud_ai_status)
+        gform.addRow(self.cloud_ai_btn)
         self.guenther_hint.hide()
         gform.addRow(self.cv_import_title)
         self.cv_import_body.hide()
@@ -652,6 +661,18 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
         ):
             annotate_button(btn)
 
+    def _open_cloud_ai_dialog(self) -> None:
+        from desktop.widgets.cloud_ai_dialog import CloudAiDialog
+
+        CloudAiDialog(self).exec()
+        self._refresh_cloud_ai_status()
+
+    def _refresh_cloud_ai_status(self) -> None:
+        from desktop.widgets.cloud_ai_dialog import cloud_ai_summary
+
+        self.cloud_ai_status.setText(cloud_ai_summary())
+        self.cloud_ai_btn.setText(tr("cloud_ai.open"))
+
     def retranslate_ui(self) -> None:
         self.header.set_texts(tr("nav.settings"))
         self.updates.retranslate()
@@ -660,6 +681,7 @@ class SettingsPage(AccountConnectionsMixin, QWidget):
             if item is not None:
                 item.setText(tr(key))
         self.section_general.setText(tr("settings.nav.general"))
+        self._refresh_cloud_ai_status()
         self.section_automation.setText(tr("settings.nav.automation"))
         self.section_communication.setText(tr("settings.nav.communication"))
         self.section_integrations.setText(tr("settings.nav.integrations"))

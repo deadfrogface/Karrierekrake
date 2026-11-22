@@ -542,12 +542,17 @@ class ApplyPreviewDialog(QDialog):
             letter_ok = self._run_cover_guard()
             if letter_ok:
                 german = self._config.settings.language == "de"
-                self._guard_notice.setText(
-                    "Die ausformulierte Fassung hat die Prüfung nicht bestanden. Der geprüfte Entwurf oben bleibt "
-                    "stehen und kann übernommen oder bearbeitet werden."
-                    if german else "The refined version did not pass the check. The verified draft above stays and "
-                    "can be approved or edited."
-                )
+                if str(result.reason).startswith("cloud_"):
+                    from core.cloud_ai import CloudAiError
+                    # The provider's answer (key, quota, network) in plain words; the verified draft stays.
+                    self._guard_notice.setText(str(CloudAiError(str(result.reason)[len("cloud_"):])))
+                else:
+                    self._guard_notice.setText(
+                        "Die ausformulierte Fassung hat die Prüfung nicht bestanden. Der geprüfte Entwurf oben bleibt "
+                        "stehen und kann übernommen oder bearbeitet werden."
+                        if german else "The refined version did not pass the check. The verified draft above stays and "
+                        "can be approved or edited."
+                    )
                 self._guard_notice.show()
         else:
             self._run_cover_guard()

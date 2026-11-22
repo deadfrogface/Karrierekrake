@@ -149,8 +149,13 @@ def rewrite_cover_letter(job, config, *, source_text="") -> CoverRewrite:
     seed = compose_cover_letter(job, config, source_text=source_text)
     if not seed.ok:
         return CoverRewrite(False, reason=seed.reason_code)
-    model = resolve_cv_model_path()
-    if model is None:
+    # A cloud model the user set up for cover letters (own API key, consent given) writes instead of the
+    # local one; every check below runs locally on its answer, exactly as for the local model.
+    from core.cloud_ai import CloudAiError, active_settings, chat as cloud_chat
+
+    cloud = active_settings("cover")
+    model = None if cloud is not None else resolve_cv_model_path()
+    if model is None and cloud is None:
         return CoverRewrite(False, reason="model_missing")
     bundle = _cover_bundle(job, config, source_text, description=seed.description_used)
     # Only profile facts already admitted by the production evidence gate.
@@ -219,14 +224,24 @@ def rewrite_cover_letter(job, config, *, source_text="") -> CoverRewrite:
         )
         first_system = first_system or system
         try:
-            raw = chat_completion_inprocess([
-                {"role": "system", "content": system},
-                {"role": "user", "content": verified + "\n" + external},
-            ], model_path=model, temperature=0.2, max_tokens=WRITER_MAX_TOKENS,
-                answer_complete=_letter_text_is_complete,
-                # The instructions are the same for every letter: read them once, not for every draft.
-                prefix_probe=lambda text, fixed=first_system: [
-                    {"role": "system", "content": fixed}, {"role": "user", "content": text}])
+            if cloud is not None:
+                try:
+                    raw = cloud_chat([
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": verified + "\n" + external},
+                    ], task="cover", json_output=True, settings=cloud)
+                except CloudAiError as exc:
+                    # No local retry with other wording: the provider's answer decides (key, quota, network).
+                    return CoverRewrite(False, reason=f"cloud_{exc.code}")
+            else:
+                raw = chat_completion_inprocess([
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": verified + "\n" + external},
+                ], model_path=model, temperature=0.2, max_tokens=WRITER_MAX_TOKENS,
+                    answer_complete=_letter_text_is_complete,
+                    # The instructions are the same for every letter: read them once, not for every draft.
+                    prefix_probe=lambda text, fixed=first_system: [
+                        {"role": "system", "content": fixed}, {"role": "user", "content": text}])
         except Exception as exc:
             raw = _finished_body_of_cut_off_answer(exc)
             if not raw:

@@ -191,7 +191,9 @@ def delete_token(account: str, *, fallback_dir: Path) -> None:
 
 
 MANAGED_TOKEN_ACCOUNTS = ("gmail_readonly", "google_oauth", "generic_imap", "generic_caldav",
-                          "microsoft_graph_mail", "microsoft_graph_calendar")
+                          "microsoft_graph_mail", "microsoft_graph_calendar",
+                          # API keys of the optional cloud models (core/cloud_ai.py)
+                          "cloud_ai_xai", "cloud_ai_openai", "cloud_ai_anthropic", "cloud_ai_moonshot")
 
 
 def token_absent_verified(account: str, *, fallback_dir: Path) -> bool:

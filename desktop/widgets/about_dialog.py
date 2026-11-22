@@ -105,6 +105,12 @@ class AboutDialog(QDialog):
         self.tech.setWordWrap(True)
         self.tech.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.tech)
+
+        self.license_label = QLabel()
+        self.license_label.setObjectName("PageSubtitle")
+        self.license_label.setWordWrap(True)
+        self.license_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.license_label)
         outer.addWidget(wrap_dialog_body(body), stretch=1)
 
         buttons = label_button_box(QDialogButtonBox(QDialogButtonBox.StandardButton.Ok))
@@ -149,3 +155,4 @@ class AboutDialog(QDialog):
         self.data_label.setText(tr("about.data_dir", path=str(self.data_dir)))
         self.open_data_btn.setText(tr("about.open_data_dir"))
         self.tech.setText(tr("about.tech", display=DISPLAY_NAME, exe=executable_label()))
+        self.license_label.setText(tr("about.license"))

@@ -1,5 +1,7 @@
 # Günther die Krake — Phase 0: Current Karrierekrake Architecture Audit
 
+> **Lizenz (Stand 19.11.2026):** Karrierekrake ist proprietär – alle Rechte vorbehalten (`LICENSE`). Aussagen unten, Karrierekrake stehe unter GPL-3.0, beschreiben den früheren Stand; der GPL-Code ist seit 21.10.2026 ersetzt (`docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md`).
+
 **Date:** 2026-09-15  
 **Base `origin/main` SHA:** `8c1e81c9653789251e2500b249a9abbf3d7d3175`  
 **Lifecycle verification:** PR **#17** merged (`e5096cb`); CI-confirm PR **#18** merged (`8c1e81c`).  

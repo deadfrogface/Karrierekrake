@@ -1,5 +1,7 @@
 # Karrierekrake — Source Analysis (Phase 0)
 
+> **Lizenz (Stand 19.11.2026):** Karrierekrake ist proprietär – alle Rechte vorbehalten (`LICENSE`). Aussagen unten, Karrierekrake stehe unter GPL-3.0, beschreiben den früheren Stand; der GPL-Code ist seit 21.10.2026 ersetzt (`docs/legal/LIZENZENTSCHEIDUNGEN_PR144.md`).
+
 > **Historical (2026-09):** Analysis from the desktop conversion kickoff. The shipping UI is PySide6 (`desktop/`); Streamlit was removed. Keep this file for provenance of reused MIT/GPL adapters.
 
 Analyzed repositories (cloned to `/tmp/refs/` for reference only; not vendored wholesale):
