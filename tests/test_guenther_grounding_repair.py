@@ -70,7 +70,7 @@ def test_guenther_never_invents_missing_pflegeausbildung():
 
 
 def test_honest_gap_letter_not_blocked_when_no_credential_claim():
-    honest = WritingSuggestion(
+    WritingSuggestion(
         subject="Bewerbung Verwaltung",
         body=(
             "Sehr geehrte Damen und Herren, ich bin Nora Admin und bringe Erfahrung in "

@@ -1,14 +1,14 @@
 Karrierekrake
 =============
 
-Copyright (C) 2026 Karrierekrake contributors
+Copyright (c) 2026 [Name des Anbieters]. All rights reserved.
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+Karrierekrake is proprietary software. Its terms are in the file LICENSE;
+users of the distributed program are bound by the end-user licence agreed at purchase.
 
-See the file LICENSE for the full GPL-3.0 text.
+The third-party components below keep their own licences. The full texts of the
+GPL-3.0 and LGPL-3.0 (Qt / PySide6) are shipped in THIRD_PARTY_NOTICES.txt and in
+packaging/licenses/.
 
 Third-party source acknowledgements
 -----------------------------------

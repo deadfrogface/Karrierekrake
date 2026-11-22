@@ -43,15 +43,15 @@ _ROLE_CUES = (
 _NAME_TOKEN = r"[A-ZÄÖÜ][a-zäöüß\-]+(?:\s+[A-ZÄÖÜ][a-zäöüß\-]+){0,2}"
 
 _CONTACT_BLOCK_RE = re.compile(
-    rf"(?:"
-    rf"(?:Ihre?\s+)?Ansprechpartner(?:in)?|"
-    rf"\bKontakt(?:person)?\b|"
-    rf"\bRecruiter(?:in)?\b|"
-    rf"Bewerbung(?:en)?[ \t]+(?:bitte[ \t]+)?an|"
-    rf"Fragen[ \t]+an"
-    rf")"
-    rf"[ \t]*[:\-]?[ \t]*"
-    rf"(?P<body>[^\n]{{3,160}})",
+    r"(?:"
+    r"(?:Ihre?\s+)?Ansprechpartner(?:in)?|"
+    r"\bKontakt(?:person)?\b|"
+    r"\bRecruiter(?:in)?\b|"
+    r"Bewerbung(?:en)?[ \t]+(?:bitte[ \t]+)?an|"
+    r"Fragen[ \t]+an"
+    r")"
+    r"[ \t]*[:\-]?[ \t]*"
+    r"(?P<body>[^\n]{3,160})",
     re.I,
 )
 

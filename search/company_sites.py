@@ -41,7 +41,7 @@ def curated_board_count() -> int:
 
 def _http_json(url: str) -> Any:
     req = urllib.request.Request(url, headers={"User-Agent": _UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=_TIMEOUT_S) as resp:  # noqa: S310 — fixed HTTPS hosts
+    with urllib.request.urlopen(req, timeout=_TIMEOUT_S) as resp:  # nosec B310  # fixed HTTPS hosts; noqa: S310 — fixed HTTPS hosts
         raw = resp.read()
     return json.loads(raw.decode("utf-8", errors="replace"))
 

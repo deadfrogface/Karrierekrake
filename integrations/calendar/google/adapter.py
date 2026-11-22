@@ -41,8 +41,6 @@ class GoogleCalendarAdapter:
 
     def is_connected(self) -> bool:
         """NEXT-04: Verbunden only after successful FreeBusy probe."""
-        from integrations.providers.connection_probe import probe_google_calendar
-
         return False  # Premium has not launched; do not probe saved credentials.
 
     def query_busy(self, q: FreeBusyQuery) -> list[BusyInterval]:

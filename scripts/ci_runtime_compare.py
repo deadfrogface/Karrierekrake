@@ -52,7 +52,7 @@ def medians(runs: list[dict]) -> dict[tuple[str, str], dict[str, float]]:
 
 
 def _get(url: str) -> dict:
-    with urllib.request.urlopen(url, timeout=30) as response:
+    with urllib.request.urlopen(url, timeout=30) as response:  # nosec B310  # GitHub API HTTPS URL built in this script
         return json.load(response)
 
 

@@ -198,7 +198,7 @@ def test_same_busy_through_all_calendar_adapters(tmp_path):
     t0 = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)
     t1 = t0 + timedelta(hours=8)
     q = FreeBusyQuery(time_min=t0, time_max=t1)
-    busy = [type("W", (), {"start": t0 + timedelta(hours=1), "end": t0 + timedelta(hours=2)})()]
+    [type("W", (), {"start": t0 + timedelta(hours=1), "end": t0 + timedelta(hours=2)})()]
 
     google = GoogleCalendarAdapter(
         token_dir=tmp_path,

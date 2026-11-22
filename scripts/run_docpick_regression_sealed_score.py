@@ -114,7 +114,7 @@ def main() -> int:
         for r in dr["scored_rows"]:
             if r.status in {"missing", "hallucinated", "wrong", "wrong_category"}:
                 # evidence snippet
-                needle = str(r.expected or r.actual or "")[:80]
+                str(r.expected or r.actual or "")[:80]
                 idx = text.lower().find(str(r.expected or "").lower()[:40]) if r.expected else -1
                 snippet = text[max(0, idx - 40) : idx + 120].replace("\n", " ") if idx >= 0 else text[:160].replace("\n", " ")
                 error_examples.append(

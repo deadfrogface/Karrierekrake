@@ -301,7 +301,7 @@ def evaluate_doc(fname: str, gt: dict[str, Any], pred: dict[str, Any] | None) ->
 
     # licenses
     exp_lic = gt.get("licenses") or []
-    exp_lic_s = " ".join(str(x) for x in exp_lic)
+    " ".join(str(x) for x in exp_lic)
     act_lic = str(pv["licenses"] or "")
     if not exp_lic and _empty(act_lic):
         st = "correct"

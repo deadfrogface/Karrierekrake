@@ -67,7 +67,7 @@ def pyz_strings(exe: Path) -> dict[str, list[str]]:
         for module in reader.toc:
             code = reader.extract(module)
             if isinstance(code, (bytes, bytearray)):
-                code = marshal.loads(code)
+                code = marshal.loads(code)  # nosec B302  # code objects of our own freshly built package
             if not isinstance(code, types.CodeType):
                 continue
             consts: list[str] = []

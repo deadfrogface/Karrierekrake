@@ -153,3 +153,36 @@ def test_update_check_passes_without_newer_release(monkeypatch):
 def test_update_check_found_release_needs_tagged_notes(monkeypatch):
     _fake_panel(monkeypatch, operation=lambda: {"tag": "v1"}, notes="https://github.com/o/r/releases")
     assert selfcheck.check_update_check()["ok"] is False
+
+
+def test_update_404_passes_only_while_the_release_repository_is_private():
+    from desktop.package_selfcheck import classify_update_mode
+
+    outcome = {"kind": "error", "code": "http_404"}
+    common = dict(finished=True, managed=True, platform="linux", rate_limited=lambda: False)
+    assert classify_update_mode(outcome, **common)["ok"] is False
+    verdict = classify_update_mode(outcome, **common, channel_private=lambda: True)
+    assert verdict == {"ok": True, "reason": "release_channel_private", "code": "http_404"}
+    other = classify_update_mode({"kind": "error", "code": "http_500"}, **common, channel_private=lambda: True)
+    assert other["ok"] is False
+
+
+def test_ci_asks_github_whether_the_release_repository_is_private(monkeypatch):
+    import io
+    import json as _json
+    import urllib.request
+
+    from scripts.ci_package_selfcheck import release_channel_is_private
+
+    seen = {}
+
+    def fake(request, timeout):
+        seen["url"], seen["auth"] = request.full_url, request.get_header("Authorization")
+        return io.BytesIO(_json.dumps({"private": True}).encode())
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    assert release_channel_is_private("owner/repo", "token-value") is True
+    assert seen == {"url": "https://api.github.com/repos/owner/repo", "auth": "Bearer token-value"}
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
+    assert release_channel_is_private() is False

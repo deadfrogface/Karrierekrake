@@ -13,7 +13,6 @@ from guenther.inference import InferenceController
 from guenther.intelligence.interview_validate import validate_interview_grounded
 from guenther.intelligence.repair import run_bounded_repair
 from guenther.intelligence.routing import ArchitectureMode, resolve_model_for_capability
-from guenther.intelligence.writing_validate import validate_writing_grounded
 from guenther.model_manager import PRODUCTION_MODEL_ID, ModelManager, default_models_dir
 from guenther.privacy import log_event
 from guenther.prompts import SCHEMA_HINTS, SYSTEM_EXTRACT, SYSTEM_WRITE, build_layers

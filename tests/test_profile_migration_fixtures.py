@@ -187,7 +187,7 @@ def test_search_prefs_survive_profile_reset(tmp_path: Path, monkeypatch):
     from desktop.services import ConfigService
 
     svc = ConfigService()
-    paths = dict(
+    dict(
         profile_path=svc.profile_path,
         application_path=svc.application_path,
         settings_path=svc.settings_path,

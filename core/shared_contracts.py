@@ -227,7 +227,6 @@ def load_schema(name: str) -> dict[str, Any]:
 
 def validate_against_schema(schema_key: str, document: dict[str, Any]) -> None:
     """Raise jsonschema.ValidationError if invalid."""
-    import jsonschema
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
     from referencing.jsonschema import DRAFT202012

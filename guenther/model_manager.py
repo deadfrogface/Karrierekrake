@@ -32,6 +32,7 @@ from core.security.model_integrity import (
     verify_file_sha256,
 )
 from guenther.privacy import log_event
+from core.security.url_open import open_url
 
 DOWNLOAD_TIMEOUT = 60
 # Budget of failed attempts WITHOUT saved progress. An attempt that grew the
@@ -419,9 +420,14 @@ class ModelManager:
         tmp.replace(self._state_path)
 
     def uninstall(self, model_id: str) -> bool:
+        """Remove the model's folder; ``False`` (and still listed) when a file in it could not be removed."""
         root = self.models_dir / model_id
+        if root.is_symlink():
+            return False  # never follow a link out of the model store
         if root.exists():
             shutil.rmtree(root, ignore_errors=True)
+        if root.exists():
+            return False  # a file is still open (Windows); the next model change tries again
         state = self._load_state()
         state.pop(model_id, None)
         self._save_state(state)
@@ -511,7 +517,7 @@ class ModelManager:
                               host=urllib.parse.urlsplit(url).hostname,
                               range=req.get_header("Range") or "", part_bytes=existing)
                     try:
-                        response = urllib.request.urlopen(req, timeout=DOWNLOAD_TIMEOUT, context=context)
+                        response = open_url(req, timeout=DOWNLOAD_TIMEOUT, context=context)
                     except urllib.error.HTTPError as exc:
                         # A complete/stale partial file may be outside the server's range.
                         if not existing or exc.code != 416 or restarts_left <= 0:

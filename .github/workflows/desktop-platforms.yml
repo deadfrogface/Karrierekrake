@@ -147,6 +147,11 @@ jobs:
       - name: Remove duplicate macOS collection after bundling
         if: runner.os == 'macOS'
         run: rm -rf dist/Karrierekrake
+      - name: Package size by folder and file
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then package=dist/Karrierekrake.app; else package=dist/Karrierekrake; fi
+          python scripts/package_size_report.py --package "$package" --out native-release/package-size.json
       - name: Actual native binary smoke and offline DE/EN import
         timeout-minutes: 33
         run: python scripts/ci_native_acceptance.py --exe ${{ matrix.exe }} --out native-release/acceptance.json --model vendor/cv_model/qwen3.5-4b/Qwen3.5-4B-Q4_K_M.gguf ${{ matrix.acceptance_flags }}
@@ -205,30 +210,35 @@ jobs:
           sudo apt-get install -y libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-xinerama0 libxcb-xinput0
           xvfb-run -a python scripts/ci_native_gui_startup.py --exe ${{ matrix.exe }} --platform xcb --out native-release/gui-startup-xcb.json
       - name: Packaged self-check (diskcache guard, TLS runtime, free base, 200 % scaling, update check)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/ci_package_selfcheck.py --exe ${{ matrix.exe }} --checks diskcache_guard,tls_runtime,free_base,scaling_200,update_check --out native-release/package-selfcheck.json
       - name: Packaged model setup (guard, real transfer, repeated use), then the new-user journey at 200 % (setup, CV import, search)
         timeout-minutes: 80
         run: python scripts/ci_package_selfcheck.py --exe ${{ matrix.exe }} --checks model_setup,new_user_journey --cv tests/fixtures/cv_corpus/DE_01_Klassisch.pdf --out native-release/package-model-setup.json --timeout 4500
       - name: Package tested application
         run: python scripts/package_native_release.py --target ${{ matrix.target }}
-      - name: Find prior successful native artifact
-        id: upgrade_baseline
+      - name: Download the newest released package (the previous version)
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/native_upgrade_baseline.py --target ${{ matrix.target }}
-      - name: Download prior native baseline
-        uses: actions/download-artifact@v4
-        with:
-          name: Karrierekrake-${{ matrix.target }}
-          path: ${{ runner.temp }}/kk-native-upgrade-baseline
-          run-id: ${{ steps.upgrade_baseline.outputs.run_id }}
-          github-token: ${{ github.token }}
+        run: python scripts/download_release_baseline.py --target ${{ matrix.target }} --out "$RUNNER_TEMP/kk-native-upgrade-baseline"
       - name: Actual installed build upgrade and preserved profile
         run: python scripts/ci_native_upgrade.py --old "$RUNNER_TEMP/kk-native-upgrade-baseline" --candidate native-release --out native-release/upgrade.json
-      - uses: actions/upload-artifact@v4
+      # Pull requests keep only the reports; the package is kept for main, where the release workflow takes it.
+      - name: Upload reports
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Karrierekrake-${{ matrix.target }}-reports
+          path: native-release/*.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload package for the release workflow
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
         with:
           name: Karrierekrake-${{ matrix.target }}
           path: native-release/*
           if-no-files-found: error
           compression-level: 0
-          retention-days: 14
+          retention-days: 2

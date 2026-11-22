@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import shutil
 import sqlite3
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Callable
 
@@ -93,7 +92,7 @@ class PrivacyLifecycleService:
                         )
                         if not selected:
                             return []
-                        return [dict(row) for row in conn.execute("SELECT " + selected + " FROM " + table)]
+                        return [dict(row) for row in conn.execute("SELECT " + selected + " FROM " + table)]  # nosec B608  # fixed table names; columns checked against PRAGMA table_info
                     for table in ("case_events", "lifecycle_events", "lifecycle_tasks", "followup_reminders", "applications"):
                         sections[table] = rows(table)
                     cases = rows("application_cases")
@@ -625,7 +624,7 @@ class PrivacyLifecycleService:
                 "lifecycle_tasks",
                 "followup_reminders",
             ):
-                cur = conn.execute(f"DELETE FROM {table} WHERE case_id = ?", (case_id,))
+                cur = conn.execute(f"DELETE FROM {table} WHERE case_id = ?", (case_id,))  # nosec B608  # table names from the fixed tuple above
                 counts[table] = cur.rowcount
             conn.execute(
                 "UPDATE email_messages SET case_id = NULL, association_status = 'unlinked' "

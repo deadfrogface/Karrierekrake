@@ -10,6 +10,8 @@ remain in Git for development; they must not appear in dist/.
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from typing import Iterable, NamedTuple
 
 POLICY_VERSION = 1
@@ -52,6 +54,30 @@ ALLOWED_FIRST_PARTY_PREFIXES: tuple[str, ...] = (
     "search",
 )
 
+# Command-line front ends of libraries the app uses as libraries only, and what only they need: rich, pygments,
+# click, markdown_it, mdurl (terminal output), setuptools/pkg_resources (building packages) and
+# pydoc_data (help() texts). About 4 MB of the 20 MB Python archive (Windows build 2026-11-15). Every other
+# packaged module imports the same with these hidden (tests/test_release_trim.py). "distutils" itself is not
+# listed: on Python 3.12+ PyInstaller's own hook maps it to setuptools._distutils and fails the build when the
+# name is already excluded; with setuptools out, that alias points nowhere and nothing is collected.
+UNUSED_TOOL_MODULES: tuple[str, ...] = (
+    "httpx._main",
+    "docpick.cli",
+    "ddgs.cli",
+    "ddgs.api_server",
+    "dotenv.cli",
+    "google_auth_oauthlib.tool",
+    "rich",
+    "pygments",
+    "click",
+    "markdown_it",
+    "mdurl",
+    "setuptools",
+    "pkg_resources",
+    "_distutils_hack",
+    "pydoc_data",
+)
+
 # First-party modules that must NEVER ship (even under allowed prefixes).
 EXCLUDED_FIRST_PARTY_MODULES: tuple[str, ...] = (
     "desktop.demo_data",
@@ -61,6 +87,7 @@ EXCLUDED_FIRST_PARTY_MODULES: tuple[str, ...] = (
     "tools",
     "tools.cover_opt",
     "tests",
+    *UNUSED_TOOL_MODULES,
 )
 
 # Third-party packages we intentionally collect_all / pull binaries for.
@@ -92,7 +119,6 @@ ALLOWED_THIRD_PARTY_HIDDEN: tuple[str, ...] = (
     "yaml",
     "PySide6",
     "numpy",
-    "pandas",
     "lxml",
     "bs4",
     # Productive CV import (Docpick + in-process llama.cpp; Docling not shipped).
@@ -136,7 +162,39 @@ ANALYSIS_EXCLUDES: tuple[str, ...] = (
     "streamlit",
     "IPython",
     "notebook",
+    # numpy 2 loads these only when someone asks for them; llama_cpp and the app use arrays, argmax and
+    # ctypes views, nothing else (tests/test_release_trim.py holds that).
+    "numpy.random",
+    "numpy.fft",
+    "numpy.ma",
+    "numpy.polynomial",
+    "numpy.f2py",
+    "numpy.testing",
+    # Pillow comes with pypdf and Docpick (page images); nothing reads AVIF images, and its codec is 7.5 MB.
+    # Pillow imports it guarded, so without it only AVIF support is missing (tests/test_release_trim.py).
+    "PIL._avif",
+    "PIL.AvifImagePlugin",
+    *UNUSED_TOOL_MODULES,
 )
+
+# dateparser holds date words for about 200 languages, one module each, loaded only for the languages a
+# call names. Its one caller, integrations/proposal_parse.py, names these two (about 370 KB of the others).
+DATEPARSER_LANGUAGES: tuple[str, ...] = ("de", "en")
+
+
+def analysis_excludes() -> list[str]:
+    """ANALYSIS_EXCLUDES plus the dateparser language tables nothing asks for (read from the installed package)."""
+    import importlib.util
+
+    out = list(ANALYSIS_EXCLUDES)
+    spec = importlib.util.find_spec("dateparser")
+    if spec is None or not spec.submodule_search_locations:
+        return out
+    tables = Path(list(spec.submodule_search_locations)[0]) / "data" / "date_translation_data"
+    for path in sorted(tables.glob("*.py")):
+        if path.stem != "__init__" and path.stem not in DATEPARSER_LANGUAGES:
+            out.append(f"dateparser.data.date_translation_data.{path.stem}")
+    return out
 
 # ---------------------------------------------------------------------------
 # Forbidden markers — any TOC / extracted path matching these FAILS the gate
@@ -512,4 +570,101 @@ def release_data_allowed(path: str) -> bool:
     marker = "googleapiclient/discovery_cache/documents/"
     if marker in norm:
         return norm.rsplit("/", 1)[-1] in {"gmail.v1.json", "calendar.v3.json"}
+    return True
+
+
+# Qt parts the widget application never loads: QML/Quick, the PDF module, the on-screen keyboard, the software
+# OpenGL renderer and spare platform plugins. PyInstaller's PySide6 hook collects them with every Qt program.
+# Windows only: the trimmed program was started there on both the normal and the offscreen platform.
+_UNUSED_QT_WINDOWS = frozenset({
+    "pyside6/opengl32sw.dll",
+    "pyside6/qt6quick.dll", "pyside6/qt6qml.dll", "pyside6/qt6qmlmeta.dll", "pyside6/qt6qmlmodels.dll",
+    "pyside6/qt6qmlworkerscript.dll", "pyside6/qt6pdf.dll", "pyside6/qt6virtualkeyboard.dll",
+    "pyside6/qt6opengl.dll",
+    "pyside6/plugins/imageformats/qpdf.dll",
+    "pyside6/plugins/platforminputcontexts/qtvirtualkeyboardplugin.dll",
+    "pyside6/plugins/platforms/qdirect2d.dll", "pyside6/plugins/platforms/qminimal.dll",
+    "pyside6/plugins/generic/qtuiotouchplugin.dll",
+})
+# The same parts on Linux. Read from the DT_NEEDED entries of the built package (2026-11-15): only these files
+# and the QML/PDF/keyboard plugins below need them. PyInstaller also links each library into the top folder.
+_UNUSED_QT_LINUX_LIBS = ("quick", "qml", "qmlmeta", "qmlmodels", "qmlworkerscript", "pdf", "virtualkeyboard",
+                         "virtualkeyboardqml")
+_UNUSED_QT_LINUX = frozenset(
+    [f"pyside6/qt/lib/libqt6{name}.so.6" for name in _UNUSED_QT_LINUX_LIBS]
+    + [f"libqt6{name}.so.6" for name in _UNUSED_QT_LINUX_LIBS]
+    + ["pyside6/qt/plugins/imageformats/libqpdf.so",
+       "pyside6/qt/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.so"]
+)
+# llama.cpp on Linux: Python opens libllama.so and libggml.so by these names, and they need libggml.so.0,
+# libggml-base.so.0 and libggml-cpu.so.0. The wheel holds each library up to three times (libX.so, libX.so.0,
+# libX.so.0.20.0, symlinks resolved to copies); libllama.so.0 is needed only by libmtmd.
+_LLAMA_LINUX_KEPT = frozenset({"libllama.so", "libggml.so", "libggml.so.0", "libggml-base.so.0", "libggml-cpu.so.0"})
+# Never used here, on every system: the image/audio part of llama.cpp (mtmd: only llama_cpp's LLaVA chat handler
+# opens it), Windows linker import libraries (.lib), Playwright's TypeScript declarations, and brand artwork no
+# window shows (desktop/branding.py: the dialogs use the logo master, window and tray the 256 px and smaller icons).
+_UNUSED_BRAND = frozenset({
+    "assets/brand/social-preview.png", "assets/brand/karrierekrake-app-icon-master.png",
+    "assets/brand/logo.png", "assets/brand/icons/icon-1024.png", "assets/brand/icons/icon-512.png",
+})
+
+
+# macOS (release SBOM of efb7dcf5): the same Qt parts as frameworks, and llama.cpp again as libX.dylib,
+# libX.0.dylib and libX.0.20.0.dylib copies. Kept: the two names Python opens and the SOVERSION names the
+# libraries load each other by (@rpath/libX.0.dylib), libllama.0.dylib only by mtmd. The packaged program
+# loads the real model twice in CI (package-model-setup), which checks this.
+_UNUSED_QT_MAC_FRAMEWORKS = re.compile(
+    r"(?:^|/)qt(?:" + "|".join(_UNUSED_QT_LINUX_LIBS) + r")\.framework(?:/|$)")
+_UNUSED_QT_MAC_PLUGINS = frozenset({
+    "pyside6/qt/plugins/imageformats/libqpdf.dylib",
+    "pyside6/qt/plugins/platforminputcontexts/libqtvirtualkeyboardplugin.dylib",
+})
+
+
+def _unused_mac(norm: str) -> bool:
+    if norm in _UNUSED_QT_MAC_PLUGINS or _UNUSED_QT_MAC_FRAMEWORKS.search(norm):
+        return True
+    name = norm.rsplit("/", 1)[-1]
+    if not (norm.startswith("llama_cpp/lib/") and name.endswith(".dylib")):
+        return name == "libllama.0.dylib"
+    if name in {"libllama.dylib", "libggml.dylib"}:
+        return False
+    return not re.fullmatch(r"lib[a-z0-9-]+\.0\.dylib", name) or name == "libllama.0.dylib"
+
+
+def _unused_everywhere(norm: str) -> bool:
+    name = norm.rsplit("/", 1)[-1]
+    if norm.startswith("llama_cpp/lib/") and (name.startswith(("mtmd", "libmtmd")) or name.endswith(".lib")):
+        return True
+    return norm.startswith("playwright/driver/package/types/") or norm in _UNUSED_BRAND
+
+
+def _unused_linux(norm: str) -> bool:
+    if norm in _UNUSED_QT_LINUX or norm == "libllama.so.0":
+        return True
+    if norm.startswith("llama_cpp/lib/") and ".so" in norm:
+        return norm.rsplit("/", 1)[-1] not in _LLAMA_LINUX_KEPT
+    return False
+
+
+# The interface is German and English; Qt's own texts (dialog buttons) are needed in those two languages only.
+_KEPT_QT_TRANSLATIONS = frozenset({"qtbase_de.qm", "qtbase_en.qm", "qt_de.qm", "qt_en.qm"})
+
+
+def lean_bundle_allowed(dest: str, *, os_name: str | None = None) -> bool:
+    """False for bundled Qt files the program does not use (``dest`` is the path inside the package)."""
+    import sys
+
+    norm = normalize_path(dest).lower()
+    if "/translations/" in norm and norm.startswith("pyside6/") and norm.endswith(".qm"):
+        return norm.rsplit("/", 1)[-1] in _KEPT_QT_TRANSLATIONS
+    if _unused_everywhere(norm):
+        return False
+    system = os_name or sys.platform
+    if system == "win32":
+        return norm not in _UNUSED_QT_WINDOWS
+    if system.startswith("linux"):
+        return not _unused_linux(norm)
+    if system == "darwin":
+        return not _unused_mac(norm)
     return True

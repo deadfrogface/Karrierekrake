@@ -103,7 +103,7 @@ def run(old: Path, new_exe: Path) -> dict:
             values = {"id": CASE_ID, "company": "Upgrade-Probe GmbH", "position": "Profilerhalt", "status": "applied",
                       "created_at": now, "updated_at": now}
             used = {k: v for k, v in values.items() if k in columns}
-            conn.execute(f"INSERT INTO application_cases ({', '.join(used)}) VALUES ({', '.join('?' for _ in used)})",
+            conn.execute(f"INSERT INTO application_cases ({', '.join(used)}) VALUES ({', '.join('?' for _ in used)})",  # nosec B608  # column names from the table's own schema; values bound
                          list(used.values()))
         conn.close()
         config_dir = db.parent.parent / "config"

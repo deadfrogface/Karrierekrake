@@ -61,7 +61,7 @@ def test_duplicate_email_processing_is_idempotent(e2e_env):
     job = seed_primary_job(e2e_env)
     case = create_application(e2e_env, job)
     before = snapshot_case_statuses(e2e_env.db)
-    r1 = process_parsed_email(e2e_env.db, dict(MAIL_CONFIRMATION))
+    process_parsed_email(e2e_env.db, dict(MAIL_CONFIRMATION))
     r2 = process_parsed_email(e2e_env.db, dict(MAIL_CONFIRMATION))
     assert r2.get("skipped") is True or r2.get("status") == "duplicate"
     after = snapshot_case_statuses(e2e_env.db)

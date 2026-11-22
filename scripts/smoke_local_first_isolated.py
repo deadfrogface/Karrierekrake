@@ -7,7 +7,6 @@ Suitable for Linux CI agents; Windows EXE smoke remains on windows-smoke workflo
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import shutil
@@ -28,7 +27,7 @@ def main() -> int:
     cfg_dir.mkdir()
     os.environ["KARRIEREKRAKE_GEO_DATA_DIR"] = str(base / "geo_active")
     # Isolate from any host developer profile / LOCALAPPDATA leftovers.
-    old_home = os.environ.get("HOME")
+    os.environ.get("HOME")
     os.environ["LOCALAPPDATA"] = str(base / "LocalAppData")
     os.environ["APPDATA"] = str(base / "AppData")
     # Do not override HOME — breaks git credential insteadOf / gh auth.

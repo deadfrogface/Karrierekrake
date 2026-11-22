@@ -1,9 +1,9 @@
 name: Publish component update
+# Started by hand (Actions -> "Publish component update" -> Run workflow) for the current main.
+# It used to start after every green push to main; in a private repository each run stores about
+# 3.5 GB of artifacts, more than the Actions storage quota allows.
 on:
-  workflow_run:
-    workflows: [CI, Windows Smoke, Desktop Platforms]
-    types: [completed]
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   gate:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     outputs:
       publish: ${{ steps.gate.outputs.publish }}
@@ -23,14 +22,15 @@ jobs:
         id: gate
         with:
           script: |
-            const sha = context.payload.workflow_run.head_sha;
             const repo = {...context.repo};
             const main = await github.rest.repos.getBranch({...repo, branch: 'main'});
-            if (main.data.commit.sha !== sha) return;
+            const sha = main.data.commit.sha;  // a release is always made from the current main
             const {data} = await github.rest.actions.listWorkflowRunsForRepo({...repo, head_sha: sha, event: 'push', per_page: 100});
             for (const name of ['CI', 'Windows Smoke', 'Desktop Platforms']) {
               const latest = data.workflow_runs.filter(r => r.name === name).sort((a,b) => b.id-a.id)[0];
-              if (!latest || latest.status !== 'completed' || latest.conclusion !== 'success') return;
+              if (!latest || latest.status !== 'completed' || latest.conclusion !== 'success') {
+                core.setFailed(`${name} is not green on main ${sha.slice(0, 12)}: no release`); return;
+              }
             }
             const sequence = Math.max(...data.workflow_runs.filter(r => ['CI','Windows Smoke','Desktop Platforms'].includes(r.name)).map(r => r.id));
             const tag = `update-${sequence}-${sha.slice(0,12)}`;

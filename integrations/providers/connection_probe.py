@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from integrations.providers.diagnostics import DiagStage, log_stage
+from core.security.url_open import open_url
 
 
 class ConnectionState(str, Enum):
@@ -213,7 +214,7 @@ def probe_microsoft_graph(
                     f"https://graph.microsoft.com/v1.0{path}",
                     headers={"Authorization": f"Bearer {access}"},
                 )
-                with urllib.request.urlopen(req, timeout=20) as resp:
+                with open_url(req, timeout=20) as resp:
                     import json
 
                     return json.loads(resp.read().decode("utf-8"))

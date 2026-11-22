@@ -25,6 +25,8 @@ def run(exe: Path, checks: str, out: Path, timeout: int, cv: Path | None = None)
                    QT_QPA_PLATFORM="offscreen", PYINSTALLER_RESET_ENVIRONMENT="1")
         if sys.platform == "win32":
             env["LOCALAPPDATA"] = str(root / "localappdata")
+        if "update_check" in checks.split(",") and release_channel_is_private():
+            env["KARRIEREKRAKE_SELFCHECK_RELEASE_CHANNEL"] = "private"
         extra = ["--cv", str(cv.resolve(strict=True))] if cv is not None else []
         completed = subprocess.run([str(exe), "--package-selfcheck", "--out", str(out), "--checks", checks, *extra],
                                    env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
@@ -42,6 +44,31 @@ def run(exe: Path, checks: str, out: Path, timeout: int, cv: Path | None = None)
         _annotate("package selfcheck did not run frozen")
         raise SystemExit(1)
     return report
+
+
+def release_channel_is_private(repository: str | None = None, token: str | None = None) -> bool:
+    """Ask GitHub, with the workflow token, whether the release repository is private.
+
+    The packaged program asks anonymously and gets 404 for a private repository; this tells the
+    self-check why. Without a token or an answer the check stays strict.
+    """
+    repository = repository or os.environ.get("GITHUB_REPOSITORY", "")
+    token = token or os.environ.get("GITHUB_TOKEN", "")
+    if not repository or not token:
+        return False
+    import urllib.request
+
+    request = urllib.request.Request(f"https://api.github.com/repos/{repository}",
+                                     headers={"Authorization": f"Bearer {token}",
+                                              "Accept": "application/vnd.github+json"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:  # nosec B310  # fixed GitHub HTTPS API
+            private = bool(json.loads(response.read().decode("utf-8")).get("private"))
+    except Exception:  # noqa: BLE001 - no answer keeps the update check strict
+        return False
+    if private:
+        print("release repository is private: an anonymous update check gets 404", flush=True)
+    return private
 
 
 def _annotate(message: str) -> None:

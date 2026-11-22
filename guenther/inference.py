@@ -6,7 +6,6 @@ import threading
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Any, Callable
 
 from guenther.privacy import log_event
 from guenther.provider import GenerationRequest, GenerationResult, LocalAIProvider, ProviderStatus

@@ -8,7 +8,8 @@ LF line endings so the result does not depend on the checkout.
 With ``--sbom release-sbom.json`` the same table is held against the asset files the build
 recorded as packaged (their hashes are those of the bytes that went into the package): a
 packaged asset without an origin, an origin that is not packaged and a packaged hash that
-differs from the pinned one all fail.
+differs from the pinned one all fail. Artwork the lean filter keeps out of the package on purpose
+(packaging/kk_content_policy.py, no window shows it) keeps its origin but is not expected packaged.
 
 Usage: python scripts/asset_origins.py [--sbom release-sbom.json] [--out asset-origins.json]
 """
@@ -131,11 +132,22 @@ def packaged_assets(sbom_path: Path) -> dict[str, str]:
     return found
 
 
+def _shipped(rel: str) -> bool:
+    """False for an asset the build leaves out on purpose (the same filter the spec applies)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("kk_content_policy", ROOT / "packaging" / "kk_content_policy.py")
+    policy = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(policy)
+    return policy.lean_bundle_allowed(rel)
+
+
 def check_package(sbom_path: Path, root: Path = ROOT, origins: dict[str, dict] | None = None) -> list[str]:
     origins = ORIGINS if origins is None else origins
     packaged = packaged_assets(sbom_path)
+    expected = {rel for rel in origins if _shipped(rel)}
     problems = [f"packaged asset without origin: {rel}" for rel in sorted(set(packaged) - set(origins))]
-    problems += [f"asset with origin is not packaged: {rel}" for rel in sorted(set(origins) - set(packaged))]
+    problems += [f"asset with origin is not packaged: {rel}" for rel in sorted(expected - set(packaged))]
     for rel, digest in sorted(packaged.items()):
         if rel not in origins:
             continue

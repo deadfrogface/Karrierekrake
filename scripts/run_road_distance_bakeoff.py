@@ -8,10 +8,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
-import resource
-import subprocess
-import sys
 import time
 import urllib.error
 import urllib.parse
@@ -31,7 +27,7 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 def proc_tree_rss_kb(pid: int) -> int:
     """Sum RSS of pid + descendants from /proc (kB)."""
     try:
-        children = Path(f"/proc/{pid}/task")
+        Path(f"/proc/{pid}/task")
         pids = {pid}
         # BFS via /proc/*/status PPid
         for p in Path("/proc").iterdir():
@@ -86,7 +82,7 @@ def proc_tree_rss_kb(pid: int) -> int:
 def http_get(url: str, timeout: float = 120.0) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers={"User-Agent": "Karrierekrake-Bakeoff/0.1"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310  # routing service URL from this benchmark
             return resp.status, resp.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read() if e.fp else b""

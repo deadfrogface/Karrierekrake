@@ -18,10 +18,10 @@ guessed.
 
 from __future__ import annotations
 
+import math
+from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
-
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from typing import Any, ClassVar
 
 SEARCH_INTENT_SCHEMA_VERSION = 1
 
@@ -43,100 +43,189 @@ class Strictness(str, Enum):
     EXPLORE = "explore"
 
 
-class SearchIntent(BaseModel):
-    """Explicit search wish for one search session / saved preference set."""
+class SearchIntentError(ValueError):
+    """A stored or entered search intent that does not fit the schema."""
 
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    schema_version: int = Field(default=SEARCH_INTENT_SCHEMA_VERSION, ge=1)
+_WISH_LISTS = (
+    "target_roles",
+    "required_roles",
+    "excluded_roles",
+    "mandatory_skills",
+    "preferred_skills",
+    "excluded_skills",
+    "required_keywords",
+    "excluded_keywords",
+    "preferred_industries",
+    "excluded_industries",
+    "employment_types",
+    "working_time",
+    "countries",
+)
+_FLAG_LISTS = ("needs_user_review", "legacy_fields_deprecated")
+_FIELD_ORDER = (
+    "schema_version",
+    "target_roles", "required_roles", "excluded_roles",
+    "mandatory_skills", "preferred_skills", "excluded_skills",
+    "required_keywords", "excluded_keywords",
+    "preferred_industries", "excluded_industries",
+    "strictness", "remote_mode", "employment_types", "working_time", "salary_min", "countries", "radius_km",
+    "needs_user_review", "legacy_fields_deprecated",
+)
+_NON_FINITE_WORDS = frozenset({"inf", "+inf", "-inf", "infinity", "+infinity", "-infinity", "nan", "+nan", "-nan"})
 
-    target_roles: list[str] = Field(default_factory=list)
-    required_roles: list[str] = Field(default_factory=list)
-    excluded_roles: list[str] = Field(default_factory=list)
 
-    mandatory_skills: list[str] = Field(default_factory=list)
-    preferred_skills: list[str] = Field(default_factory=list)
-    excluded_skills: list[str] = Field(default_factory=list)
+def _clean_str_list(value: Any) -> list[str]:
+    """Wish lists: trimmed, without empties, first spelling of case-insensitive duplicates kept."""
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise TypeError("expected a list of strings")
+    out: list[str] = []
+    seen: set[str] = set()
+    for item in value:
+        text = str(item or "").strip()
+        if not text:
+            continue
+        key = text.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(text)
+    return out
 
-    required_keywords: list[str] = Field(default_factory=list)
-    excluded_keywords: list[str] = Field(default_factory=list)
 
-    preferred_industries: list[str] = Field(default_factory=list)
-    excluded_industries: list[str] = Field(default_factory=list)
+def _str_list(name: str, value: Any) -> list[str]:
+    if not isinstance(value, (list, tuple, set, frozenset)):
+        raise SearchIntentError(f"{name}: expected a list of strings")
+    out: list[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            raise SearchIntentError(f"{name}: expected a list of strings")
+        out.append(item.strip())
+    return out
 
-    # None = not chosen yet (do not invent BALANCED as silent default).
-    strictness: Strictness | None = None
 
-    remote_mode: str | None = None
-    employment_types: list[str] = Field(default_factory=list)
-    working_time: list[str] = Field(default_factory=list)
-    salary_min: float | None = None
-    countries: list[str] = Field(default_factory=list)
-    radius_km: float | None = None
-
-    # Migration / UX flags — not search filters.
-    needs_user_review: list[str] = Field(default_factory=list)
-    legacy_fields_deprecated: list[str] = Field(default_factory=list)
-
-    @field_validator(
-        "target_roles",
-        "required_roles",
-        "excluded_roles",
-        "mandatory_skills",
-        "preferred_skills",
-        "excluded_skills",
-        "required_keywords",
-        "excluded_keywords",
-        "preferred_industries",
-        "excluded_industries",
-        "employment_types",
-        "working_time",
-        "countries",
-        mode="before",
-    )
-    @classmethod
-    def _clean_str_list(cls, value: Any) -> list[str]:
-        if value is None:
-            return []
-        if not isinstance(value, list):
-            raise TypeError("expected a list of strings")
-        out: list[str] = []
-        seen: set[str] = set()
-        for item in value:
-            text = str(item or "").strip()
-            if not text:
-                continue
-            key = text.casefold()
-            if key in seen:
-                continue
-            seen.add(key)
-            out.append(text)
-        return out
-
-    @field_validator("remote_mode", mode="before")
-    @classmethod
-    def _normalize_remote_mode(cls, value: Any) -> str | None:
-        if value is None or value == "":
-            return None
-        text = str(value).strip().lower()
-        if text not in REMOTE_MODE_VALUES:
-            raise ValueError(
-                f"remote_mode must be one of {sorted(REMOTE_MODE_VALUES)} or null"
-            )
-        return text
-
-    @field_validator("strictness", mode="before")
-    @classmethod
-    def _normalize_strictness(cls, value: Any) -> Strictness | None:
-        if value is None or value == "":
-            return None
-        if isinstance(value, Strictness):
+def _text_of_bytes(value: Any) -> Any:
+    if isinstance(value, bytes):
+        try:
+            return value.decode("utf-8")
+        except UnicodeDecodeError:
             return value
-        text = str(value).strip().lower()
-        return Strictness(text)
+    return value
 
-    @model_validator(mode="after")
-    def _flag_include_exclude_conflicts(self) -> SearchIntent:
+
+def _schema_version(value: Any) -> int:
+    value = _text_of_bytes(value)
+    if not isinstance(value, (int, float, str)):
+        raise SearchIntentError("schema_version: expected an integer")
+    if isinstance(value, str):
+        try:
+            value = int(value.strip())
+        except ValueError:
+            raise SearchIntentError("schema_version: expected an integer") from None
+    if isinstance(value, float):
+        if not value.is_integer():
+            raise SearchIntentError("schema_version: expected an integer")
+        value = int(value)
+    value = int(value)
+    if value < 1:
+        raise SearchIntentError("schema_version: must be at least 1")
+    return value
+
+
+def _optional_number(name: str, value: Any) -> float | None:
+    if value is None:
+        return None
+    value = _text_of_bytes(value)
+    if not isinstance(value, (int, float, str)):
+        raise SearchIntentError(f"{name}: expected a number or null")
+    if isinstance(value, str):
+        text = value.strip()
+        try:
+            number = float(text)
+        except ValueError:
+            raise SearchIntentError(f"{name}: expected a number or null") from None
+        if not math.isfinite(number) and text.lower() not in _NON_FINITE_WORDS:
+            raise SearchIntentError(f"{name}: expected a number or null")
+        return number
+    return float(value)
+
+
+def _remote_mode(value: Any) -> str | None:
+    if value is None or value == "":
+        return None
+    text = str(value).strip().lower()
+    if text not in REMOTE_MODE_VALUES:
+        raise SearchIntentError(f"remote_mode must be one of {sorted(REMOTE_MODE_VALUES)} or null")
+    return text
+
+
+def _strictness(value: Any) -> Strictness | None:
+    if value is None or value == "":
+        return None
+    if isinstance(value, Strictness):
+        return value
+    try:
+        return Strictness(str(value).strip().lower())
+    except ValueError:
+        raise SearchIntentError(f"strictness must be one of {[s.value for s in Strictness]} or null") from None
+
+
+class SearchIntent:
+    """Explicit search wish for one search session / saved preference set.
+
+    A plain class with the validation the settings need, so reading the configuration at startup does not load
+    pydantic (about 0.6 s). It keeps the parts of the pydantic interface the program uses: ``model_validate``,
+    ``model_dump(mode=...)``, ``model_fields``, ``model_copy`` and ``model_json_schema``. Unknown fields and invalid
+    values raise :class:`SearchIntentError`, a ``ValueError``; a wish list that is not a list raises ``TypeError``.
+    """
+
+    __slots__ = _FIELD_ORDER
+    model_fields: ClassVar[dict[str, None]] = dict.fromkeys(_FIELD_ORDER)
+
+    schema_version: int
+    target_roles: list[str]
+    required_roles: list[str]
+    excluded_roles: list[str]
+    mandatory_skills: list[str]
+    preferred_skills: list[str]
+    excluded_skills: list[str]
+    required_keywords: list[str]
+    excluded_keywords: list[str]
+    preferred_industries: list[str]
+    excluded_industries: list[str]
+    # None = not chosen yet (do not invent BALANCED as silent default).
+    strictness: Strictness | None
+    remote_mode: str | None
+    employment_types: list[str]
+    working_time: list[str]
+    salary_min: float | None
+    countries: list[str]
+    radius_km: float | None
+    # Migration / UX flags — not search filters.
+    needs_user_review: list[str]
+    legacy_fields_deprecated: list[str]
+
+    def __init__(self, **data: Any) -> None:
+        # Wish lists first: a non-list there is a TypeError whatever else is wrong (as with pydantic before).
+        wishes = {name: _clean_str_list(data.get(name)) for name in _WISH_LISTS}
+        unknown = sorted(set(data) - set(_FIELD_ORDER))
+        if unknown:
+            raise SearchIntentError("unknown search intent fields: " + ", ".join(unknown))
+        put = object.__setattr__
+        put(self, "schema_version", _schema_version(data.get("schema_version", SEARCH_INTENT_SCHEMA_VERSION)))
+        for name, value in wishes.items():
+            put(self, name, value)
+        for name in _FLAG_LISTS:
+            put(self, name, _str_list(name, data[name]) if name in data else [])
+        put(self, "strictness", _strictness(data.get("strictness")))
+        put(self, "remote_mode", _remote_mode(data.get("remote_mode")))
+        put(self, "salary_min", _optional_number("salary_min", data.get("salary_min")))
+        put(self, "radius_km", _optional_number("radius_km", data.get("radius_km")))
+        self._flag_include_exclude_conflicts()
+
+    def _flag_include_exclude_conflicts(self) -> None:
         """Record conflicts; do not silently drop user data."""
         conflicts = list(self.needs_user_review)
 
@@ -158,7 +247,69 @@ class SearchIntent(BaseModel):
 
         if conflicts != self.needs_user_review:
             self.needs_user_review = conflicts
-        return self
+
+    @classmethod
+    def model_validate(cls, data: Any) -> "SearchIntent":
+        if isinstance(data, cls):
+            return data
+        if not isinstance(data, dict):
+            raise SearchIntentError("search intent must be a mapping")
+        return cls(**data)
+
+    def model_dump(self, *, mode: str = "python") -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for name in _FIELD_ORDER:
+            value = getattr(self, name)
+            if isinstance(value, list):
+                value = list(value)
+            elif isinstance(value, Strictness) and mode == "json":
+                value = value.value
+            out[name] = value
+        return out
+
+    def model_copy(self, *, update: dict[str, Any] | None = None, deep: bool = False) -> "SearchIntent":
+        """Copy without validation, like pydantic: ``update`` values are taken as given."""
+        clone = object.__new__(type(self))
+        for name in _FIELD_ORDER:
+            value = getattr(self, name)
+            object.__setattr__(clone, name, list(value) if deep and isinstance(value, list) else value)
+        for name, value in (update or {}).items():
+            setattr(clone, name, value)
+        return clone
+
+    @classmethod
+    def model_json_schema(cls) -> dict[str, Any]:
+        properties: dict[str, Any] = {"schema_version": {"type": "integer", "minimum": 1,
+                                                         "default": SEARCH_INTENT_SCHEMA_VERSION}}
+        for name in _FIELD_ORDER[1:]:
+            properties[name] = {"type": "array", "items": {"type": "string"}}
+        properties["strictness"] = {"anyOf": [{"enum": [s.value for s in Strictness]}, {"type": "null"}]}
+        properties["remote_mode"] = {"anyOf": [{"enum": sorted(REMOTE_MODE_VALUES)}, {"type": "null"}]}
+        properties["salary_min"] = {"anyOf": [{"type": "number"}, {"type": "null"}]}
+        properties["radius_km"] = {"anyOf": [{"type": "number"}, {"type": "null"}]}
+        return {"title": "SearchIntent", "type": "object", "additionalProperties": False, "properties": properties}
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name not in _FIELD_ORDER:
+            raise SearchIntentError(f'"SearchIntent" object has no field "{name}"')
+        object.__setattr__(self, name, value)
+
+    def __eq__(self, other: object) -> bool:
+        if type(other) is not type(self):
+            return NotImplemented
+        return all(getattr(self, name) == getattr(other, name) for name in _FIELD_ORDER)
+
+    __hash__ = None  # type: ignore[assignment]
+
+    def __repr__(self) -> str:
+        return "SearchIntent(" + ", ".join(f"{n}={getattr(self, n)!r}" for n in _FIELD_ORDER) + ")"
+
+    def __getstate__(self) -> dict[str, Any]:
+        return {name: getattr(self, name) for name in _FIELD_ORDER}
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        for name in _FIELD_ORDER:
+            object.__setattr__(self, name, state[name])
 
     def is_empty(self) -> bool:
         """True when no role/skill/keyword/industry wish is configured.
@@ -187,16 +338,15 @@ class SearchIntent(BaseModel):
         return self.model_dump(mode="json")
 
 
-class SearchIntentMigrationResult(BaseModel):
+@dataclass
+class SearchIntentMigrationResult:
     """Outcome of mapping legacy SearchPreferences slices → SearchIntent."""
 
-    model_config = ConfigDict(extra="forbid")
-
     intent: SearchIntent
-    migrated_fields: list[str] = Field(default_factory=list)
-    needs_user_review: list[str] = Field(default_factory=list)
+    migrated_fields: list[str] = field(default_factory=list)
+    needs_user_review: list[str] = field(default_factory=list)
     preserved_legacy: bool = True
-    notes: list[str] = Field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
 
 
 def empty_search_intent() -> SearchIntent:

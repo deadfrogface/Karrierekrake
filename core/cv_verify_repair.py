@@ -11,7 +11,6 @@ from typing import Any
 
 from core.cv_evidence import (
     FactStatus,
-    GroundedFact,
     cross_field_findings,
     ground_language_entries,
 )

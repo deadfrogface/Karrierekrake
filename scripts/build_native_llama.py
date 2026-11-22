@@ -52,7 +52,7 @@ def build(wheel_dir: Path) -> None:
             work = Path(temporary)
             archive = work / 'source.tar.gz'
             sha = hashlib.sha256()
-            with urlopen(SOURCE_URL, timeout=60) as response, archive.open('wb') as output:
+            with urlopen(SOURCE_URL, timeout=60) as response, archive.open('wb') as output:  # nosec B310  # pinned HTTPS source, SHA-256 checked
                 for block in iter(lambda: response.read(1024 * 1024), b''):
                     sha.update(block)
                     output.write(block)

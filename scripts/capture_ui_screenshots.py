@@ -16,13 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 OUT = ROOT / "docs" / "assets" / "screenshots"
+# Pages by their navigation key, so a new page in the sidebar does not shift the pictures.
 NAMES = [
-    ("01-dashboard.png", 0),
-    ("02-jobs.png", 1),
-    ("03-applications.png", 2),
-    ("04-settings.png", 4),
-    ("05-logs.png", 5),
-    ("06-profile.png", 3),
+    ("01-dashboard.png", "nav.overview"),
+    ("02-jobs.png", "nav.jobs"),
+    ("03-applications.png", "nav.applications"),
+    ("04-settings.png", "nav.settings"),
+    ("05-logs.png", "nav.logs"),
+    ("06-profile.png", "nav.profile"),
+    ("08-search.png", "nav.search"),
+    ("09-inbox.png", "nav.inbox"),
 ]
 
 
@@ -71,17 +74,17 @@ def main() -> int:
     window.logs.refresh()
 
     def capture() -> None:
-        for name, idx in NAMES:
-            window._navigate(idx)
+        for name, key in NAMES:
+            window._navigate(window._page_index[key])
             app.processEvents()
-            page = window.stack.currentWidget()
+            window.stack.currentWidget()
             # Grab the whole window for consistent chrome (sidebar + content)
             pix = window.grab()
             target = OUT / name
             pix.save(str(target), "PNG")
             print(f"wrote {target.relative_to(ROOT)} ({pix.width()}x{pix.height()})")
         # also grab detail-oriented jobs after selecting first row
-        window._navigate(1)
+        window._navigate(window._page_index["nav.jobs"])
         app.processEvents()
         if window.jobs.table.rowCount() > 0:
             window.jobs.table.selectRow(0)

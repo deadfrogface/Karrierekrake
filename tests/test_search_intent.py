@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
+
 
 from core.config import (
     EmploymentConfig,
@@ -24,6 +24,7 @@ from core.config import ExperienceEntry, SourcedText
 from core.search_intent import (
     SEARCH_INTENT_SCHEMA_VERSION,
     SearchIntent,
+    SearchIntentError as ValidationError,
     Strictness,
     apply_clear_jobs_edit_to_intent,
     empty_search_intent,
@@ -353,7 +354,7 @@ def test_existing_intent_not_overwritten_by_legacy(tmp_path: Path):
     )
     save_config(cfg, **paths)
     # Corrupt dual-write jobs to differ
-    text = paths["profile_path"].read_text(encoding="utf-8")
+    paths["profile_path"].read_text(encoding="utf-8")
     # reload should keep Neu from search_intent
     loaded = load_config(**paths, root=tmp_path, strip_placeholders=False)
     assert loaded.profile.search_intent.target_roles == ["Neu"]

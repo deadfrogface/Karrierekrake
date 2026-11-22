@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 def query_osv(payload):
     request = Request('https://api.osv.dev/v1/query', data=json.dumps(payload).encode(),
                       headers={'Content-Type': 'application/json'}, method='POST')
-    with urlopen(request, timeout=60) as response:
+    with urlopen(request, timeout=60) as response:  # nosec B310  # fixed OSV HTTPS endpoint
         return json.load(response)
 
 

@@ -144,8 +144,8 @@ def load_model():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(str(MODEL_DIR), trust_remote_code=True)
-    model = AutoModelForCausalLM.from_pretrained(
+    tok = AutoTokenizer.from_pretrained(str(MODEL_DIR), trust_remote_code=True)  # nosec B615  # local model folder, no Hub download
+    model = AutoModelForCausalLM.from_pretrained(  # nosec B615  # local model folder, no Hub download
         str(MODEL_DIR),
         torch_dtype=torch.float32,
         device_map="cpu",
@@ -307,7 +307,7 @@ def main() -> int:
     passed_checks = 0
     for doc in man["documents"]:
         data = json.loads((OUT / f"{doc['id']}.json").read_text())
-        ev = data.get("eval", {})
+        data.get("eval", {})
         # recompute detailed
         pred = data.get("filtered") or {}
         gt = gt_all[Path(doc["path"]).name]

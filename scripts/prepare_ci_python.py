@@ -65,7 +65,7 @@ def prepare():
     with tempfile.TemporaryDirectory(prefix='kk-python-download-') as temporary:
         archive = Path(temporary) / 'runtime.tar.gz'
         digest, size = hashlib.sha256(), 0
-        with urlopen(entry['url'], timeout=90) as response, archive.open('xb') as output:
+        with urlopen(entry['url'], timeout=90) as response, archive.open('xb') as output:  # nosec B310  # pinned HTTPS source, SHA-256 checked
             while block := response.read(1024 * 1024):
                 size += len(block)
                 if size > entry['size']:

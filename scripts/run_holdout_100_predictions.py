@@ -245,8 +245,8 @@ def pipe_B5_phi_split(path: Path) -> dict[str, Any]:
 def pipe_C1_hybrid_uncertain(path: Path) -> dict[str, Any]:
     """DET product first; invoke Phi only if languages empty or education empty."""
     from core.cv_extract import extract_text
-    from core.cv_parser import import_cv, parse_cv_text, parsed_to_qualifications
-    from core.cv_intelligence import import_cv_canonical, reconcile_phi_into_parsed
+    from core.cv_parser import import_cv
+    from core.cv_intelligence import reconcile_phi_into_parsed
     from guenther.model_manager import PRODUCTION_MODEL_ID
     from guenther.service import get_guenther_service
 

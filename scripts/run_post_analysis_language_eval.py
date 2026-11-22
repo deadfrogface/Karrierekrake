@@ -19,7 +19,6 @@ import json
 import resource
 import sys
 import time
-from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any

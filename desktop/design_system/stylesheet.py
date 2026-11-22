@@ -221,6 +221,12 @@ QComboBox#KkInput, QSpinBox#KkInput, QDoubleSpinBox#KkInput {{
     selection-background-color: {c.primary};
     selection-color: #ffffff;
 }}
+/* A styled number field draws its step buttons without arrows (a bare frame line).
+   The field stays a clean text field; arrow keys and the mouse wheel still step the value. */
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {{
+    width: 0px;
+    border: none;
+}}
 QLineEdit#KkInput:focus, QTextEdit#KkInput:focus, QPlainTextEdit#KkInput:focus,
 QComboBox#KkInput:focus, QSpinBox#KkInput:focus, QDoubleSpinBox#KkInput:focus,
 QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus, QComboBox:focus,

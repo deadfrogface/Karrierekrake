@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from holdout_scorer_v2 import match_language_pairs, pred_view  # noqa: E402
+from holdout_scorer_v2 import match_language_pairs  # noqa: E402
 
 HOLDOUT = ROOT / "tests" / "final_holdout"
 PDF_DIR = HOLDOUT / "phase_a_pdfs"

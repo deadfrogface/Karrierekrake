@@ -35,7 +35,11 @@ def common_prefix(a: Sequence[int], b: Sequence[int]) -> int:
 
 
 def cache_file(model_path: Path, prefix_ids: Sequence[int], n_ctx: int) -> Path | None:
-    """One file per model file, prompt start, context size and llama.cpp build."""
+    """One file per model file, prompt start, context size and llama.cpp build.
+
+    The name starts with the model's folder, so the files of a model that is no longer used can be found
+    (:func:`remove_other_models`).
+    """
     try:
         import llama_cpp
 
@@ -44,7 +48,7 @@ def cache_file(model_path: Path, prefix_ids: Sequence[int], n_ctx: int) -> Path 
             Path(model_path).name, stat.st_size, stat.st_mtime_ns, int(n_ctx),
             getattr(llama_cpp, "__version__", ""), list(prefix_ids),
         )).encode("utf-8")).hexdigest()[:32]
-        return Path(model_path).parent.parent / CACHE_DIRNAME / f"{key}.state"
+        return Path(model_path).parent.parent / CACHE_DIRNAME / f"{Path(model_path).parent.name}-{key}.state"
     except Exception:  # noqa: BLE001 — the cache is optional
         return None
 
@@ -105,6 +109,9 @@ def save(llm: Any, path: Path | None, prefix_ids: Sequence[int]) -> bool:
         import llama_cpp
 
         path.parent.mkdir(parents=True, exist_ok=True)
+        for legacy in path.parent.glob("*.state"):
+            if "-" not in legacy.stem:
+                legacy.unlink()  # named before the model folder was part of the name: never found again
         kept = sorted(path.parent.glob("*.state"), key=lambda f: f.stat().st_mtime, reverse=True)
         for old in kept[MAX_FILES - 1:]:
             old.unlink()
@@ -122,3 +129,18 @@ def save(llm: Any, path: Path | None, prefix_ids: Sequence[int]) -> bool:
         except OSError:
             pass
         return False
+
+
+def remove_other_models(models_dir: Path, model_folder: str) -> int:
+    """Delete stored states that do not belong to ``model_folder``; returns the bytes freed."""
+    freed = 0
+    for path in (Path(models_dir) / CACHE_DIRNAME).glob("*.state"):
+        if path.name.startswith(model_folder + "-"):
+            continue
+        try:
+            size = path.stat().st_size
+            path.unlink()
+            freed += size
+        except OSError:
+            pass
+    return freed

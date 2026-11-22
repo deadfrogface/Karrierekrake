@@ -17,7 +17,6 @@ import json
 import os
 import sys
 from collections import Counter, defaultdict
-from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -35,7 +34,6 @@ from holdout_scorer_v2 import (  # noqa: E402
     evaluate_doc_v2,
     perfect_document,
     pred_view,
-    scalar_match,
     _norm,
 )
 

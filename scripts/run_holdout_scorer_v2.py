@@ -19,7 +19,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from holdout_scorer_v2 import (  # noqa: E402
     METADATA_FIELDS,
     SCHEMA_MAPPING,
-    FactResult,
     aggregate_v2,
     build_evidence_for_doc,
     evaluate_doc_v2,

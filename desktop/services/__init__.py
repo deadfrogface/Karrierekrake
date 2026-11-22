@@ -8,7 +8,7 @@ import os
 import shutil
 from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from core.config import (
     AppConfig,
@@ -17,6 +17,9 @@ from core.config import (
     save_config,
 )
 from desktop.paths import ensure_app_dirs, project_root
+
+if TYPE_CHECKING:
+    from core.privacy.lifecycle import PrivacyLifecycleService
 
 logger = logging.getLogger(__name__)
 
@@ -499,7 +502,7 @@ class ConfigService:
         """Alias: empty profile + delete stored CV/cover documents (same as reset)."""
         return self.reset_to_empty_profile(clear_search_prefs=clear_search_prefs)
 
-    def privacy_lifecycle(self) -> "PrivacyLifecycleService":
+    def privacy_lifecycle(self) -> PrivacyLifecycleService:
         """Factory for DSGVO-oriented export / disconnect / delete flows."""
         from core.privacy.lifecycle import PrivacyLifecycleService
 

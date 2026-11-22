@@ -106,6 +106,18 @@ def legacy_rss_observation() -> dict[str, int]:
     return observed
 
 
+def llm_totals_delta(before: dict, after: dict) -> dict:
+    """Completions, model loads, prompt reading and writing between two ``llm_totals()`` snapshots."""
+    out: dict[str, float] = {}
+    for key in ("calls", "load_s", "prompt_eval_s", "gen_s"):
+        try:
+            out[key] = round(float(after.get(key, 0)) - float(before.get(key, 0)), 3)
+        except (TypeError, ValueError):
+            out[key] = 0.0
+    out["calls"] = int(out["calls"])
+    return out
+
+
 def outside_model_s(wall_s: float, prompt_eval_s: float, gen_s: float) -> float:
     """Wall clock minus llama prompt-eval and generation time."""
     return round(float(wall_s) - float(prompt_eval_s) - float(gen_s), 3)
@@ -685,9 +697,12 @@ def _cover_letter_same_model() -> dict:
     from core.models import Job
     from desktop.services import ConfigService
 
+    from core.cv_llm_runtime import llm_totals
+
     mode = ensure_cv_llm_ready()
     model = resolve_cv_model_path()
     assert model is not None and model.is_file()
+    totals_before = llm_totals()
     t0 = time.perf_counter()
     text = ""
     ok = False
@@ -739,6 +754,7 @@ def _cover_letter_same_model() -> dict:
         "mode": mode,
         "model_path_basename": model.name,
         "wall_s": round(time.perf_counter() - t0, 3),
+        "llm_totals": llm_totals_delta(totals_before, llm_totals()),
         "text_preview_len": len(text or ""),
         "word_count": len(text.split()),
         "writer_path": "core.cover_quality.rewrite_cover_letter",

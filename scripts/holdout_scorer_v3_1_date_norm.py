@@ -11,11 +11,10 @@ Metric name: COMPLETE_GT_ONLY_V3_1_DATE_NORM
 
 from __future__ import annotations
 
-from collections import Counter
 from typing import Any
 
 from cv_date_normalize import dates_semantically_equal
-from holdout_scorer_v2 import FactResult, aggregate_v2
+from holdout_scorer_v2 import FactResult
 from holdout_scorer_v3_complete_gt import (  # noqa: E402
     aggregate_v3,
     evaluate_doc_v3,

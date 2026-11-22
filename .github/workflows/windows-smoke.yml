@@ -125,6 +125,8 @@ jobs:
           if ($subsystem -ne 2) { Write-Error "EXE subsystem=$subsystem (expected 2=WINDOWS_GUI / noconsole)"; exit 1 }
           Write-Host "EXE subsystem=WINDOWS_GUI (noconsole) OK"
         shell: pwsh
+      - name: Package size by folder and file
+        run: python scripts/package_size_report.py --package dist/Karrierekrake --out artifacts/package-size.json
       - name: EXE reads physical cores via psutil
         shell: pwsh
         run: |
@@ -234,6 +236,24 @@ jobs:
           if (!(Test-Path "$install\Karrierekrake.exe")) { Write-Error "staged EXE missing"; exit 1 }
           "INSTALL_DIR=$install" | Out-File -FilePath $env:GITHUB_ENV -Append
           Write-Host "Staged install: $install"
+      # Started by hand (Actions -> Windows Smoke -> Run workflow): also keep the real setup program of this build,
+      # e.g. for a demo. Built from the untouched staged program, before any check writes into it. No model inside.
+      - name: Build the setup program of this build (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          python scripts/build_windows_setup.py --source "$env:INSTALL_DIR" --out setup-demo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload the setup program (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Karrierekrake-Windows-Setup
+          path: setup-demo/*Setup.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
       - name: Packaged EXE smoke-test (isolated LOCALAPPDATA)
         shell: pwsh
         run: |
@@ -273,6 +293,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Packaged backup/restore failed" }
       - name: Packaged self-check (diskcache guard, TLS runtime, free base, 200 % scaling, update check)
         shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python scripts/ci_package_selfcheck.py --exe "$env:INSTALL_DIR/Karrierekrake.exe" --checks diskcache_guard,tls_runtime,free_base,scaling_200,update_check --out artifacts/package-selfcheck.json
           if ($LASTEXITCODE -ne 0) { throw "Packaged self-check failed" }
@@ -363,18 +385,10 @@ jobs:
           "@
           if ($LASTEXITCODE -ne 0) { throw "legacy migration assert failed" }
           & ".\scripts\ci_wait_exe_smoke.ps1" -ExePath $exe -LocalAppData $tmp.FullName -ExpectedDbSubstring $data
-      - name: Find prior successful Windows package
-        id: windows_baseline
+      - name: Download the newest released Windows package (the previous version)
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/native_upgrade_baseline.py --target Windows-Smoke --workflow windows-smoke.yml
-      - name: Download prior Windows package
-        uses: actions/download-artifact@v4
-        with:
-          name: Karrierekrake-Windows-Smoke
-          path: ${{ runner.temp }}/kk-windows-upgrade-baseline
-          run-id: ${{ steps.windows_baseline.outputs.run_id }}
-          github-token: ${{ github.token }}
+        run: python scripts/download_release_baseline.py --target windows --out "$env:RUNNER_TEMP/kk-windows-upgrade-baseline"
       - name: Installed Windows upgrade from the previous package with profile
         shell: pwsh
         run: |
@@ -386,13 +400,12 @@ jobs:
           $tmp = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP\jhs-reset-$([guid]::NewGuid())"
           $env:LOCALAPPDATA = $tmp.FullName
           python scripts/ci_packaged_reset_check.py
-      - name: Upload EXE + metadata
+      - name: Upload reports (no package; storage quota of a private repository)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Karrierekrake-Windows-Smoke
           path: |
-            dist/Karrierekrake-Windows.zip
             dist/Karrierekrake-Windows.zip.json
             dist/build_metadata.txt
             dist/content_manifest.json
@@ -402,8 +415,7 @@ jobs:
             artifacts/search-deps.json
             build/release-compliance/*
           if-no-files-found: warn
-          compression-level: 0
-          retention-days: 14
+          retention-days: 3
       - name: Summary
         if: always()
         shell: pwsh

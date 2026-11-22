@@ -27,6 +27,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
+from core.security.url_open import open_url
 
 logger = logging.getLogger("karrierekrake.road_route")
 
@@ -133,7 +134,7 @@ def ensure_segments(
         logger.info("brouter_segment_download file=%s", dest.name)
         req = urllib.request.Request(url, headers=headers)
         try:
-            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+            with open_url(req, timeout=timeout_s, allow_http=True) as resp:
                 if getattr(resp, "status", 200) == 304 and dest.exists():
                     out.append(dest)
                     continue
@@ -234,7 +235,7 @@ def _query_once(
     url = f"{base_url.rstrip('/')}/brouter?{q}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Karrierekrake/BRouter"})
-        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+        with open_url(req, timeout=timeout_s, allow_http=True) as resp:
             body = resp.read()
             code = int(getattr(resp, "status", 200) or 200)
     except urllib.error.HTTPError as e:
@@ -565,7 +566,7 @@ def _download_brouter_distribution(root: Path, jar_dest: Path, *, timeout_s: flo
     req = urllib.request.Request(
         BROUTER_JAR_URL, headers={"User-Agent": "Karrierekrake/BRouterSetup"}
     )
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+    with open_url(req, timeout=timeout_s, allow_http=True) as resp:
         data = resp.read()
     import hashlib
 

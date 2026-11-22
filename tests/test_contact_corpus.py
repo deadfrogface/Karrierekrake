@@ -19,7 +19,7 @@ CORPUS = Path(__file__).parent / "fixtures" / "contacts" / "extraction_corpus.js
 
 
 def _load() -> dict:
-    assert CORPUS.is_file(), f"missing corpus; run scripts/generate_contact_corpus.py"
+    assert CORPUS.is_file(), "missing corpus; run scripts/generate_contact_corpus.py"
     return json.loads(CORPUS.read_text(encoding="utf-8"))
 
 

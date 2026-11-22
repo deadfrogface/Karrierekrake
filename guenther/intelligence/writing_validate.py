@@ -27,9 +27,8 @@ from guenther.intelligence.errors import (
     ValidatorError,
     make_error,
 )
-from guenther.intelligence.evidence import EvidenceStore, build_evidence_store
+from guenther.intelligence.evidence import build_evidence_store
 from guenther.intelligence.grounding import (
-    GroundingStatus,
     ground_claims,
     grounding_errors,
     results_to_dicts,

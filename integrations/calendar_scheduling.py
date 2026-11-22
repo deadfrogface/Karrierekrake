@@ -10,7 +10,7 @@ with documented stop reason (no invented slots).
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -251,7 +251,6 @@ def _collect_candidates(
     prefs: SchedulingPreferences,
 ) -> tuple[list[TimeWindow], str]:
     """Build candidate interview windows; return stop_reason on failure."""
-    modality = parsed.modality if parsed.modality != "unknown" else "remote"
     duration = timedelta(minutes=prefs.interview_duration_minutes)
     candidates: list[TimeWindow] = []
 

@@ -289,7 +289,7 @@ def test_30_monotonicity_same_universe_aggregate():
     # n_exact_correct ≤ n_v2_correct on same fields ⇒ Acc_exact ≤ Acc_v2.
     pairs = [("Berlin", "Berlin"), ("Berlin", "berlin"), ("X", "Y")]
     v2_ok = sum(1 for e, a in pairs if scalar_match(e, a) == "correct")
-    exact_ok = sum(1 for e, a in pairs if _norm(e) == _norm(a) and e.strip() and a.strip() or (_norm(e) == _norm(a)))
+    sum(1 for e, a in pairs if _norm(e) == _norm(a) and e.strip() and a.strip() or (_norm(e) == _norm(a)))
     # For non-empty equal-norm pairs, V2 returns correct
     for e, a in pairs:
         if _norm(e) == _norm(a) and not (not str(e).strip() and not str(a).strip()):

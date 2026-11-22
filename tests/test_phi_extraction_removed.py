@@ -347,7 +347,7 @@ def test_17_writer_model_not_loaded_at_import():
         ctor_calls.append(1)
         return real_init(self, *a, **k)
 
-    cv = ROOT / "tests"
+    ROOT / "tests"
     sample = (_sample_cv()).encode("utf-8")
     import tempfile
 
@@ -369,13 +369,6 @@ def test_18_historical_eval_not_imported_by_production():
         ROOT / "core" / "cv_sections.py",
         ROOT / "desktop" / "widgets" / "cv_import_dialog.py",
     ]
-    forbidden = (
-        "expected_results",
-        "final_holdout",
-        "solution_sheet",
-        "suggest_cv_extract",
-        "reconcile_phi_into_parsed",
-    )
     for path in prod_files:
         src = path.read_text(encoding="utf-8")
         tree = ast.parse(src)

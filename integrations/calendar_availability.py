@@ -29,10 +29,14 @@ from integrations.calendar_timezone import (
     to_zone,
 )
 
-try:
-    import holidays as _holidays_lib
-except ImportError:  # pragma: no cover
-    _holidays_lib = None
+
+def _holidays_lib():
+    """The holidays package builds every country (about a second) on import: load it on first use, not at startup."""
+    try:
+        import holidays
+    except ImportError:  # pragma: no cover
+        return None
+    return holidays
 
 
 @dataclass(frozen=True)
@@ -120,10 +124,11 @@ def load_holiday_dates(
 ) -> frozenset[date]:
     if not enabled:
         return frozenset()
-    if _holidays_lib is None:
+    lib = _holidays_lib()
+    if lib is None:
         return frozenset()
     try:
-        cal = _holidays_lib.country_holidays(country, years=list(years))
+        cal = lib.country_holidays(country, years=list(years))
         return frozenset(cal.keys())
     except Exception:
         return frozenset()

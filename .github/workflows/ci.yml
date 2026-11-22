@@ -267,6 +267,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-compile -c constraints-runtime.txt -r requirements-ci.txt
+      - name: Lint (ruff - syntax errors, unused and undefined names)
+        run: |
+          python -m pip install ruff==0.17.5
+          python -m ruff check . --output-format github
       - name: Salary / profile / pause / pipeline / dry-run / sources / search / deletion
         env:
           QT_QPA_PLATFORM: offscreen
@@ -407,7 +411,7 @@ jobs:
       - name: pip-audit (dependency advisories)
         id: pip_audit
         run: python scripts/run_security_scans.py --only pip-audit
-      - name: Bandit SAST (high severity gate)
+      - name: Bandit SAST (gate from medium severity)
         id: bandit
         if: success() || failure()
         run: python scripts/run_security_scans.py --only bandit
