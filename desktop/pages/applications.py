@@ -5,6 +5,7 @@ from __future__ import annotations
 import webbrowser
 
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFrame,
     QHBoxLayout,
@@ -95,6 +96,9 @@ class ApplicationsPage(QWidget):
         self.lbl_status.hide()  # demo embeds status in control
         left_tools.addWidget(self.search, stretch=1)
         left_tools.addWidget(self.status)
+        self.show_archive = QCheckBox()
+        self.show_archive.toggled.connect(self.refresh)
+        left_tools.addWidget(self.show_archive)
         self.refresh_btn = QPushButton("↻")
         self.refresh_btn.setObjectName("SecondaryButton")
         self.refresh_btn.setFixedWidth(36)
@@ -220,6 +224,9 @@ class ApplicationsPage(QWidget):
         self.confirm_sent_btn.clicked.connect(self._confirm_sent)
         self.confirm_sent_btn.hide()
         self._detail_case_id = ""
+        self.archive_btn = QPushButton()
+        self.archive_btn.setObjectName("SecondaryButton")
+        self.archive_btn.clicked.connect(self._toggle_archived)
         self.detail_open = QPushButton()
         self.detail_open.setObjectName("SecondaryButton")
         self.detail_open.clicked.connect(self.open_selected)
@@ -227,7 +234,7 @@ class ApplicationsPage(QWidget):
         self.detail_preview.setObjectName("PrimaryButton")
         self.detail_preview.clicked.connect(self.preview_selected)
         polish_interactive(self.detail_preview)
-        detail_l.addLayout(footer_actions_layout(self.confirm_sent_btn, self.detail_open, self.detail_preview))
+        detail_l.addLayout(footer_actions_layout(self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
         self.stack.addWidget(detail_page)
 
         self.retranslate_ui()
@@ -258,6 +265,7 @@ class ApplicationsPage(QWidget):
         self.export_btn.setText(tr("apps.export"))
         self.page_subtitle.setText(tr("apps.page_subtitle"))
         self.lbl_status.setText(tr("jobs.status"))
+        self.show_archive.setText(tr("apps.show_archive"))
         self.lbl_sort.setText(tr("apps.sort_label"))
         self.search.setPlaceholderText(tr("apps.search_placeholder"))
         self.status.setItemText(0, tr("jobs.all"))
@@ -357,6 +365,7 @@ class ApplicationsPage(QWidget):
         self.detail_title.setText(rec.position or "—")
         self.detail_company.setText(rec.company or "—")
         self.detail_status.set_status(status_label(rec.status), kind="info")
+        self.archive_btn.setText(tr("apps.unarchive") if rec.archived_at else tr("apps.archive"))
         cfg = self.config_service.load()
         db = Database(cfg.db_path)
         case = None
@@ -373,16 +382,27 @@ class ApplicationsPage(QWidget):
             self._bind_rail(events, rec.status, case.id)
         self.stack.setCurrentIndex(1)
 
+    def _toggle_archived(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        rec = self._records[row]
+        Database(self.config_service.load().db_path).set_application_archived(rec.id, not rec.archived_at)
+        self._back_to_list()
+        self.refresh()
+
     def _back_to_list(self) -> None:
         self.stack.setCurrentIndex(0)
 
     def refresh(self) -> None:
         cfg = self.config_service.load()
         db = Database(cfg.db_path)
+        db.archive_inactive_applications(int(getattr(cfg.settings, "archive_after_days", 14) or 0))
         status_val = self.status.currentData()
         records = db.list_applications(
             statuses=[status_val] if status_val else None,
             limit=500,
+            archived=None if self.show_archive.isChecked() else False,
         )
         q = self.search.text().strip().lower()
         if q:
@@ -428,9 +448,12 @@ class ApplicationsPage(QWidget):
             company_role = f"{rec.company}\n{rec.position}"
             next_step = rec.error_message or rec.result or "—"
             when = format_human_datetime(rec.application_date, lang=(cfg.settings.language or "de"))
+            status_text = status_label(rec.status)
+            if rec.archived_at:
+                status_text += f" · {tr('apps.archived_badge')}"
             values = [
                 company_role,
-                status_label(rec.status),
+                status_text,
                 when,
                 next_step[:80],
                 fit_label,

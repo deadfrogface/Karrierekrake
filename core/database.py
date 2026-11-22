@@ -6,7 +6,7 @@ import json
 import sqlite3
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator
 
@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS applications (
     cover_letter_used TEXT,
     result TEXT,
     error_message TEXT,
+    archived_at TEXT DEFAULT '',
     FOREIGN KEY(job_id) REFERENCES jobs(id)
 );
 
@@ -488,6 +489,10 @@ class Database:
                 conn.execute(
                     "ALTER TABLE jobs ADD COLUMN distance_error TEXT DEFAULT ''"
                 )
+
+            app_cols = {row[1] for row in conn.execute("PRAGMA table_info(applications)").fetchall()}
+            if app_cols and "archived_at" not in app_cols:
+                conn.execute("ALTER TABLE applications ADD COLUMN archived_at TEXT DEFAULT ''")
 
             # Geocode cache provenance (data_source / version) for DACH invalidation.
             geo_cols = {
@@ -1149,13 +1154,20 @@ class Database:
         *,
         statuses: list[str] | None = None,
         limit: int = 500,
+        archived: bool | None = None,
     ) -> list[ApplicationRecord]:
+        """``archived``: None = all, False = only active, True = only archived."""
         sql = "SELECT * FROM applications"
         params: list[Any] = []
+        where: list[str] = []
         if statuses:
             placeholders = ", ".join("?" for _ in statuses)
-            sql += f" WHERE status IN ({placeholders})"
+            where.append(f"status IN ({placeholders})")
             params.extend(statuses)
+        if archived is not None:
+            where.append("COALESCE(archived_at, '') " + ("<> ''" if archived else "= ''"))
+        if where:
+            sql += " WHERE " + " AND ".join(where)
         sql += " ORDER BY application_date DESC LIMIT ?"
         params.append(limit)
         with self.connection() as conn:
@@ -1176,9 +1188,46 @@ class Database:
                     cover_letter_used=data.get("cover_letter_used") or "",
                     result=data.get("result") or "",
                     error_message=data.get("error_message") or "",
+                    archived_at=data.get("archived_at") or "",
                 )
             )
         return result
+
+    # Statuses where the user still has to act; these never leave the active list on their own.
+    _NEVER_AUTO_ARCHIVE = ("needs_review", "applying", "queued", "captcha")
+
+    def set_application_archived(self, application_id: str, archived: bool, *, now: str | None = None) -> None:
+        with self.connection() as conn:
+            conn.execute("UPDATE applications SET archived_at = ? WHERE id = ?",
+                         ((now or utc_now_iso()) if archived else "", application_id))
+
+    def archive_inactive_applications(self, older_than_days: int, *, now: datetime | None = None) -> int:
+        """Archive applications with no activity for ``older_than_days`` days. 0 or less turns it off.
+
+        Activity is the application date or the newest event of its case (reply, interview, …).
+        Applications that still wait for the user are left alone. Returns how many were archived.
+        """
+        if older_than_days <= 0:
+            return 0
+        now = now or datetime.now(timezone.utc)
+        cutoff = (now - timedelta(days=older_than_days)).isoformat()
+        skip = ", ".join("?" for _ in self._NEVER_AUTO_ARCHIVE)
+        with self.connection() as conn:
+            cursor = conn.execute(
+                f"""
+                UPDATE applications SET archived_at = ?
+                WHERE COALESCE(archived_at, '') = ''
+                  AND COALESCE(application_date, '') <> '' AND application_date < ?
+                  AND LOWER(COALESCE(status, '')) NOT IN ({skip})
+                  AND NOT EXISTS (
+                      SELECT 1 FROM application_cases c JOIN lifecycle_events e ON e.case_id = c.id
+                      WHERE c.job_id = applications.job_id AND applications.job_id <> ''
+                        AND e.occurred_at >= ?
+                  )
+                """,
+                (now.isoformat(), cutoff, *self._NEVER_AUTO_ARCHIVE, cutoff),
+            )
+            return int(cursor.rowcount or 0)
 
     def get_meta(self, key: str) -> str | None:
         with self.connection() as conn:
@@ -1223,8 +1272,8 @@ class Database:
                 """
                 INSERT INTO applications (
                     id, job_id, company, position, application_date, platform,
-                    status, cv_used, cover_letter_used, result, error_message
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    status, cv_used, cover_letter_used, result, error_message, archived_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record.id,
@@ -1238,6 +1287,7 @@ class Database:
                     record.cover_letter_used,
                     record.result,
                     record.error_message,
+                    record.archived_at,
                 ),
             )
         return record.id

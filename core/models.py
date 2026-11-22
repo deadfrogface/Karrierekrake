@@ -152,6 +152,8 @@ class ApplicationRecord:
     cover_letter_used: str = ""
     result: str = ""
     error_message: str = ""
+    # When the application was moved out of the active list ("" = active). Status and history stay.
+    archived_at: str = ""
 
 
 @dataclass

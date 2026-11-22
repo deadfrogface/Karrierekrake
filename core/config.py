@@ -415,6 +415,8 @@ class SettingsConfig:
     working_hours: str = "09:00-17:00"
     follow_up_days: int = 14
     ghosted_days: int = 21
+    # Applications without activity for this many days leave the active list (0 = never).
+    archive_after_days: int = 14
     # Follow-up / ghosting feature (PR32). Thresholds above are settings-driven;
     # never hardcode a global "14 Tage" ghosting rule in call sites.
     followup_enabled: bool = True
