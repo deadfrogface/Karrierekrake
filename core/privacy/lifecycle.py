@@ -359,6 +359,17 @@ class PrivacyLifecycleService:
                             removed=[str(path)] if existed else [],
                             residuals=[] if ok else [str(path)], message="ok" if ok else "verification_failed")
 
+    def delete_signature(self) -> DeleteResult:
+        """The scanned signature (signature.png in the data folder)."""
+        from core.platform_paths import user_data_dir
+        path = self.dirs.get("root", user_data_dir()) / "signature.png"
+        existed = path.exists()
+        path.unlink(missing_ok=True)
+        ok = not path.exists()
+        return DeleteResult(action="delete_signature", ok=ok, verified=ok,
+                            removed=[str(path)] if existed else [],
+                            residuals=[] if ok else [str(path)], message="ok" if ok else "verification_failed")
+
     def delete_logs(self) -> DeleteResult:
         removed: list[str] = []
         logs = self.dirs.get("logs")
@@ -438,6 +449,7 @@ class PrivacyLifecycleService:
         steps = [
             self.delete_oauth_tokens(),
             self.delete_cloud_ai_settings(),
+            self.delete_signature(),
             self.delete_mail_cache(),
             self.delete_calendar_cache(),
             self.delete_hr_contacts(),

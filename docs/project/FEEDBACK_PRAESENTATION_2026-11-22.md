@@ -14,8 +14,8 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 7 | **Teilzeit genau**: Stunden pro Woche, Tage, Spanne | Suche → Konditionen: Stunden pro Woche (von–bis) und Arbeitstage; Passung liest Wochenstunden und Wochenendarbeit aus der Anzeige | mittel | ⭐⭐ | ✅ |
 | 8 | **Erweiterte Sucheinstellungen** | „Weitere Filter“ existiert | mittel | ⭐⭐ | 📋 |
 | 9 | **Vorlagen**: Anschreiben als Vorlage speichern, aus eigenem Anschreiben eine Vorlage machen | Einstellungen → Allgemein → „Anschreiben-Vorlagen“: speichern, wählen, löschen, aus eigenem Anschreiben (Firma/Stelle/Name → Platzhalter) | mittel | ⭐⭐ | ✅ |
-| 10 | **Unterschrift hochladen und einfügen** | – | mittel | ⭐⭐ | 📋 |
-| 11 | **Bewerbungsunterlagen exportieren und mitnehmen** (Mappe: Anschreiben + Lebenslauf) | Export aller Daten (DSGVO) | mittel | ⭐⭐ | 📋 |
+| 10 | **Unterschrift hochladen und einfügen** | Profil → Unterschrift (PNG/JPG, verkleinert, ohne Metadaten); erscheint unter der Grußformel in der Bewerbungsmappe | mittel | ⭐⭐ | ✅ |
+| 11 | **Bewerbungsunterlagen exportieren und mitnehmen** (Mappe: Anschreiben + Lebenslauf) | Bewerbungsdetail → „Bewerbungsmappe (PDF)“: Anschreiben mit Briefkopf + Unterschrift, Lebenslauf, angehakte PDF-Unterlagen | mittel | ⭐⭐ | ✅ |
 | 12 | **Absage-E-Mail schicken** (Bewerbung zurückziehen) | Status „zurückgezogen“, Antwort-Entwürfe existieren | mittel | ⭐ | 📋 |
 | 13 | **LinkedIn-Profil importieren** (Skills, Keywords) → Profil → Anschreiben | Import liest PDF; LinkedIn bietet „Als PDF speichern“ | mittel | ⭐⭐ | 📋 |
 | 14 | **Google Fonts / Material** (kostenlos) | eigene Schrift im Design-System | klein | ⭐ | 💬 welche Schrift? |

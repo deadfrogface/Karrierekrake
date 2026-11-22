@@ -228,6 +228,9 @@ class ApplicationsPage(QWidget):
         self.confirm_sent_btn.clicked.connect(self._confirm_sent)
         self.confirm_sent_btn.hide()
         self._detail_case_id = ""
+        self.folder_btn = QPushButton()
+        self.folder_btn.setObjectName("SecondaryButton")
+        self.folder_btn.clicked.connect(self._save_folder)
         self.ad_btn = QPushButton()
         self.ad_btn.setObjectName("SecondaryButton")
         self.ad_btn.clicked.connect(self._show_ad)
@@ -244,7 +247,7 @@ class ApplicationsPage(QWidget):
         self.detail_preview.setObjectName("PrimaryButton")
         self.detail_preview.clicked.connect(self.preview_selected)
         polish_interactive(self.detail_preview)
-        detail_l.addLayout(footer_actions_layout(self.ad_btn, self.star_btn, self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
+        detail_l.addLayout(footer_actions_layout(self.folder_btn, self.ad_btn, self.star_btn, self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
         self.stack.addWidget(detail_page)
 
         self.retranslate_ui()
@@ -278,6 +281,8 @@ class ApplicationsPage(QWidget):
         self.show_archive.setText(tr("apps.show_archive"))
         self.starred_only.setText(tr("apps.starred_only"))
         self.ad_btn.setText(tr("apps.ad"))
+        self.folder_btn.setText(tr("apps.folder"))
+        self.folder_btn.setToolTip(tr("apps.folder_tip"))
         self.lbl_sort.setText(tr("apps.sort_label"))
         self.search.setPlaceholderText(tr("apps.search_placeholder"))
         self.status.setItemText(0, tr("jobs.all"))
@@ -394,6 +399,51 @@ class ApplicationsPage(QWidget):
             self.timeline.bind(vm)
             self._bind_rail(events, rec.status, case.id)
         self.stack.setCurrentIndex(1)
+
+    def _save_folder(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        from datetime import date
+
+        from PySide6.QtWidgets import QFileDialog
+
+        from core.application_folder import approved_letter, collect_parts
+        from desktop.i18n import i18n
+        from desktop.services import signature
+        from desktop.services.application_folder import build_folder_pdf
+
+        rec = self._records[row]
+        cfg = self.config_service.load()
+        letter = approved_letter(cfg.root, rec.job_id)
+        if not letter:
+            QMessageBox.information(self, tr("apps.folder"), tr("apps.folder_no_letter"))
+            return
+        company = "".join(c for c in (rec.company or "") if c.isalnum() or c in " -_").strip().replace(" ", "_")
+        path, _ = QFileDialog.getSaveFileName(self, tr("apps.folder"),
+                                              f"Bewerbung_{company or 'Firma'}_{date.today().isoformat()}.pdf", "PDF (*.pdf)")
+        if not path:
+            return
+        if not path.lower().endswith(".pdf"):
+            path += ".pdf"
+        app = cfg.application
+        sender = {"name": app.full_name, "street": app.street, "postal_code": app.postal_code, "city": app.city,
+                  "phone": app.phone, "email": app.email}
+        parts = collect_parts(letter, self.config_service.get_active_cv_info().get("path") or "",
+                              self.config_service.extra_documents())
+        try:
+            skipped = build_folder_pdf(parts, path, sender=sender, company=rec.company or "", position=rec.position or "",
+                                       signature=signature.signature_path() if signature.has_signature() else None,
+                                       german=not (i18n.language or "de").startswith("en"))
+        except OSError:
+            QMessageBox.warning(self, tr("apps.folder"), tr("apps.export_failed"))
+            return
+        note = tr("apps.folder_done", path=path)
+        if skipped:
+            note += "\n\n" + tr("apps.folder_skipped", files=", ".join(skipped))
+        if not signature.has_signature():
+            note += "\n\n" + tr("apps.folder_no_signature")
+        QMessageBox.information(self, tr("apps.folder"), note)
 
     def _show_ad(self) -> None:
         row = getattr(self, "_selected_row", -1)

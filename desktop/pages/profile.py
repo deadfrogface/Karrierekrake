@@ -212,6 +212,10 @@ class ProfilePage(QWidget):
 
         self.documents = DocumentsSection(self.config_service)
         self.cv.layout().addWidget(self.documents)
+        from desktop.widgets.signature_section import SignatureSection
+
+        self.signature = SignatureSection()
+        self.cv.layout().addWidget(self.signature)
         self.documents.changed.connect(self.load_from_config)
         for section in (
             self.career,
@@ -416,6 +420,8 @@ class ProfilePage(QWidget):
         no_cv = {table.get("profile.no_cv", "") for table in TRANSLATIONS.values()}
         self.page_title.setText(tr("nav.profile"))
         self.page_subtitle.setText(tr("profile.subtitle"))
+        if hasattr(self, "signature"):
+            self.signature.retranslate_ui()
         self.import_cv_btn.setText(tr("profile.import_from_cv"))
         set_accessible_name(self.import_cv_btn, tr("profile.import_from_cv"))
         apply_button_icon(self.import_cv_btn, "import", color="#ffffff")
