@@ -1,0 +1,33 @@
+# 📝 Feedback aus der Präsentation (22.11.2026)
+
+Zwei Entwickler haben Karrierekrake gesehen. Unten jeder Punkt mit Einordnung, Aufwand und Reihenfolge.
+Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nötig
+
+| # | Wunsch | Was es schon gibt | Aufwand | Prio | Status |
+|---|---|---|---|---|---|
+| 1 | **Bewerbungsübersicht exportieren** (z. B. für Arbeitsamt/Jobcenter: Datum, Firma, Stelle, Status) | Bewerbungen → „Übersicht exportieren“: PDF (Jobcenter) oder CSV (Excel) | klein | ⭐⭐⭐ | ✅ |
+| 2 | **Bewerbungen nach X Tagen als inaktiv archivieren** (Standard 14 Tage, einstellbar) | Status „Archiviert“ existiert | klein | ⭐⭐⭐ | 📋 |
+| 3 | **Bewerbungen markieren (Stern)** und vor dem Absenden noch einmal prüfen | Vorschau vor dem Absenden existiert; kein Stern | klein | ⭐⭐⭐ | 📋 |
+| 4 | **Einstellungen exportieren und importieren** | Datensicherung (Backup) existiert, kein gezielter Einstellungs-Export | klein | ⭐⭐ | 📋 |
+| 5 | **Deutlicher Hinweis: Was kann es, was nicht** (Rechner-Anforderung, lokales Modell schwächer als ChatGPT) | Hardware-Prüfung im Assistenten | klein | ⭐⭐⭐ | 📋 |
+| 6 | **Snapshot der Stellenanzeige** – nachlesbar, auch wenn sie offline genommen wird | Anzeigetext liegt beim Job in der Datenbank | klein–mittel | ⭐⭐⭐ | 📋 |
+| 7 | **Teilzeit genau**: Stunden pro Woche, Tage, Spanne | nur Vollzeit/Teilzeit | mittel | ⭐⭐ | 📋 |
+| 8 | **Erweiterte Sucheinstellungen** | „Weitere Filter“ existiert | mittel | ⭐⭐ | 📋 |
+| 9 | **Vorlagen**: Anschreiben als Vorlage speichern, aus eigenem Anschreiben eine Vorlage machen | – | mittel | ⭐⭐ | 📋 |
+| 10 | **Unterschrift hochladen und einfügen** | – | mittel | ⭐⭐ | 📋 |
+| 11 | **Bewerbungsunterlagen exportieren und mitnehmen** (Mappe: Anschreiben + Lebenslauf) | Export aller Daten (DSGVO) | mittel | ⭐⭐ | 📋 |
+| 12 | **Absage-E-Mail schicken** (Bewerbung zurückziehen) | Status „zurückgezogen“, Antwort-Entwürfe existieren | mittel | ⭐ | 📋 |
+| 13 | **LinkedIn-Profil importieren** (Skills, Keywords) → Profil → Anschreiben | Import liest PDF; LinkedIn bietet „Als PDF speichern“ | mittel | ⭐⭐ | 📋 |
+| 14 | **Google Fonts / Material** (kostenlos) | eigene Schrift im Design-System | klein | ⭐ | 💬 welche Schrift? |
+| 15 | **Testabdeckung im Build** (Coverage-Bericht) | >10.000 Tests, kein Coverage-Bericht | klein | ⭐⭐ | 📋 (kostet CI-Minuten) |
+| 16 | **Lizenzschlüssel gegen Raubkopien** | signierte Offline-Lizenzdatei (Ed25519) in `core/commercial/license_file.py`; Aktivierung in der App fehlt | mittel | ⭐⭐⭐ vor Verkauf | 💬 Paddle-Anbindung |
+| 17 | **Mobile Version** mit Benachrichtigung bei Antworten von Firmen | Konzept in `docs/mobile/` | groß | ⭐ später | 💬 |
+| 18 | **Eigener Server mit KI** anbieten | Cloud-Modelle mit eigenem Schlüssel (#219) | groß | ⭐ später | 💬 Geschäftsmodell |
+| 19 | **Kopie vom Repo** | – | – | – | 💬 was genau ist gemeint? |
+
+## Reihenfolge
+
+1. Schnelle, sichtbare Gewinne: 1, 2, 3, 5, 6, 4
+2. Bewerbung komfortabler: 7, 9, 10, 11
+3. Vor dem Verkauf: 16
+4. Später / Entscheidung nötig: 13, 12, 8, 14, 15, 17, 18, 19

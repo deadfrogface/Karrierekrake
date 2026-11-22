@@ -110,6 +110,11 @@ class ApplicationsPage(QWidget):
         self.sort.currentIndexChanged.connect(self.refresh)
         sort_row.addWidget(self.lbl_sort)
         sort_row.addWidget(self.sort)
+        # Overview for one's own records or the employment agency (PDF or Excel/CSV).
+        self.export_btn = QPushButton()
+        self.export_btn.setObjectName("SecondaryButton")
+        self.export_btn.clicked.connect(self._export_overview)
+        sort_row.addWidget(self.export_btn)
         toolbar.addLayout(sort_row)
         list_l.addLayout(toolbar)
 
@@ -227,8 +232,30 @@ class ApplicationsPage(QWidget):
 
         self.retranslate_ui()
 
+    def _export_overview(self) -> None:
+        from datetime import date
+
+        from PySide6.QtWidgets import QFileDialog, QMessageBox
+
+        from desktop.services.application_export import export_overview
+
+        cfg = self.config_service.load()
+        german = (cfg.settings.language or "de").startswith("de")
+        suggested = f"Bewerbungen_{date.today().isoformat()}.pdf" if german else f"applications_{date.today().isoformat()}.pdf"
+        path, _filter = QFileDialog.getSaveFileName(
+            self, tr("apps.export_title"), suggested, tr("apps.export_filter"))
+        if not path:
+            return
+        try:
+            count = export_overview(Database(cfg.db_path), path, applicant=cfg.application.full_name, german=german)
+        except OSError:
+            QMessageBox.warning(self, tr("apps.export_title"), tr("apps.export_failed"))
+            return
+        QMessageBox.information(self, tr("apps.export_title"), tr("apps.export_done", count=count, path=path))
+
     def retranslate_ui(self) -> None:
         self.page_title.setText(tr("apps.page_title"))
+        self.export_btn.setText(tr("apps.export"))
         self.page_subtitle.setText(tr("apps.page_subtitle"))
         self.lbl_status.setText(tr("jobs.status"))
         self.lbl_sort.setText(tr("apps.sort_label"))
