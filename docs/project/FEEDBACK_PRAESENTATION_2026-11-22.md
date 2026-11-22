@@ -25,6 +25,20 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 18 | **Eigener Server mit KI** anbieten | Cloud-Modelle mit eigenem Schlüssel (#219) | groß | ⭐ später | 💬 Geschäftsmodell |
 | 19 | **Kopie vom Repo** | – | – | – | 💬 was genau ist gemeint? |
 
+## Vorschlag zu #16 (Lizenz gegen Raubkopien)
+
+Vorhanden: signierte Offline-Lizenzdatei (Ed25519, läuft nach höchstens 31 Tagen ab) und Import in Einstellungen →
+„Lizenz und Partnerhinweise“. Offline allein verhindert kein Weitergeben der Datei.
+
+Wirksamer Schutz braucht drei Entscheidungen des Inhabers:
+
+1. **Zahlungsanbieter** (z. B. Paddle als Merchant of Record: übernimmt Umsatzsteuer und Rechnungen).
+2. **Kleiner Aktivierungsdienst**: Lizenzschlüssel + Gerätekennung → signierte Datei für dieses Gerät,
+   Anzahl Geräte pro Schlüssel begrenzt (z. B. 2), Verlängerung alle 30 Tage automatisch.
+3. **Geräte-Bindung** in der App: Kennung aus Betriebssystem-ID (gehasht, nicht rückrechenbar) in der Lizenz.
+
+Sobald 1–3 entschieden sind: Schlüssel-Eingabe in der App, Gerätebindung und Verlängerung umsetzen (Aufwand mittel).
+
 ## Reihenfolge
 
 1. Schnelle, sichtbare Gewinne: 1, 2, 3, 5, 6, 4
