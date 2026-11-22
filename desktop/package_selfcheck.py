@@ -544,7 +544,7 @@ def check_new_user_journey() -> dict[str, Any]:
     layout_ok = layout_ok and not report["unfilled_placeholders"]
     report["ok"] = bool(report["fresh_profile"] and report["device_pixel_ratio"] == 2.0 and setup_ok
                         and search.get("started") and search.get("finished") and search.get("recorded")
-                        and len(report["wizard_pages"]) == 6 and layout_ok)
+                        and len(report["wizard_pages"]) == 7 and layout_ok)
     return report
 
 
