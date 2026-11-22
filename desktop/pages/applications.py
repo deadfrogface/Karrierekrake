@@ -445,6 +445,31 @@ class ApplicationsPage(QWidget):
             note += "\n\n" + tr("apps.folder_no_signature")
         QMessageBox.information(self, tr("apps.folder"), note)
 
+    def _capture_ad_pages(self, db_path) -> None:
+        """Save the ad page of new applications as text in the background, once per application."""
+        import os
+
+        if os.environ.get("KARRIEREKRAKE_NO_AD_PAGE_CAPTURE") == "1":
+            return
+        from desktop.workers import FunctionWorker, start_worker, thread_is_running
+
+        if thread_is_running(getattr(self, "_capture_thread", None)):
+            return
+
+        def capture() -> int:
+            from search.job_detail import capture_ad_page
+
+            db = Database(db_path)
+            saved = 0
+            for app_id, url in db.applications_without_ad_page(limit=5):
+                text = capture_ad_page(url)
+                db.set_ad_page_text(app_id, text)
+                saved += bool(text)
+            return saved
+
+        self._capture_worker = FunctionWorker(capture)
+        self._capture_thread = start_worker(self._capture_worker)
+
     def _show_ad(self) -> None:
         row = getattr(self, "_selected_row", -1)
         if row < 0 or row >= len(self._records):
@@ -516,6 +541,7 @@ class ApplicationsPage(QWidget):
         else:
             self.alert.hide()
 
+        self._capture_ad_pages(cfg.db_path)
         self.table.setRowCount(0)
         from desktop.viewmodels.job_fit import build_job_fit_viewmodel
 

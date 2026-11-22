@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
+
+# Tests never fetch job ad pages in the background (the applications page would otherwise go online).
+os.environ.setdefault("KARRIEREKRAKE_NO_AD_PAGE_CAPTURE", "1")
 
 
 @pytest.hookimpl(hookwrapper=True)

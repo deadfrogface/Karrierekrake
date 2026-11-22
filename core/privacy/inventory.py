@@ -120,8 +120,10 @@ DATA_INVENTORY: tuple[DataClassRecord, ...] = (
         source="Job boards / adapters (HTTP)",
         data_subjects="Typically public vacancy data; may include recruiter emails in text",
         purpose="Search, match, apply preview",
-        storage="SQLite jobs.db table jobs",
-        cloud_transfer="Outbound fetch only; no upload of profile by search itself",
+        storage="SQLite jobs.db table jobs; a text copy of the ad (and, fetched once in the background, the ad "
+                "page as text) is kept with each application (applications.ad_snapshot)",
+        cloud_transfer="Outbound fetch only; no upload of profile by search itself. The ad page of an application "
+                       "is read once over HTTPS (never LinkedIn) like opening it in a browser",
         retention="Until clear_job_data / delete_all",
         pii="low",
         special_category_risk="Unlikely",

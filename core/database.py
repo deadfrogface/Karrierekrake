@@ -304,13 +304,20 @@ _NOT_A_REPLY = frozenset({"APPLICATION_CREATED", "APPLICATION_SENT", "FOLLOWUP_S
 
 def ad_snapshot_from_job(job: Job) -> dict[str, Any]:
     """What a user needs to reread a job ad later; no scores or internal fields."""
+    def money(value):
+        return f"{value:,.0f} €".replace(",", ".") if isinstance(value, (int, float)) else ""
+
+    salary = job.salary_text or " – ".join(p for p in (money(job.salary_min), money(job.salary_max)) if p)
+    work_model = {"remote": "Remote", "hybrid": "Hybrid", "onsite": "Vor Ort"}.get(job.remote_type or "", "")
     return {
         "captured_at": utc_now_iso(),
         "title": job.title, "company": job.company,
         "location": ", ".join(p for p in (job.postal_code, job.city) if p) or job.address,
-        "employment_type": job.employment_type, "salary": job.salary_text,
+        "address": job.address, "country": job.country_code,
+        "employment_type": job.employment_type, "work_model": work_model, "salary": salary,
         "published_at": job.published_at, "source": job.source,
-        "url": job.application_url or job.url, "description": job.description,
+        "url": job.url, "application_url": job.application_url if job.application_url != job.url else "",
+        "description": job.description,
     }
 
 
@@ -1245,6 +1252,31 @@ class Database:
             conn.execute("UPDATE applications SET ad_snapshot = ? WHERE id = ? AND COALESCE(ad_snapshot, '') = ''",
                          (json.dumps(snapshot, ensure_ascii=False), application_id))
         return snapshot
+
+    def set_ad_page_text(self, application_id: str, text: str, *, attempted_at: str | None = None) -> None:
+        """Add the captured ad page to the application's snapshot (an empty text records the attempt)."""
+        snapshot = self.application_ad_snapshot(application_id)
+        if not snapshot:
+            return
+        snapshot["page_attempted_at"] = attempted_at or utc_now_iso()
+        if text:
+            snapshot["page_text"] = text
+            snapshot["page_captured_at"] = snapshot["page_attempted_at"]
+        with self.connection() as conn:
+            conn.execute("UPDATE applications SET ad_snapshot = ? WHERE id = ?",
+                         (json.dumps(snapshot, ensure_ascii=False), application_id))
+
+    def applications_without_ad_page(self, *, limit: int = 5) -> list[tuple[str, str]]:
+        """(application id, ad URL) for applications whose ad page has not been tried yet."""
+        out: list[tuple[str, str]] = []
+        for record in self.list_applications(limit=500):
+            if len(out) >= limit:
+                break
+            snapshot = self.application_ad_snapshot(record.id)
+            url = str(snapshot.get("url") or "")
+            if url.startswith("https://") and not snapshot.get("page_attempted_at"):
+                out.append((record.id, url))
+        return out
 
     def set_application_starred(self, application_id: str, starred: bool) -> None:
         with self.connection() as conn:
