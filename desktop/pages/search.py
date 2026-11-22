@@ -130,6 +130,28 @@ class SearchPage(QWidget):
         advanced_form.addRow(self.lbl_excluded_skills, self.excluded_skills)
         advanced_form.addRow(self.lbl_excluded_keywords, self.excluded_keywords)
         advanced_form.addRow(self.lbl_required_keywords, self.required_keywords)
+        # Further wishes the matcher already uses (boost or exclude), plus companies and ad age.
+        self.preferred_skills = CompactTerms("placeholder.skill", visible_rows=3)
+        self.preferred_industries = CompactTerms("placeholder.add_entry", visible_rows=2)
+        self.excluded_industries = CompactTerms("placeholder.exclude", visible_rows=2)
+        self.preferred_companies = CompactTerms("placeholder.add_entry", visible_rows=2)
+        self.excluded_companies = CompactTerms("placeholder.exclude", visible_rows=2)
+        self.published_within = IntentionalWheelSpinBox()
+        self.published_within.setRange(1, 100)
+        self.published_within.setMinimumWidth(110)
+        self.published_within.setMaximumWidth(160)
+        self.lbl_preferred_skills = QLabel()
+        self.lbl_preferred_industries = QLabel()
+        self.lbl_excluded_industries = QLabel()
+        self.lbl_preferred_companies = QLabel()
+        self.lbl_excluded_companies = QLabel()
+        self.lbl_published_within = QLabel()
+        advanced_form.addRow(self.lbl_preferred_skills, self.preferred_skills)
+        advanced_form.addRow(self.lbl_preferred_industries, self.preferred_industries)
+        advanced_form.addRow(self.lbl_excluded_industries, self.excluded_industries)
+        advanced_form.addRow(self.lbl_preferred_companies, self.preferred_companies)
+        advanced_form.addRow(self.lbl_excluded_companies, self.excluded_companies)
+        advanced_form.addRow(self.lbl_published_within, self.published_within)
         layout.addWidget(self.roles_box)
 
         # --- Work mode / geo / employment ---
@@ -288,6 +310,14 @@ class SearchPage(QWidget):
         self.lbl_excluded_skills.setText(tr("search.excluded_skills"))
         self.lbl_excluded_keywords.setText(tr("search.excluded_keywords"))
         self.lbl_required_keywords.setText(tr("search.required_keywords"))
+        self.lbl_preferred_skills.setText(tr("search.preferred_skills"))
+        self.preferred_skills.setToolTip(tr("search.preferred_skills_tip"))
+        self.lbl_preferred_industries.setText(tr("search.preferred_industries"))
+        self.lbl_excluded_industries.setText(tr("search.excluded_industries"))
+        self.lbl_preferred_companies.setText(tr("search.preferred_companies"))
+        self.lbl_excluded_companies.setText(tr("search.excluded_companies"))
+        self.lbl_published_within.setText(tr("search.published_within"))
+        self.published_within.setSuffix(tr("search.days_suffix"))
         for editor in (
             self.target_roles,
             self.mandatory_skills,
@@ -360,6 +390,13 @@ class SearchPage(QWidget):
         self.excluded_skills.set_items(list(intent.excluded_skills or []))
         self.excluded_keywords.set_items(list(intent.excluded_keywords or []))
         self.required_keywords.set_items(list(intent.required_keywords or []))
+        self.preferred_skills.set_items(list(intent.preferred_skills or []))
+        self.preferred_industries.set_items(list(intent.preferred_industries or []))
+        self.excluded_industries.set_items(list(intent.excluded_industries or [])
+                                           or list(cfg.profile.jobs.excluded_industries or []))
+        self.preferred_companies.set_items(list(cfg.profile.filters.preferred_companies or []))
+        self.excluded_companies.set_items(list(cfg.profile.filters.excluded_companies or []))
+        self.published_within.setValue(int(getattr(cfg.settings, "published_within_days", 14) or 14))
 
         mode = (intent.remote_mode or "").strip().lower()
         mapping = {
@@ -478,9 +515,9 @@ class SearchPage(QWidget):
             excluded_skills=self.excluded_skills.get_items(),
             excluded_keywords=self.excluded_keywords.get_items(),
             required_keywords=self.required_keywords.get_items(),
-            preferred_skills=list(existing.preferred_skills or []),
-            preferred_industries=list(existing.preferred_industries or []),
-            excluded_industries=list(existing.excluded_industries or []),
+            preferred_skills=self.preferred_skills.get_items(),
+            preferred_industries=self.preferred_industries.get_items(),
+            excluded_industries=self.excluded_industries.get_items(),
             required_roles=list(existing.required_roles or []),
             remote_mode=remote_mode,
             countries=countries,
@@ -521,6 +558,11 @@ class SearchPage(QWidget):
         emp.onsite = intent.remote_mode == "onsite"
         excl = list(intent.excluded_keywords or [])
         cfg.profile.filters.exclusion_keywords = excl
+        cfg.profile.jobs.excluded_industries = list(intent.excluded_industries or [])
+        cfg.profile.jobs.desired_industries = list(intent.preferred_industries or [])
+        cfg.profile.filters.preferred_companies = self.preferred_companies.get_items()
+        cfg.profile.filters.excluded_companies = self.excluded_companies.get_items()
+        cfg.settings.published_within_days = int(self.published_within.value())
 
         errors = self.config_service.validate(cfg)
         if errors:
