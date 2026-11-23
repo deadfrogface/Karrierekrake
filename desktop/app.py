@@ -149,16 +149,6 @@ def run() -> int:
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )
     app = QApplication(sys.argv)
-    try:
-        from desktop.design_system.fonts import load_bundled_fonts
-
-        families = load_bundled_fonts()
-        if families:
-            default_font = app.font()
-            default_font.setFamily(families[0])
-            app.setFont(default_font)
-    except Exception:  # noqa: BLE001 - the system font stack still works
-        pass
     app.setApplicationName(DISPLAY_NAME)
     app.setOrganizationName(DATA_DIR_NAME)
     try:
