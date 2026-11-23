@@ -112,3 +112,36 @@ def test_placeholder_help_in_both_languages():
     assert "{company} Firma" in ct.placeholder_help()
     english = ct.placeholder_help(english=True)
     assert "{company} company" in english and "Firma" not in english
+
+
+@pytest.mark.parametrize("style", list(ct.STYLES))
+@pytest.mark.parametrize("english", [False, True])
+def test_generated_styles_render_with_only_known_placeholders(style, english):
+    import string
+
+    name, text = ct.generate_template(style, english=english)
+    fields = {f for _, f, _, _ in string.Formatter().parse(text) if f}
+    assert name and fields <= set(ct.PLACEHOLDERS) and {"salutation", "full_name"} <= fields
+    assert fields & {"company", "company_bei"}
+
+
+def test_dialog_generates_a_style(qtbot, tmp_path, monkeypatch):
+    import copy
+
+    from core.config import empty_app_config
+    from desktop.widgets import cover_templates_dialog as dlg
+
+    class _Service:
+        cfg = empty_app_config(root=tmp_path)
+
+        def load(self):
+            return copy.deepcopy(self.cfg)
+
+        def save(self, cfg):
+            self.cfg = cfg
+
+    dialog = dlg.CoverTemplatesDialog(_Service())
+    qtbot.addWidget(dialog)
+    monkeypatch.setattr(dlg.QInputDialog, "getItem", lambda *a, **k: ("Quereinstieg", True))
+    dialog._generate()
+    assert dialog.name.text() == "Quereinstieg" and "neues Aufgabenfeld" in dialog.editor.toPlainText()

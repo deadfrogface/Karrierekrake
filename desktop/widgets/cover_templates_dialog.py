@@ -1,8 +1,8 @@
 """Manage cover-letter templates: choose one, save the text as a template, or make one from an own letter."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-                               QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout)
+from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QInputDialog, QLabel,
+                               QLineEdit, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout)
 
 from core import cover_templates as ct
 from core.cover_letter import resolve_cover_letter_template
@@ -77,6 +77,10 @@ class CoverTemplatesDialog(QDialog):
         self.from_letter_btn.setObjectName("SecondaryButton")
         self.from_letter_btn.clicked.connect(self._from_letter)
         save_row.addWidget(self.from_letter_btn)
+        self.generate_btn = QPushButton(tr("templates.generate") + " …")
+        self.generate_btn.setObjectName("SecondaryButton")
+        self.generate_btn.clicked.connect(self._generate)
+        save_row.addWidget(self.generate_btn)
         self.save_btn = QPushButton(tr("templates.save"))
         self.save_btn.setObjectName("SecondaryButton")
         self.save_btn.clicked.connect(self._save)
@@ -133,6 +137,17 @@ class CoverTemplatesDialog(QDialog):
             self.name.setText(tr("templates.default_name"))
         if "company" not in used:
             QMessageBox.information(self, tr("templates.title"), tr("templates.company_not_found"))
+
+    def _generate(self) -> None:
+        english = (i18n.language or "de").startswith("en")
+        keys = list(ct.STYLES)
+        labels = [ct.STYLES[k]["en_label" if english else "de_label"] for k in keys]
+        label, ok = QInputDialog.getItem(self, tr("templates.generate"), tr("templates.generate_prompt"), labels, 0, False)
+        if not ok:
+            return
+        name, text = ct.generate_template(keys[labels.index(label)], english=english)
+        self.editor.setPlainText(text)
+        self.name.setText(name)
 
     def _save(self) -> str:
         try:
