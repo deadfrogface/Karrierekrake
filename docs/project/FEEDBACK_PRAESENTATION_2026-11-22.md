@@ -21,9 +21,9 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 14 | **Google Fonts / Material** (kostenlos) | Schrift **Inter** (Google Fonts, SIL OFL 1.1) liegt dem Programm bei (880 KB), wird offline geladen; Lizenztext in den Drittanbieter-Hinweisen. Material-Icons: bisher nicht nötig | klein | ⭐ | ✅ |
 | 15 | **Testabdeckung im Build** (Coverage-Bericht) | CI-Job „coverage (informativ)“ (Linux, günstig): Gesamtwert + Abdeckung je Bereich auf der Run-Seite, `coverage.json` 7 Tage; bricht nie den Build | klein | ⭐⭐ | ✅ |
 | 16 | **Lizenzschlüssel gegen Raubkopien** | Gerätegebundene Lizenzschlüssel ohne Server (siehe unten) | mittel | ⭐⭐⭐ vor Verkauf | ✅ |
-| 17 | **Mobile Version** mit Benachrichtigung bei Antworten von Firmen | Konzept in `docs/mobile/` | groß | ⭐ später | 💬 |
-| 18 | **Eigener Server mit KI** anbieten | Cloud-Modelle mit eigenem Schlüssel (#219) | groß | ⭐ später | 💬 Geschäftsmodell |
-| 19 | **Kopie vom Repo** | – | – | – | 💬 was genau ist gemeint? |
+| 17 | **Mobile Version** mit Benachrichtigung bei Antworten von Firmen | Flutter-App-Grundgerüst in `mobile/`; Push braucht einen Sende-Dienst (siehe unten) | groß | ⭐ später | 💬 ohne Server nur eingeschränkt |
+| 18 | **Eigener Server mit KI** anbieten | Cloud-Modelle mit eigenem Schlüssel (#219) decken den Bedarf ohne eigenen Server | groß | ⭐ später | 💬 bewusst zurückgestellt (kein Server) |
+| 19 | **Kopie vom Repo** | `python scripts/backup_repo.py <Ordner>`: komplette Sicherung (alle Branches + Historie) als geprüfte Datei; Wiederherstellen mit `git clone <Datei>` | klein | ⭐⭐ | ✅ |
 
 ## #16 Lizenzschlüssel ohne Server (umgesetzt)
 
@@ -37,6 +37,15 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 
 Ein Schlüssel gilt nur auf den genannten Geräten, unbefristet oder bis `--expires`. Grenze ohne Server:
 Sperren eines ausgegebenen Schlüssels ist nicht möglich, und wer den Programmcode verändert, kann jede Prüfung umgehen.
+
+## Einordnung #17 und #18 (ohne eigenen Server)
+
+- **#17 Benachrichtigung aufs Handy:** Push-Nachrichten brauchen immer einen Dienst, der sie zustellt (Apple/Google
+  oder ein Vermittler). Ohne eigenen Server möglich: Der Desktop schickt bei einer Firmenantwort eine **E-Mail oder
+  eine Nachricht über einen fertigen Push-Dienst** (z. B. ntfy, mit eigenem Thema) – dann liegen nur „Neue Antwort von
+  Firma X“-Hinweise bei diesem Dienst, nie Mailinhalte. Entscheidung nötig: ob und welcher Dienst.
+- **#18 Eigener KI-Server:** zurückgestellt. Wer mehr Leistung will, nutzt die Cloud-Modelle mit eigenem Schlüssel;
+  ein eigener Server würde Betrieb, Kosten und Auftragsverarbeitung (DSGVO) bedeuten.
 
 ## Reihenfolge
 
