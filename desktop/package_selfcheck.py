@@ -600,6 +600,9 @@ def main(argv: list[str] | None = None) -> int:
             os.chdir(screen.parent)
             location = screen.name
         os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={location}"
+    # The checks open the main window; its road-routing map download is not part of any check and kept a TLS
+    # read running in the background on Windows CI.
+    os.environ["KARRIEREKRAKE_NO_BROUTER_BOOT"] = "1"
     report: dict[str, Any] = {"frozen": bool(getattr(sys, "frozen", False)), "platform": sys.platform, "checks": {}}
     # Watchdog: a check that hangs writes every thread's stack next to the report and ends the run, instead of
     # blocking the CI job until its timeout with nothing to show (windowed builds have no console).
@@ -626,7 +629,10 @@ def main(argv: list[str] | None = None) -> int:
             report["checks"][name] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:500]}
         finally:
             faulthandler.cancel_dump_traceback_later()
-        step(f"done {name}: ok={report['checks'][name].get('ok')}")
+        result = report["checks"][name]
+        step(f"done {name}: ok={result.get('ok')}")
+        if result.get("ok") is not True:
+            step("  details: " + json.dumps(result, ensure_ascii=False, default=str)[:4000])
     if getattr(sys, "frozen", False):
         # The packaged program's exit (Qt teardown, worker threads) is watched too: if it does not end,
         # it writes its stacks. Never armed in-process (tests would be ended by it).

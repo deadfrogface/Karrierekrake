@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from copy import deepcopy
 from datetime import datetime, timezone
 
@@ -309,6 +310,8 @@ class MainWindow(QMainWindow):
     def _start_brouter_runtime(self) -> None:
         if self._shutting_down:
             return
+        if os.environ.get("KARRIEREKRAKE_NO_BROUTER_BOOT") == "1":
+            return  # packaged self-checks: no map download in the background
 
         def _boot() -> None:
             try:
