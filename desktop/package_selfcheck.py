@@ -560,6 +560,7 @@ CHECKS: dict[str, Callable[[], dict[str, Any]]] = {
 
 
 CHECK_WATCHDOG_S = 600  # quick checks take seconds
+EXIT_WATCHDOG_S = 120
 # Real model download/probe and the full new-user journey take up to about 15 minutes on a 1-core CI runner.
 LONG_CHECK_WATCHDOG_S = {"model_setup": 2400, "new_user_journey": 2400}
 
@@ -607,7 +608,15 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     hang_path = args.out.with_suffix(".hang.txt")
     hang_file = hang_path.open("w", encoding="utf-8")
+    progress = args.out.with_suffix(".progress.txt")
+
+    def step(text: str) -> None:
+        with progress.open("a", encoding="utf-8") as handle:
+            handle.write(f"{time.strftime('%H:%M:%S')} {text}\n")
+
+    step("start")
     for name in names:
+        step(f"running {name}")
         hang_file.write(f"running check: {name}\n")
         hang_file.flush()
         faulthandler.dump_traceback_later(LONG_CHECK_WATCHDOG_S.get(name, CHECK_WATCHDOG_S), exit=True, file=hang_file)
@@ -617,12 +626,21 @@ def main(argv: list[str] | None = None) -> int:
             report["checks"][name] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:500]}
         finally:
             faulthandler.cancel_dump_traceback_later()
-    hang_file.close()
-    hang_path.unlink(missing_ok=True)
+        step(f"done {name}: ok={report['checks'][name].get('ok')}")
+    if getattr(sys, "frozen", False):
+        # The packaged program's exit (Qt teardown, worker threads) is watched too: if it does not end,
+        # it writes its stacks. Never armed in-process (tests would be ended by it).
+        hang_file.write("all checks done; watching the exit\n")
+        hang_file.flush()
+        faulthandler.dump_traceback_later(EXIT_WATCHDOG_S, exit=True, file=hang_file)
+    else:
+        hang_file.close()
+        hang_path.unlink(missing_ok=True)
     report["ok"] = all(result.get("ok") is True for result in report["checks"].values())
     (args.out.parent / "kk-screen-200.json").unlink(missing_ok=True)  # only needed while Qt started
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if sys.stdout is not None:  # windowed Windows builds have no console stream
         print(json.dumps(report, ensure_ascii=False), flush=True)
+    step("report written; exiting")
     return 0 if report["ok"] else 1
