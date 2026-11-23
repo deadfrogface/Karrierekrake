@@ -421,6 +421,8 @@ class SettingsConfig:
     ghosted_days: int = 21
     # Applications without activity for this many days leave the active list (0 = never).
     archive_after_days: int = 14
+    # Pop-up (or tray message) when an employer answers.
+    reply_popups: bool = True
     # Follow-up / ghosting feature (PR32). Thresholds above are settings-driven;
     # never hardcode a global "14 Tage" ghosting rule in call sites.
     followup_enabled: bool = True

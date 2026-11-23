@@ -1887,6 +1887,34 @@ class Database:
             self.recompute_case_status(ev.case_id)
         return ev, inserted
 
+    def employer_replies_since(self, since: str, *, limit: int = 20) -> list[dict[str, str]]:
+        """Signs of life from employers recorded after ``since`` (ISO time): case events and linked mails.
+
+        Newest first; each item has company, position, kind ('event' or 'mail'), detail and at.
+        """
+        skip = ", ".join("?" for _ in _NOT_A_REPLY)
+        with self.connection() as conn:
+            events = conn.execute(
+                f"""
+                SELECT e.id AS id, c.company, c.position, e.event_type AS detail, e.recorded_at AS at, 'event' AS kind
+                FROM lifecycle_events e JOIN application_cases c ON c.id = e.case_id
+                WHERE e.recorded_at >= ? AND e.event_type NOT IN ({skip})
+                  AND COALESCE(e.source, '') NOT IN ('migration_backfill', 'status_seed')
+                """,
+                (since, *_NOT_A_REPLY),
+            ).fetchall()
+            mails = conn.execute(
+                """
+                SELECT m.id AS id, c.company, c.position, m.subject AS detail, m.created_at AS at, 'mail' AS kind
+                FROM email_messages m JOIN application_cases c ON c.id = m.case_id
+                WHERE m.created_at >= ? AND m.association_status = 'linked'
+                """,
+                (since,),
+            ).fetchall()
+        rows = [dict(r) for r in [*events, *mails]]
+        rows.sort(key=lambda r: r.get("at") or "", reverse=True)
+        return rows[:limit]
+
     def reactivate_case_applications(self, case_id: str) -> int:
         """A reply or a new step brings archived applications of this case back to the active list."""
         with self.connection() as conn:
