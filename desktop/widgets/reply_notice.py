@@ -79,18 +79,21 @@ class ReplyWatcher(QObject):
         self.timer.timeout.connect(self.check)
 
     def start(self) -> None:
-        meta = self.config_service.load_meta()
-        if not meta.get(SEEN_KEY):  # first start: only replies from now on
-            meta[SEEN_KEY] = utc_now_iso()
-            self.config_service.save_meta(meta)
+        """Begin watching; the first look is one interval after start, never during start-up."""
         self.timer.start()
-        QTimer.singleShot(5000, self.check)
 
     def check(self) -> list[dict]:
+        meta = self.config_service.load_meta()
+        if not meta.get(SEEN_KEY):  # first look: only replies from now on
+            meta[SEEN_KEY] = utc_now_iso()
+            self.config_service.save_meta(meta)
+            return []
+        return self._check(meta)
+
+    def _check(self, meta: dict) -> list[dict]:
         cfg = self.config_service.load()
         if not getattr(cfg.settings, "reply_popups", True):
             return []
-        meta = self.config_service.load_meta()
         since = str(meta.get(SEEN_KEY) or utc_now_iso())
         seen = list(meta.get(SEEN_IDS_KEY) or [])
         try:

@@ -559,6 +559,11 @@ CHECKS: dict[str, Callable[[], dict[str, Any]]] = {
 }
 
 
+CHECK_WATCHDOG_S = 600  # quick checks take seconds
+# Real model download/probe and the full new-user journey take up to about 15 minutes on a 1-core CI runner.
+LONG_CHECK_WATCHDOG_S = {"model_setup": 2400, "new_user_journey": 2400}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="Karrierekrake --package-selfcheck")
     parser.add_argument("--out", type=Path, required=True)
@@ -595,11 +600,25 @@ def main(argv: list[str] | None = None) -> int:
             location = screen.name
         os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={location}"
     report: dict[str, Any] = {"frozen": bool(getattr(sys, "frozen", False)), "platform": sys.platform, "checks": {}}
+    # Watchdog: a check that hangs writes every thread's stack next to the report and ends the run, instead of
+    # blocking the CI job until its timeout with nothing to show (windowed builds have no console).
+    import faulthandler
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    hang_path = args.out.with_suffix(".hang.txt")
+    hang_file = hang_path.open("w", encoding="utf-8")
     for name in names:
+        hang_file.write(f"running check: {name}\n")
+        hang_file.flush()
+        faulthandler.dump_traceback_later(LONG_CHECK_WATCHDOG_S.get(name, CHECK_WATCHDOG_S), exit=True, file=hang_file)
         try:
             report["checks"][name] = CHECKS[name]()
         except Exception as exc:  # noqa: BLE001 - reported per check, never hidden
             report["checks"][name] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:500]}
+        finally:
+            faulthandler.cancel_dump_traceback_later()
+    hang_file.close()
+    hang_path.unlink(missing_ok=True)
     report["ok"] = all(result.get("ok") is True for result in report["checks"].values())
     (args.out.parent / "kk-screen-200.json").unlink(missing_ok=True)  # only needed while Qt started
     args.out.parent.mkdir(parents=True, exist_ok=True)

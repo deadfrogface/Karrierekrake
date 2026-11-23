@@ -485,6 +485,11 @@ class ApplicationsPage(QWidget):
 
         if thread_is_running(getattr(self, "_capture_thread", None)):
             return
+        try:  # no thread at all when there is nothing to fetch (the usual case)
+            if not Database(db_path).applications_without_ad_page(limit=1):
+                return
+        except Exception:  # noqa: BLE001 - tried again on the next refresh
+            return
 
         def capture() -> int:
             from search.job_detail import capture_ad_page

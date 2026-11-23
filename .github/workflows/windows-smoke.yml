@@ -412,6 +412,7 @@ jobs:
             dist/smoke_test_result.txt
             artifacts/cv_import_exe_offline_e2e.json
             artifacts/backup-restore.json
+            artifacts/package-selfcheck*.txt
             artifacts/search-deps.json
             build/release-compliance/*
           if-no-files-found: warn

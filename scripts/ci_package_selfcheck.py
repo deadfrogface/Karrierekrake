@@ -33,6 +33,9 @@ def run(exe: Path, checks: str, out: Path, timeout: int, cv: Path | None = None)
                                    timeout=timeout, check=False)
     print(completed.stdout[-20000:], flush=True)
     print(completed.stderr[-20000:], file=sys.stderr, flush=True)
+    hang = out.with_suffix(".hang.txt")
+    if hang.is_file():
+        print("--- watchdog: stacks of the hanging check ---\n" + hang.read_text(encoding="utf-8")[-20000:], flush=True)
     if not out.is_file():
         _annotate(f"package selfcheck wrote no report (exit {completed.returncode}): {completed.stderr[-800:]}")
         raise SystemExit(1)

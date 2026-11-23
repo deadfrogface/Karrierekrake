@@ -1302,9 +1302,8 @@ class Database:
         now = now or datetime.now(timezone.utc)
         cutoff = (now - timedelta(days=older_than_days)).isoformat()
         skip = ", ".join("?" for _ in self._NEVER_AUTO_ARCHIVE)
-        with self.connection() as conn:
-            cursor = conn.execute(
-                f"""
+        query = (  # nosec B608  # only '?' placeholders are interpolated; values are bound
+            f"""
                 UPDATE applications SET archived_at = ?
                 WHERE COALESCE(archived_at, '') = ''
                   AND COALESCE(application_date, '') <> '' AND application_date < ?
@@ -1320,9 +1319,10 @@ class Database:
                         AND m.association_status = 'linked'
                         AND COALESCE(NULLIF(m.received_at, ''), m.created_at) >= ?
                   )
-                """,
-                (now.isoformat(), cutoff, *self._NEVER_AUTO_ARCHIVE, cutoff, cutoff),
-            )
+                """
+        )
+        with self.connection() as conn:
+            cursor = conn.execute(query, (now.isoformat(), cutoff, *self._NEVER_AUTO_ARCHIVE, cutoff, cutoff))
             return int(cursor.rowcount or 0)
 
     def get_meta(self, key: str) -> str | None:
@@ -1893,16 +1893,16 @@ class Database:
         Newest first; each item has company, position, kind ('event' or 'mail'), detail and at.
         """
         skip = ", ".join("?" for _ in _NOT_A_REPLY)
-        with self.connection() as conn:
-            events = conn.execute(
-                f"""
+        events_query = (  # nosec B608  # only '?' placeholders are interpolated; values are bound
+            f"""
                 SELECT e.id AS id, c.company, c.position, e.event_type AS detail, e.recorded_at AS at, 'event' AS kind
                 FROM lifecycle_events e JOIN application_cases c ON c.id = e.case_id
                 WHERE e.recorded_at >= ? AND e.event_type NOT IN ({skip})
                   AND COALESCE(e.source, '') NOT IN ('migration_backfill', 'status_seed')
-                """,
-                (since, *_NOT_A_REPLY),
-            ).fetchall()
+                """
+        )
+        with self.connection() as conn:
+            events = conn.execute(events_query, (since, *_NOT_A_REPLY)).fetchall()
             mails = conn.execute(
                 """
                 SELECT m.id AS id, c.company, c.position, m.subject AS detail, m.created_at AS at, 'mail' AS kind

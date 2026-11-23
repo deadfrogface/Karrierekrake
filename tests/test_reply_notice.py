@@ -48,7 +48,8 @@ def test_watcher_reports_each_reply_once(tmp_path, qtbot):
     watcher = ReplyWatcher(service)
     watcher.start()
     watcher.timer.stop()
-    assert watcher.check() == []  # nothing new since the first start
+    assert watcher.check() == []  # the first look only sets the start point
+    assert watcher.check() == []  # nothing new since then
     db.append_lifecycle_event(LifecycleEvent(event_type="OFFER_RECEIVED", case_id="c1"))
     found = []
     watcher.replies_found.connect(found.append)
