@@ -29,6 +29,8 @@ ALLOWED_DATAS: tuple[tuple[str, str], ...] = (
     ("config/application_profile.yaml.example", "config"),
     ("config/settings.yaml.example", "config"),
     ("assets/brand", "assets/brand"),
+    # Inter (Google Fonts, SIL OFL 1.1) – the UI font, with its license text.
+    ("assets/fonts", "assets/fonts"),
     # Public installed-app identity; never a user token or service account key.
     ("assets/oauth/desktop_client.json", "assets/oauth"),
     ("data/geo", "data/geo"),

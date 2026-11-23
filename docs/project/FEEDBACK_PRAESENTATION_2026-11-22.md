@@ -18,7 +18,7 @@ Status: ✅ erledigt · 🔨 in Arbeit · 📋 geplant · 💬 Entscheidung nöt
 | 11 | **Bewerbungsunterlagen exportieren und mitnehmen** (Mappe: Anschreiben + Lebenslauf) | Bewerbungsdetail → „Bewerbungsmappe (PDF)“: Anschreiben mit Briefkopf + Unterschrift, Lebenslauf, angehakte PDF-Unterlagen | mittel | ⭐⭐ | ✅ |
 | 12 | **Absage-E-Mail schicken** (Bewerbung zurückziehen) | Bewerbungsdetail → „Bewerbung zurückziehen“: geprüfter Entwurf → eigenes Mailprogramm oder kopieren; danach als zurückgezogen markiert | mittel | ⭐ | ✅ |
 | 13 | **LinkedIn-Profil importieren** (Skills, Keywords) → Profil → Anschreiben | Profil → „Von LinkedIn importieren“: offizieller Datenexport (ZIP) → Kenntnisse, Stationen, Ausbildung, Sprachen, Zertifikate, Stichwörter der Überschrift; Nachrichten/Kontakte werden nie gelesen | mittel | ⭐⭐ | ✅ |
-| 14 | **Google Fonts / Material** (kostenlos) | eigene Schrift im Design-System | klein | ⭐ | 💬 welche Schrift? |
+| 14 | **Google Fonts / Material** (kostenlos) | Schrift **Inter** (Google Fonts, SIL OFL 1.1) liegt dem Programm bei (880 KB), wird offline geladen; Lizenztext in den Drittanbieter-Hinweisen. Material-Icons: bisher nicht nötig | klein | ⭐ | ✅ |
 | 15 | **Testabdeckung im Build** (Coverage-Bericht) | CI-Job „coverage (informativ)“ (Linux, günstig): Gesamtwert + Abdeckung je Bereich auf der Run-Seite, `coverage.json` 7 Tage; bricht nie den Build | klein | ⭐⭐ | ✅ |
 | 16 | **Lizenzschlüssel gegen Raubkopien** | Gerätegebundene Lizenzschlüssel ohne Server (siehe unten) | mittel | ⭐⭐⭐ vor Verkauf | ✅ |
 | 17 | **Mobile Version** mit Benachrichtigung bei Antworten von Firmen | Konzept in `docs/mobile/` | groß | ⭐ später | 💬 |

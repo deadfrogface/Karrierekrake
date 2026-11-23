@@ -12,8 +12,8 @@ ThemeName = Literal["light", "dark"]
 
 @dataclass(frozen=True)
 class TypographyTokens:
-    # Desktop-safe stack — Inter only if installed locally; never load webfonts at runtime.
-    font_family: str = '"Segoe UI", "Calibri", "Helvetica Neue", sans-serif'
+    # Inter ships with the program (assets/fonts, SIL OFL 1.1) and is loaded at start; never a webfont at runtime.
+    font_family: str = '"Inter Variable", "Inter", "Segoe UI", "Calibri", "Helvetica Neue", sans-serif'
     mono_family: str = '"Cascadia Mono", "Consolas", monospace'
     size_xs: int = 11
     size_sm: int = 12

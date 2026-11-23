@@ -246,10 +246,17 @@ def export_release_inventory(root, output, binaries, pure, datas=(), *, require_
             component['licenses'] = owner['licenses']
         elif name.replace('\\', '/').startswith('data/geo/'):
             component['licenses'] = [{'license': {'name': geo['license']}}]
+        elif name.replace('\\', '/').startswith('assets/fonts/'):
+            # Inter (Google Fonts), SIL Open Font License 1.1; full text in the notices below.
+            component['licenses'] = [{'license': {'id': 'OFL-1.1'}}]
         else:
             unresolved.append("asset-rights:" + name)
         components.append(component)
     components.sort(key=lambda item: item['bom-ref'])
+    font_license = root / 'assets/fonts/OFL-1.1-Inter.txt'
+    if any(str(row[0]).replace('\\', '/').startswith('assets/fonts/') for row in asset_rows) and font_license.is_file():
+        notices.append('\n=== Inter font (assets/fonts) — SIL Open Font License 1.1 ===\n'
+                       + font_license.read_text(encoding='utf-8'))
     (output / 'release-sbom.json').write_text(json.dumps(bom, indent=2) + '\n', encoding='utf-8')
     (output / 'THIRD_PARTY_NOTICES.txt').write_text('\n'.join(notices), encoding='utf-8')
     (output / 'license-review.json').write_text(json.dumps({
