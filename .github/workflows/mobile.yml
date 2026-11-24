@@ -12,6 +12,10 @@ on:
       - "contracts/**"
       - ".github/workflows/mobile.yml"
 
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   flutter-test:
     runs-on: ubuntu-latest

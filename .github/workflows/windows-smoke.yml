@@ -1,13 +1,10 @@
 name: Windows Smoke
 
+# Kosten: Windows-Minuten zaehlen doppelt. Nur manuell (Actions > Windows Smoke > Run workflow)
+# oder beim Release-Tag v*, nicht bei jedem Push/PR.
 on:
   push:
-    # Temporary: also tip of P0 gate branch so Windows EXE smoke can run
-    # without ManagePullRequest / workflow_dispatch (both blocked in agent env).
-    branches:
-      - main
-      - cursor/p0-profile-cv-dialogs-d85b
-  pull_request:
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:

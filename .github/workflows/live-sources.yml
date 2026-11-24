@@ -11,7 +11,7 @@ permissions:
 jobs:
   live-source-health:
     name: live-source-health
-    runs-on: windows-latest
+    runs-on: ubuntu-latest  # Kosten: Linux statt Windows
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

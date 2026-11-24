@@ -1,9 +1,9 @@
 name: Desktop Platforms
+# Kosten: macOS-Minuten zaehlen zehnfach. Nur manuell oder beim Release-Tag v*.
+# Alpha-Veroeffentlichung (publish-native.yml): diesen Workflow manuell auf main starten.
 on:
   push:
-    branches: [main]
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
