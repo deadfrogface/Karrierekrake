@@ -1,0 +1,24 @@
+{
+  "project": "Karrierekrake",
+  "stage": "Alpha",
+  "updated": "2026-11-27T09:01:00.000Z",
+  "now": "Alpha 1.0 stabilisieren: KI-Modell-Download, Jobsuche (CAPTCHAs) und Stabilität.",
+  "version": "1.0-alpha",
+  "next": [
+    "Abbrüche beim KI-Modell-Download abfangen und fortsetzen",
+    "Jobportale robust gegen CAPTCHAs und Layout-Änderungen machen",
+    "Gratis-Test mit 3 Bewerbungen einbauen",
+    "Microsoft-Store-Eintrag vorbereiten (29,99 € Einmalkauf)"
+  ],
+  "blockers": [],
+  "tagline": "Bewerbungen lokal vorbereiten – Lebenslauf einlesen, Stellen finden, Anschreiben, ohne Abo und ohne Cloud.",
+  "color": "#3f7a55",
+  "icon": "assets/brand/icons/icon-256.png",
+  "log": [
+    {
+      "date": "2026-11-27",
+      "summary": "Statusdatei für DFF Studios angelegt (Stand, nächste Schritte, Aussehen).",
+      "by": "Claude Code"
+    }
+  ]
+}
