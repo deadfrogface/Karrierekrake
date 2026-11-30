@@ -15,3 +15,19 @@ Pflichtfelder: `project`, `stage`, `updated`, `now`, `log`. Optional: `version`,
 `tagline` (ein Satz, was das Projekt ist), `color` (#hex, **kein Blau**), `icon` (Pfad zu PNG/JPG im Repo oder `lucide:name`),
 `covers` (Pfade zu Bildern im Repo), `music` (Liste: `{ "title", "path" }` für Audiodateien im Repo oder `{ "title", "url", "prompt" }` für Suno-Links).
 Offene Aufgaben gehören als GitHub-Issues ins Repo (Labels: bug, feature, release-blocker, design, idee) – DFF Studios zeigt sie an.
+
+## Software-Check (Playbook „Fixing AI Slop in normaler Software“) – Pflicht
+
+DFF Studios zeigt den Software-Check im Projekt an. Vor jedem Push: `node .dff/app-check.js . --write` ausführen und
+`.dff/app-check.json` mitcommitten. Keine neuen ✖ einführen; bestehende nur nach Absprache angehen.
+- **Plan zuerst** bei Auth, Steuer-/Rechnungslogik, personenbezogenen Daten (Lebensläufe) und Migrationen; danach Review in frischem Kontext.
+- **Server prüft, Client zeigt:** jeder Endpunkt authentifiziert und autorisiert selbst (Test: ohne Token 401, fremde ID 403).
+- **Schlüssel nie im Repo, Renderer oder APK**; Keystores, `.env`, Zugangsdaten nie lesen oder committen.
+- **Electron:** `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, CSP, `will-navigate` und `setWindowOpenHandler` sperren, `shell.openExternal` nur mit Allowlist.
+- **Kein `innerHTML` mit Nutzer- oder KI-Text**, kein `eval`, kein `shell=True`, TLS-Prüfung nie abschalten.
+- **Neue Pakete** nur mit fester Version, mindestens zwei Wochen alt, nachweislich vorhanden, Begründung im Commit.
+- **KI-Modelle:** nur GGUF/safetensors, feste Revision, SHA-256 nach dem Download prüfen. Lebensläufe und Rechnungsdaten gehen nie an Cloud-KI.
+- **Keine finalen Texte** (Store, Onboarding, Fehlermeldungen): Entwürfe mit `TODO(Text)` markieren, der Nutzer schreibt. Kein Blau, kein Lila-Verlauf, nicht Inter als Standard.
+- **Echtdaten:** Tests nur gegen Testdaten, Schreiben auf Server/Live-Daten nur nach Trockenlauf, Deploy macht der Nutzer.
+- **„Fertig“ heißt Beweis:** Befehl und Ausgabe der Tests im Verlauf; die Testanzahl muss > 0 sein.
+- **ARCHITECTURE.md** aktuell halten; Dateien über ~60 KB aufteilen statt erweitern.
