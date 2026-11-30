@@ -1,9 +1,13 @@
 name: CI
 
+# Actions-Budget (privates Repo, 2.000 Min./Monat; Windows zählt ×2, macOS ×10) – eingestellt von DFF Studios.
+# Läuft nur nach dem Merge auf main (nicht bei jedem PR-Push) und auf Knopfdruck; Doku/Status lösen nichts aus.
+# Vor dem Merge: Tests lokal laufen lassen (pytest), Ergebnis im PR nennen.
 on:
   push:
     branches: [main]
-  pull_request:
+    paths-ignore: ['**.md', '.dff/**', 'docs/**', 'store/**']
+  workflow_dispatch:
 
 permissions:
   contents: read

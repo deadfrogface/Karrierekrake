@@ -1,9 +1,10 @@
 name: Desktop Platforms
+# Actions-Budget (privates Repo, 2.000 Min./Monat; Windows zählt ×2, macOS ×10) – eingestellt von DFF Studios.
+# macOS-Builds sind teuer: nur bei Versions-Tags oder auf Knopfdruck (Actions → Desktop Platforms → Run workflow auf main;
+# danach veröffentlicht „Publish Karrierekrake Alpha“ wie bisher über workflow_run).
 on:
   push:
-    branches: [main]
     tags: ['v*']
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
