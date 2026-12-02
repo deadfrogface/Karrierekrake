@@ -9,7 +9,7 @@ Einreichen, Partner-Center-Konto und Preise freigeben macht nur der Nutzer.
 |---|---|
 | Name | Karrierekrake (Name im Partner Center reservieren – vorher Markenlage in `docs/commercial/brand_evidence_2026-10-20/` prüfen) |
 | Kategorie | Produktivität · Unterkategorie: keine |
-| Preis | 29,99 € einmalig (siehe `docs/commercial/pricing-decision.md`) |
+| Preis | 29,99 € Einmalkauf im Store (Add-on „Vollversion“, siehe unten) |
 | Test | Gratis-Test: 3 selbst abgeschickte Bewerbungen (`core/commercial/trial.py`, nur aktiv bei `sales_enabled`) |
 | Sprachen | Deutsch (Hauptsprache), Englisch |
 | Märkte | Deutschland, Österreich, Schweiz (Start) |
@@ -18,15 +18,18 @@ Einreichen, Partner-Center-Konto und Preise freigeben macht nur der Nutzer.
 | Support | TODO: Kontaktadresse (gleiche wie in `SECURITY.md`) |
 | Systemanforderungen | Windows 10/11 x64, 8 GB RAM (16 GB empfohlen für die lokale KI), ca. 6 GB frei mit KI-Modell |
 
-## Paket – offene Entscheidung
+## Paket und Kauf
 
-1. **Win32-Installer (.exe) einreichen** – geht seit 2021 ohne MSIX; Store verlinkt den vorhandenen Inno-Setup-Installer
-   (`packaging/windows/Karrierekrake.iss`). Updates weiter über den eigenen Updater. Store kann dann **keine Bezahlung** abwickeln
-   → nur als kostenloser Eintrag sinnvoll oder Kauf außerhalb des Stores (Lizenzdatei, `core/commercial/license_file.py`).
-2. **MSIX** – nötig, wenn der Store den Kauf (29,99 €) und den Test abwickeln soll. Dann Lizenzprüfung über die Store-API
-   (`Windows.Services.Store`) statt Lizenzdatei, eigener Updater aus. Mehr Aufwand, aber Kauf mit einem Klick.
+Entschieden (DFF Studios, Gedächtnis Karrierekrake): **29,99 € Einmalkauf im Microsoft Store**, kein Abo.
+Daraus folgt:
 
-Empfehlung für den Start: Variante 1 kostenlos mit Gratis-Test, Kauf über die eigene Seite; MSIX später.
+1. **MSIX-Paket** statt Inno-Setup-Installer, damit der Store Kauf und Lizenz abwickelt; eigener Updater im Store-Paket aus
+   (Store aktualisiert).
+2. **Gratis-Test (3 Bewerbungen)** im Store abbilden: App kostenlos mit dauerhaftem Add-on „Vollversion“ (29,99 €),
+   Prüfung über `Windows.Services.Store` (`StoreContext`). `core/commercial/trial.py` fragt heute das Lizenzmerkmal
+   `full_version` aus der signierten Lizenzdatei ab – für den Store braucht es eine zweite Quelle (Store-Add-on). Offen.
+   Alternative: kostenpflichtige App mit Store-Testversion (zeitbasiert) – passt nicht zu „3 Bewerbungen“.
+3. Der bisherige Win32-Installer bleibt für Direktdownloads.
 
 ## Texte (Entwürfe)
 
