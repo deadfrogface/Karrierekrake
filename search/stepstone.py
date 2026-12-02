@@ -7,6 +7,7 @@ company and the place in their ``data-at`` marked spans).
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 import httpx
@@ -18,6 +19,7 @@ from search.jsonld import iter_job_postings, job_from_job_posting, job_from_list
 from search.portal_html import (
     BROWSER_HEADERS,
     absolute,
+    check_empty_page,
     clean_text,
     json_ld_payloads,
     run_queries,
@@ -30,6 +32,7 @@ _BASE = "https://www.stepstone.de"
 _HEADERS = dict(BROWSER_HEADERS)
 _PAGE_LIMIT = 3
 _TIMEOUT = 20.0
+_JOB_LINK = re.compile(r"/stellenangebote--")
 _CARD_SELECTOR = ('article[data-testid="job-item"], article[data-at="job-item"], article[id^="job-item"], '
                   "article:has(a[href*='stellenangebote--'])")
 
@@ -63,7 +66,11 @@ class StepstoneSource(JobSource):
                     params["page"] = page
                 response = client.get(path, params=params)
                 response.raise_for_status()
-                fresh = [job for job in self._parse_page(BeautifulSoup(response.text, "lxml")) if job.url not in jobs]
+                soup = BeautifulSoup(response.text, "lxml")
+                parsed = self._parse_page(soup)
+                if page == 1 and not parsed:
+                    check_empty_page(self.source_id, response.text, soup, _JOB_LINK)
+                fresh = [job for job in parsed if job.url not in jobs]
                 if not fresh:
                     break
                 jobs.update((job.url, job) for job in fresh)
