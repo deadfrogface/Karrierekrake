@@ -22,14 +22,14 @@ EXAMPLE_KEYWORD_SET = {"kunden", "verwaltung"}
 
 
 # libyaml's loader reads the same safe subset about ten times faster; config is read on every page switch.
-_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+_SafeLoader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
     with path.open(encoding="utf-8") as f:
-        data = yaml.load(f, Loader=_YAML_LOADER) or {}  # nosec B506  # SafeLoader (C variant when available)
+        data = yaml.load(f, Loader=_SafeLoader) or {}  # nosec B506  # nur SafeLoader (C-Variante, wenn vorhanden)
     if not isinstance(data, dict):
         raise ValueError(f"Config must be a mapping: {path}")
     return data
