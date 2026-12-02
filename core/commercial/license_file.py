@@ -1,7 +1,11 @@
-"""Ed25519-signed, expiring offline entitlements. No secret key in the app.
+"""Ed25519-signed offline entitlements. No secret key in the app.
+
+Schema 1: a license file that expires after at most 31 days (for a future renewal service).
+Schema 2: a license key bound to the buyer's devices (device codes, see core.commercial.device_id), without a
+server: valid until ``expires_at`` or without end when it is 0. A key copied to another computer does not unlock
+anything there.
 
 Local administrator tampering/clock resets cannot be made server-proof offline.
-A short expiry bounds delayed revocation; it does not provide instant revocation.
 """
 from __future__ import annotations
 import base64
@@ -18,13 +22,40 @@ from core.platform_paths import user_data_dir
 
 MAX_LICENSE_BYTES = 32768
 MAX_OFFLINE_SECONDS = 31 * 86400
+KEY_PREFIX = 'KKL1.'
+MAX_DEVICES = 5
 
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True).encode('ascii')
 
 
-def verify_license(raw: bytes, *, policy=None, now=None):
+def key_to_envelope(text: str) -> bytes:
+    """A pasted license key (KKL1.<base64url>) as the signed JSON envelope; spaces and line breaks are ignored."""
+    compact = ''.join((text or '').split())
+    if not compact.startswith(KEY_PREFIX) or len(compact) > MAX_LICENSE_BYTES * 2:
+        raise ValueError('license_key_format')
+    body = compact[len(KEY_PREFIX):]
+    try:
+        return base64.urlsafe_b64decode(body + '=' * (-len(body) % 4))
+    except (ValueError, TypeError):
+        raise ValueError('license_key_format') from None
+
+
+def envelope_to_key(raw: bytes) -> str:
+    return KEY_PREFIX + base64.urlsafe_b64encode(raw).decode('ascii').rstrip('=')
+
+
+def _schema2_ok(payload, now, device):
+    devices = payload.get('devices')
+    expires = payload.get('expires_at')
+    return (isinstance(devices, list) and 0 < len(devices) <= MAX_DEVICES
+            and all(isinstance(d, str) for d in devices) and device in devices
+            and type(expires) is int and (expires == 0 or now < expires)
+            and type(payload.get('issued_at')) is int and payload['issued_at'] - 300 <= now)
+
+
+def verify_license(raw: bytes, *, policy=None, now=None, device=None):
     if len(raw) > MAX_LICENSE_BYTES:
         raise ValueError('license_too_large')
     policy = load_policy() if policy is None else policy
@@ -38,16 +69,25 @@ def verify_license(raw: bytes, *, policy=None, now=None):
         Ed25519PublicKey.from_public_bytes(key).verify(signature, canonical(payload))
     except (ValueError, KeyError, TypeError, InvalidSignature):
         raise ValueError('license_signature_invalid') from None
-    if (not isinstance(payload, dict) or payload.get('schema') != 1
-            or payload.get('product') != 'karrierekrake'
-            or payload.get('environment') != policy['environment']
-            or not re.fullmatch(r'[a-zA-Z0-9_-]{8,128}', str(payload.get('license_id', '')))
-            or type(payload.get('revision')) is not int or payload['revision'] < 1
-            or type(payload.get('issued_at')) is not int or type(payload.get('expires_at')) is not int
-            or not payload['issued_at'] - 300 <= now < payload['expires_at']
-            or not 0 < payload['expires_at'] - payload['issued_at'] <= MAX_OFFLINE_SECONDS
-            or not isinstance(payload.get('features'), list)
-            or any(feature not in PAID_FEATURES for feature in payload['features'])):
+    if not isinstance(payload, dict) or payload.get('schema') not in (1, 2):
+        raise ValueError('license_invalid_or_expired')
+    common_ok = (payload.get('product') == 'karrierekrake'
+                 and payload.get('environment') == policy['environment']
+                 and re.fullmatch(r'[a-zA-Z0-9_-]{8,128}', str(payload.get('license_id', '')))
+                 and type(payload.get('revision')) is int and payload['revision'] >= 1
+                 and isinstance(payload.get('features'), list)
+                 and all(feature in PAID_FEATURES for feature in payload['features']))
+    if payload['schema'] == 1:
+        valid = (common_ok
+                 and type(payload.get('issued_at')) is int and type(payload.get('expires_at')) is int
+                 and payload['issued_at'] - 300 <= now < payload['expires_at']
+                 and 0 < payload['expires_at'] - payload['issued_at'] <= MAX_OFFLINE_SECONDS)
+    else:
+        if device is None:
+            from core.commercial.device_id import device_code
+            device = device_code()
+        valid = common_ok and _schema2_ok(payload, now, device)
+    if not valid:
         raise ValueError('license_invalid_or_expired')
     return payload
 
@@ -60,7 +100,15 @@ def import_license(path: Path, *, policy=None, destination=None, now=None):
     path = Path(path)
     if path.stat().st_size > MAX_LICENSE_BYTES:
         raise ValueError('license_too_large')
-    raw = path.read_bytes()
+    return import_license_bytes(path.read_bytes(), policy=policy, destination=destination, now=now)
+
+
+def import_license_key(text: str, *, policy=None, destination=None, now=None):
+    """A pasted license key; stored like a license file."""
+    return import_license_bytes(key_to_envelope(text), policy=policy, destination=destination, now=now)
+
+
+def import_license_bytes(raw: bytes, *, policy=None, destination=None, now=None):
     policy = load_policy() if policy is None else policy
     payload = verify_license(raw, policy=policy, now=now)
     destination = Path(destination) if destination else license_path()

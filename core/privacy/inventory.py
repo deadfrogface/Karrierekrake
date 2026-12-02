@@ -120,8 +120,10 @@ DATA_INVENTORY: tuple[DataClassRecord, ...] = (
         source="Job boards / adapters (HTTP)",
         data_subjects="Typically public vacancy data; may include recruiter emails in text",
         purpose="Search, match, apply preview",
-        storage="SQLite jobs.db table jobs",
-        cloud_transfer="Outbound fetch only; no upload of profile by search itself",
+        storage="SQLite jobs.db table jobs; a text copy of the ad (and, fetched once in the background, the ad "
+                "page as text) is kept with each application (applications.ad_snapshot)",
+        cloud_transfer="Outbound fetch only; no upload of profile by search itself. The ad page of an application "
+                       "is read once over HTTPS (never LinkedIn) like opening it in a browser",
         retention="Until clear_job_data / delete_all",
         pii="low",
         special_category_risk="Unlikely",
@@ -266,7 +268,9 @@ DATA_INVENTORY: tuple[DataClassRecord, ...] = (
         source="User-imported signed license; optional external Paddle checkout",
         data_subjects="License holder; purchaser at payment provider",
         purpose="Offline premium authorization; payments and invoices at provider",
-        storage="AppData commerce/license.json: pseudonymous license ID, validity, features, signature; no card data",
+        storage="AppData commerce/license.json: pseudonymous license ID, validity, features, signature; no card data. "
+                "Keys bind to device codes: a salted SHA-256 of the OS installation ID, shown to the user, sent only "
+                "if the user passes it on to get a key",
         cloud_transfer="No desktop payment API. Explicit browser handoff to configured provider; merchant tools query Paddle separately.",
         retention="Local license until remove/delete_all; provider records follow merchant/provider retention decision",
         pii="low", special_category_risk="Not requested",
@@ -418,6 +422,23 @@ DATA_INVENTORY: tuple[DataClassRecord, ...] = (
         processor="The provider the user opens (independent recipient)",
         export_path="(not exported)",
         notes="Recipient role of the chat providers needs legal review (P32).",
+    ),
+    DataClassRecord(
+        id="signature",
+        label="Eingescannte Unterschrift (optional)",
+        source="Profil > Unterschrift (desktop/services/signature.py)",
+        data_subjects="Applicant",
+        purpose="Sign the cover letter in the application folder PDF the user saves",
+        storage="signature.png in the data folder, re-encoded and scaled down (no image metadata)",
+        cloud_transfer="None; it only leaves the computer inside a PDF the user saves and sends themselves",
+        retention="Until the user removes it or deletes all data",
+        pii="high",
+        special_category_risk="None expected",
+        deletion_trigger="'Unterschrift entfernen' in the profile; delete_all removes it",
+        security="Never sent automatically, never added to online forms, not part of the data export",
+        processor="None",
+        export_path="(not exported)",
+        notes="A signature image can be misused if the user shares the PDF; the profile says so.",
     ),
     DataClassRecord(
         id="cloud_ai",

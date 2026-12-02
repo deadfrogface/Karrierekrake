@@ -148,6 +148,7 @@ def test_setup_click_keeps_gui_responsive_and_allows_next_after_success(qtbot, c
     wizard = FirstRunWizard(config_service)
     qtbot.addWidget(wizard)
     wizard.show()
+    wizard.next()  # past the welcome page to the model step
     panel = wizard.model.updates
     # PR144 setup thresholds: 8B is an alternative now; pick it explicitly.
     # Designer agreement: no model is preselected while its peak is

@@ -62,7 +62,7 @@ TODO(Text): aus `CHANGELOG` übernehmen.
 | Store-Logo | 300×300 PNG | `assets/brand/icons/` |
 | Hero-Bild (optional) | 1920×1080 | TODO: aus Marketing-Ordner |
 
-Keine echten Personendaten auf Screenshots (`C:\Users\…\Karrierekrake-Profil-Sicherung` nie verwenden).
+Keine echten Personendaten auf Screenshots (`%USERPROFILE%\Documents\Karrierekrake-Profil-Sicherung` nie verwenden).
 
 ## Checkliste vor dem Einreichen (Nutzer)
 

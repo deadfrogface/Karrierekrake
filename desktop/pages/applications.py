@@ -5,6 +5,7 @@ from __future__ import annotations
 import webbrowser
 
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFrame,
     QHBoxLayout,
@@ -95,6 +96,12 @@ class ApplicationsPage(QWidget):
         self.lbl_status.hide()  # demo embeds status in control
         left_tools.addWidget(self.search, stretch=1)
         left_tools.addWidget(self.status)
+        self.show_archive = QCheckBox()
+        self.show_archive.toggled.connect(self.refresh)
+        left_tools.addWidget(self.show_archive)
+        self.starred_only = QCheckBox()
+        self.starred_only.toggled.connect(self.refresh)
+        left_tools.addWidget(self.starred_only)
         self.refresh_btn = QPushButton("↻")
         self.refresh_btn.setObjectName("SecondaryButton")
         self.refresh_btn.setFixedWidth(36)
@@ -104,12 +111,18 @@ class ApplicationsPage(QWidget):
         sort_row = QHBoxLayout()
         self.lbl_sort = QLabel()
         self.sort = QComboBox()
+        self.sort.setMinimumWidth(150)
         self.sort.addItem("", "updated")
         self.sort.addItem("", "company")
         self.sort.addItem("", "status")
         self.sort.currentIndexChanged.connect(self.refresh)
         sort_row.addWidget(self.lbl_sort)
         sort_row.addWidget(self.sort)
+        # Overview for one's own records or the employment agency (PDF or Excel/CSV).
+        self.export_btn = QPushButton()
+        self.export_btn.setObjectName("SecondaryButton")
+        self.export_btn.clicked.connect(self._export_overview)
+        sort_row.addWidget(self.export_btn)
         toolbar.addLayout(sort_row)
         list_l.addLayout(toolbar)
 
@@ -215,6 +228,21 @@ class ApplicationsPage(QWidget):
         self.confirm_sent_btn.clicked.connect(self._confirm_sent)
         self.confirm_sent_btn.hide()
         self._detail_case_id = ""
+        self.withdraw_btn = QPushButton()
+        self.withdraw_btn.setObjectName("SecondaryButton")
+        self.withdraw_btn.clicked.connect(self._withdraw)
+        self.folder_btn = QPushButton()
+        self.folder_btn.setObjectName("SecondaryButton")
+        self.folder_btn.clicked.connect(self._save_folder)
+        self.ad_btn = QPushButton()
+        self.ad_btn.setObjectName("SecondaryButton")
+        self.ad_btn.clicked.connect(self._show_ad)
+        self.star_btn = QPushButton()
+        self.star_btn.setObjectName("SecondaryButton")
+        self.star_btn.clicked.connect(self._toggle_starred)
+        self.archive_btn = QPushButton()
+        self.archive_btn.setObjectName("SecondaryButton")
+        self.archive_btn.clicked.connect(self._toggle_archived)
         self.detail_open = QPushButton()
         self.detail_open.setObjectName("SecondaryButton")
         self.detail_open.clicked.connect(self.open_selected)
@@ -222,15 +250,43 @@ class ApplicationsPage(QWidget):
         self.detail_preview.setObjectName("PrimaryButton")
         self.detail_preview.clicked.connect(self.preview_selected)
         polish_interactive(self.detail_preview)
-        detail_l.addLayout(footer_actions_layout(self.confirm_sent_btn, self.detail_open, self.detail_preview))
+        detail_l.addLayout(footer_actions_layout(self.withdraw_btn, self.folder_btn, self.ad_btn, self.star_btn, self.archive_btn, self.confirm_sent_btn, self.detail_open, self.detail_preview))
         self.stack.addWidget(detail_page)
 
         self.retranslate_ui()
 
+    def _export_overview(self) -> None:
+        from datetime import date
+
+        from PySide6.QtWidgets import QFileDialog, QMessageBox
+
+        from desktop.services.application_export import export_overview
+
+        cfg = self.config_service.load()
+        german = (cfg.settings.language or "de").startswith("de")
+        suggested = f"Bewerbungen_{date.today().isoformat()}.pdf" if german else f"applications_{date.today().isoformat()}.pdf"
+        path, _filter = QFileDialog.getSaveFileName(
+            self, tr("apps.export_title"), suggested, tr("apps.export_filter"))
+        if not path:
+            return
+        try:
+            count = export_overview(Database(cfg.db_path), path, applicant=cfg.application.full_name, german=german)
+        except OSError:
+            QMessageBox.warning(self, tr("apps.export_title"), tr("apps.export_failed"))
+            return
+        QMessageBox.information(self, tr("apps.export_title"), tr("apps.export_done", count=count, path=path))
+
     def retranslate_ui(self) -> None:
         self.page_title.setText(tr("apps.page_title"))
+        self.export_btn.setText(tr("apps.export"))
         self.page_subtitle.setText(tr("apps.page_subtitle"))
         self.lbl_status.setText(tr("jobs.status"))
+        self.show_archive.setText(tr("apps.show_archive"))
+        self.starred_only.setText(tr("apps.starred_only"))
+        self.ad_btn.setText(tr("apps.ad"))
+        self.folder_btn.setText(tr("apps.folder"))
+        self.withdraw_btn.setText(tr("withdraw.button"))
+        self.folder_btn.setToolTip(tr("apps.folder_tip"))
         self.lbl_sort.setText(tr("apps.sort_label"))
         self.search.setPlaceholderText(tr("apps.search_placeholder"))
         self.status.setItemText(0, tr("jobs.all"))
@@ -330,6 +386,8 @@ class ApplicationsPage(QWidget):
         self.detail_title.setText(rec.position or "—")
         self.detail_company.setText(rec.company or "—")
         self.detail_status.set_status(status_label(rec.status), kind="info")
+        self.archive_btn.setText(tr("apps.unarchive") if rec.archived_at else tr("apps.archive"))
+        self._show_star(rec.starred)
         cfg = self.config_service.load()
         db = Database(cfg.db_path)
         case = None
@@ -346,16 +404,154 @@ class ApplicationsPage(QWidget):
             self._bind_rail(events, rec.status, case.id)
         self.stack.setCurrentIndex(1)
 
+    def _withdraw(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        from core.lifecycle import LifecycleEvent
+        from desktop.widgets.withdraw_dialog import WithdrawDialog
+
+        rec = self._records[row]
+        cfg = self.config_service.load()
+        db = Database(cfg.db_path)
+        case = next((c for c in db.list_cases(limit=500) if rec.job_id and c.job_id == rec.job_id), None)
+        case_dict = {"id": case.id, "contact_name": case.contact_name, "contact_email": case.contact_email} if case else {}
+        dialog = WithdrawDialog(case=case_dict, company=rec.company or "", position=rec.position or "",
+                                applicant_name=cfg.application.full_name, parent=self)
+        dialog.exec()
+        if not dialog.should_mark():
+            return
+        from datetime import date
+
+        rec.result = tr("withdraw.result", day=date.today().strftime("%d.%m.%Y"))
+        db.set_application_result(rec.id, rec.result)
+        if case is not None:
+            db.append_lifecycle_event(LifecycleEvent(event_type="WITHDRAWN", case_id=case.id, source="user"))
+        self._back_to_list()
+        self.refresh()
+
+    def _save_folder(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        from datetime import date
+
+        from PySide6.QtWidgets import QFileDialog
+
+        from core.application_folder import approved_letter, collect_parts
+        from desktop.i18n import i18n
+        from desktop.services import signature
+        from desktop.services.application_folder import build_folder_pdf
+
+        rec = self._records[row]
+        cfg = self.config_service.load()
+        letter = approved_letter(cfg.root, rec.job_id)
+        if not letter:
+            QMessageBox.information(self, tr("apps.folder"), tr("apps.folder_no_letter"))
+            return
+        company = "".join(c for c in (rec.company or "") if c.isalnum() or c in " -_").strip().replace(" ", "_")
+        path, _ = QFileDialog.getSaveFileName(self, tr("apps.folder"),
+                                              f"Bewerbung_{company or 'Firma'}_{date.today().isoformat()}.pdf", "PDF (*.pdf)")
+        if not path:
+            return
+        if not path.lower().endswith(".pdf"):
+            path += ".pdf"
+        app = cfg.application
+        sender = {"name": app.full_name, "street": app.street, "postal_code": app.postal_code, "city": app.city,
+                  "phone": app.phone, "email": app.email}
+        parts = collect_parts(letter, self.config_service.get_active_cv_info().get("path") or "",
+                              self.config_service.extra_documents())
+        try:
+            skipped = build_folder_pdf(parts, path, sender=sender, company=rec.company or "", position=rec.position or "",
+                                       signature=signature.signature_path() if signature.has_signature() else None,
+                                       german=not (i18n.language or "de").startswith("en"))
+        except OSError:
+            QMessageBox.warning(self, tr("apps.folder"), tr("apps.export_failed"))
+            return
+        note = tr("apps.folder_done", path=path)
+        if skipped:
+            note += "\n\n" + tr("apps.folder_skipped", files=", ".join(skipped))
+        if not signature.has_signature():
+            note += "\n\n" + tr("apps.folder_no_signature")
+        QMessageBox.information(self, tr("apps.folder"), note)
+
+    def _capture_ad_pages(self, db_path) -> None:
+        """Save the ad page of new applications as text in the background, once per application."""
+        import os
+
+        if os.environ.get("KARRIEREKRAKE_NO_AD_PAGE_CAPTURE") == "1":
+            return
+        from desktop.workers import FunctionWorker, start_worker, thread_is_running
+
+        if thread_is_running(getattr(self, "_capture_thread", None)):
+            return
+        try:  # no thread at all when there is nothing to fetch (the usual case)
+            if not Database(db_path).applications_without_ad_page(limit=1):
+                return
+        except Exception:  # noqa: BLE001 - tried again on the next refresh
+            return
+
+        def capture() -> int:
+            from search.job_detail import capture_ad_page
+
+            db = Database(db_path)
+            saved = 0
+            for app_id, url in db.applications_without_ad_page(limit=5):
+                text = capture_ad_page(url)
+                db.set_ad_page_text(app_id, text)
+                saved += bool(text)
+            return saved
+
+        self._capture_worker = FunctionWorker(capture)
+        self._capture_thread = start_worker(self._capture_worker)
+
+    def _show_ad(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        from desktop.widgets.ad_snapshot_dialog import AdSnapshotDialog
+
+        snapshot = Database(self.config_service.load().db_path).application_ad_snapshot(self._records[row].id)
+        AdSnapshotDialog(snapshot, self).exec()
+
+    def _show_star(self, starred: bool) -> None:
+        self.star_btn.setText(tr("apps.unstar") if starred else tr("apps.star"))
+        self.star_btn.setToolTip(tr("apps.star_tip"))
+
+    def _toggle_starred(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        rec = self._records[row]
+        rec.starred = not rec.starred
+        Database(self.config_service.load().db_path).set_application_starred(rec.id, rec.starred)
+        self._show_star(rec.starred)
+        item = self.table.item(row, 0)
+        if item is not None:
+            item.setText(("★ " if rec.starred else "") + f"{rec.company}\n{rec.position}")
+
+    def _toggle_archived(self) -> None:
+        row = getattr(self, "_selected_row", -1)
+        if row < 0 or row >= len(self._records):
+            return
+        rec = self._records[row]
+        Database(self.config_service.load().db_path).set_application_archived(rec.id, not rec.archived_at)
+        self._back_to_list()
+        self.refresh()
+
     def _back_to_list(self) -> None:
         self.stack.setCurrentIndex(0)
 
     def refresh(self) -> None:
         cfg = self.config_service.load()
         db = Database(cfg.db_path)
+        db.archive_inactive_applications(int(getattr(cfg.settings, "archive_after_days", 14) or 0))
         status_val = self.status.currentData()
         records = db.list_applications(
             statuses=[status_val] if status_val else None,
             limit=500,
+            archived=None if self.show_archive.isChecked() else False,
+            starred_only=self.starred_only.isChecked(),
         )
         q = self.search.text().strip().lower()
         if q:
@@ -380,6 +576,7 @@ class ApplicationsPage(QWidget):
         else:
             self.alert.hide()
 
+        self._capture_ad_pages(cfg.db_path)
         self.table.setRowCount(0)
         from desktop.viewmodels.job_fit import build_job_fit_viewmodel
 
@@ -398,12 +595,15 @@ class ApplicationsPage(QWidget):
                 fit_label = _fit_i18n.get(fit.headline_key, tr("fit.unbekannt"))
             row = self.table.rowCount()
             self.table.insertRow(row)
-            company_role = f"{rec.company}\n{rec.position}"
+            company_role = ("★ " if rec.starred else "") + f"{rec.company}\n{rec.position}"
             next_step = rec.error_message or rec.result or "—"
             when = format_human_datetime(rec.application_date, lang=(cfg.settings.language or "de"))
+            status_text = status_label(rec.status)
+            if rec.archived_at:
+                status_text += f" · {tr('apps.archived_badge')}"
             values = [
                 company_role,
-                status_label(rec.status),
+                status_text,
                 when,
                 next_step[:80],
                 fit_label,

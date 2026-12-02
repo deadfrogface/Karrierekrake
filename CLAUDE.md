@@ -18,7 +18,7 @@ Offene Aufgaben gehören als GitHub-Issues ins Repo (Labels: bug, feature, relea
 
 **DFF Studios ist das Gedächtnis des Studios.** Erinnerungen, Entscheidungen, Fristen, Musik, Ideen und Projektstand liegen dort – nicht nur in diesem Repo.
 - Start: Das Studio-Briefing (Regeln, Fokus, Fristen, rote Checks, Issues mit Label `claude`) kommt per Hook. Fehlt es (Hintergrund-Agent, anderes Werkzeug, Cloud), selbst holen:
-  `node node_modules/electron/cli.js scripts/dff.js brief --repo=<owner/name>` und `… scripts/dff.js project <name>` im Ordner `C:\Users\Lenovo\Desktop\dff-studios` (Skill „dff-studio“).
+  `node node_modules/electron/cli.js scripts/dff.js brief --repo=<owner/name>` und `… scripts/dff.js project <name>` im Ordner `%USERPROFILE%\Desktop\dff-studios` (Skill „dff-studio“).
 - Was dort steht, hat Vorrang vor eigenen Annahmen. Nichts neu entscheiden, was dort schon entschieden ist.
 - Unterwegs: Größere Ergebnisse als Neuigkeit eintragen (`… scripts/dff.js news "<Projekt>: <kurz>" --project=<id>`); neue Entscheidungen, Risiken und Blocker in `.dff/status.json`.
 - Studio-Daten nur über die DFF-CLI ändern, Schreiben erst mit `--dry`, Buchungen (`books`) nie.
@@ -92,3 +92,11 @@ ruff check <geänderte Dateien>
 - Vor Behauptungen wie „behoben“ oder „läuft“: Test/Befehl ausführen und Ergebnis zeigen.
 - Kleine, fokussierte PRs; Diff gegen `main` darf nur beabsichtigte Änderungen enthalten.
 - Keine Secrets/Tokens committen (gitleaks + privacy_scan laufen in CI).
+
+### Kosten-Regeln (Claude-Nutzung und GitHub-Minuten, aus PR 221)
+
+- **Gesammelt pushen:** erst lokal fertig machen und testen, dann ein Push mit allen Änderungen.
+- **Zuerst lokal testen.** GitHub nur für das, was lokal nicht geht (Windows-Build, macOS, Android/iOS).
+- **CI:** läuft nur nach Merge auf main; Desktop-Builds nur bei Tags oder auf Knopfdruck (Studio-Entscheidung).
+- **Nicht auf CI warten oder pollen.** Keine Agenten-Schwärme, Screenshots nur auf Wunsch, Antworten kurz (Deutsch).
+- **Release-Fokus:** nur Muss-Punkte bis zum Release; Ideen als Notiz, nicht sofort umsetzen.

@@ -12,6 +12,7 @@ from core.models import ApplicationRecord, Job, JobStatus
 from core.deduplicator import company_key as _company_key, title_key as _title_key
 from core.lifecycle import ApplicationCase, CaseEvent, LifecycleEvent
 from core.database_schema import SCHEMA, _url_identity
+from core.database_applications import _NOT_A_REPLY, ad_snapshot_from_job, migrate_application_columns
 
 
 class _DatabaseStoreMixin:
@@ -101,6 +102,8 @@ class _DatabaseStoreMixin:
                 conn.execute(
                     "ALTER TABLE jobs ADD COLUMN distance_error TEXT DEFAULT ''"
                 )
+
+            migrate_application_columns(conn)
 
             # Geocode cache provenance (data_source / version) for DACH invalidation.
             geo_cols = {
@@ -580,13 +583,23 @@ class _DatabaseStoreMixin:
         *,
         statuses: list[str] | None = None,
         limit: int = 500,
+        archived: bool | None = None,
+        starred_only: bool = False,
     ) -> list[ApplicationRecord]:
+        """``archived``: None = all, False = only active, True = only archived."""
         sql = "SELECT * FROM applications"
         params: list[Any] = []
+        where: list[str] = []
         if statuses:
             placeholders = ", ".join("?" for _ in statuses)
-            sql += f" WHERE status IN ({placeholders})"
+            where.append(f"status IN ({placeholders})")
             params.extend(statuses)
+        if archived is not None:
+            where.append("COALESCE(archived_at, '') " + ("<> ''" if archived else "= ''"))
+        if starred_only:
+            where.append("COALESCE(starred, 0) = 1")
+        if where:
+            sql += " WHERE " + " AND ".join(where)
         sql += " ORDER BY application_date DESC LIMIT ?"
         params.append(limit)
         with self.connection() as conn:
@@ -607,6 +620,9 @@ class _DatabaseStoreMixin:
                     cover_letter_used=data.get("cover_letter_used") or "",
                     result=data.get("result") or "",
                     error_message=data.get("error_message") or "",
+                    archived_at=data.get("archived_at") or "",
+                    starred=bool(data.get("starred") or 0),
+                    ad_snapshot=data.get("ad_snapshot") or "",
                 )
             )
         return result
@@ -630,13 +646,17 @@ class _DatabaseStoreMixin:
     def save_application(self, record: ApplicationRecord) -> str:
         if not record.id:
             record.id = str(uuid.uuid4())
+        if not record.ad_snapshot and record.job_id:
+            job = self.get_job(record.job_id)
+            if job is not None:
+                record.ad_snapshot = json.dumps(ad_snapshot_from_job(job), ensure_ascii=False)
         with self.connection() as conn:
             conn.execute(
                 """
                 INSERT INTO applications (
                     id, job_id, company, position, application_date, platform,
-                    status, cv_used, cover_letter_used, result, error_message
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    status, cv_used, cover_letter_used, result, error_message, archived_at, starred, ad_snapshot
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     record.id,
@@ -650,6 +670,9 @@ class _DatabaseStoreMixin:
                     record.cover_letter_used,
                     record.result,
                     record.error_message,
+                    record.archived_at,
+                    1 if record.starred else 0,
+                    record.ad_snapshot,
                 ),
             )
         return record.id
@@ -943,6 +966,8 @@ class _DatabaseStoreMixin:
                 if row:
                     ev = self._row_to_lifecycle_event(row)
 
+        if inserted and ev.event_type not in _NOT_A_REPLY:
+            self.reactivate_case_applications(ev.case_id)
         if recompute:
             self.recompute_case_status(ev.case_id)
         return ev, inserted

@@ -73,6 +73,10 @@ class EmploymentConfig:
     hybrid: bool = True
     onsite: bool = True
     minimum_salary: float | None = None
+    # Wished weekly hours (0 = no wish) and working days ("mo".."so"; empty = any day).
+    weekly_hours_min: int = 0
+    weekly_hours_max: int = 0
+    work_days: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -415,6 +419,10 @@ class SettingsConfig:
     working_hours: str = "09:00-17:00"
     follow_up_days: int = 14
     ghosted_days: int = 21
+    # Applications without activity for this many days leave the active list (0 = never).
+    archive_after_days: int = 14
+    # Pop-up (or tray message) when an employer answers.
+    reply_popups: bool = True
     # Follow-up / ghosting feature (PR32). Thresholds above are settings-driven;
     # never hardcode a global "14 Tage" ghosting rule in call sites.
     followup_enabled: bool = True

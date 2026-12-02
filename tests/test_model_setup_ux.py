@@ -392,6 +392,7 @@ def test_no_fit_state_offers_recheck_and_continue_without_ai(qtbot, monkeypatch,
     wizard = FirstRunWizard(config_service)
     qtbot.addWidget(wizard)
     wizard.show()
+    wizard.next()  # past the welcome page to the model step
     panel = wizard.model.updates
     assert panel.state == "no_fit"
     assert panel.recommended.text().startswith("Kein Modell passt zu diesem Gerät.")
@@ -459,6 +460,7 @@ def test_wizard_explains_locked_next_during_download(qtbot, monkeypatch, config_
     wizard = FirstRunWizard(config_service)
     qtbot.addWidget(wizard)
     wizard.show()
+    wizard.next()  # past the welcome page to the model step
     panel = wizard.model.updates
     panel.install_button.click()
     try:

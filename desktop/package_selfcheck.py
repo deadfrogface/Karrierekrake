@@ -544,7 +544,7 @@ def check_new_user_journey() -> dict[str, Any]:
     layout_ok = layout_ok and not report["unfilled_placeholders"]
     report["ok"] = bool(report["fresh_profile"] and report["device_pixel_ratio"] == 2.0 and setup_ok
                         and search.get("started") and search.get("finished") and search.get("recorded")
-                        and len(report["wizard_pages"]) == 6 and layout_ok)
+                        and len(report["wizard_pages"]) == 7 and layout_ok)
     return report
 
 
@@ -557,6 +557,12 @@ CHECKS: dict[str, Callable[[], dict[str, Any]]] = {
     "model_setup": check_model_setup,
     "new_user_journey": check_new_user_journey,
 }
+
+
+CHECK_WATCHDOG_S = 600  # quick checks take seconds
+EXIT_WATCHDOG_S = 120
+# Real model download/probe and the full new-user journey take up to about 15 minutes on a 1-core CI runner.
+LONG_CHECK_WATCHDOG_S = {"model_setup": 2400, "new_user_journey": 2400}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -594,16 +600,53 @@ def main(argv: list[str] | None = None) -> int:
             os.chdir(screen.parent)
             location = screen.name
         os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={location}"
+    # The checks open the main window; its road-routing map download is not part of any check and kept a TLS
+    # read running in the background on Windows CI.
+    os.environ["KARRIEREKRAKE_NO_BROUTER_BOOT"] = "1"
     report: dict[str, Any] = {"frozen": bool(getattr(sys, "frozen", False)), "platform": sys.platform, "checks": {}}
+    # Watchdog: a check that hangs writes every thread's stack next to the report and ends the run, instead of
+    # blocking the CI job until its timeout with nothing to show (windowed builds have no console).
+    import faulthandler
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    hang_path = args.out.with_suffix(".hang.txt")
+    hang_file = hang_path.open("w", encoding="utf-8")
+    progress = args.out.with_suffix(".progress.txt")
+
+    def step(text: str) -> None:
+        with progress.open("a", encoding="utf-8") as handle:
+            handle.write(f"{time.strftime('%H:%M:%S')} {text}\n")
+
+    step("start")
     for name in names:
+        step(f"running {name}")
+        hang_file.write(f"running check: {name}\n")
+        hang_file.flush()
+        faulthandler.dump_traceback_later(LONG_CHECK_WATCHDOG_S.get(name, CHECK_WATCHDOG_S), exit=True, file=hang_file)
         try:
             report["checks"][name] = CHECKS[name]()
         except Exception as exc:  # noqa: BLE001 - reported per check, never hidden
             report["checks"][name] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"[:500]}
+        finally:
+            faulthandler.cancel_dump_traceback_later()
+        result = report["checks"][name]
+        step(f"done {name}: ok={result.get('ok')}")
+        if result.get("ok") is not True:
+            step("  details: " + json.dumps(result, ensure_ascii=False, default=str)[:4000])
+    if getattr(sys, "frozen", False):
+        # The packaged program's exit (Qt teardown, worker threads) is watched too: if it does not end,
+        # it writes its stacks. Never armed in-process (tests would be ended by it).
+        hang_file.write("all checks done; watching the exit\n")
+        hang_file.flush()
+        faulthandler.dump_traceback_later(EXIT_WATCHDOG_S, exit=True, file=hang_file)
+    else:
+        hang_file.close()
+        hang_path.unlink(missing_ok=True)
     report["ok"] = all(result.get("ok") is True for result in report["checks"].values())
     (args.out.parent / "kk-screen-200.json").unlink(missing_ok=True)  # only needed while Qt started
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if sys.stdout is not None:  # windowed Windows builds have no console stream
         print(json.dumps(report, ensure_ascii=False), flush=True)
+    step("report written; exiting")
     return 0 if report["ok"] else 1

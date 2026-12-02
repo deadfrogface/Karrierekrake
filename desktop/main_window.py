@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from copy import deepcopy
 from datetime import datetime, timezone
 
@@ -255,11 +256,34 @@ class MainWindow(QMainWindow):
         self.tray.show()
         get_shutdown_manager().set_tray(self.tray)
 
+        from desktop.widgets.reply_notice import ReplyWatcher
+
+        self.reply_watcher = ReplyWatcher(config_service, self)
+        self.reply_watcher.replies_found.connect(self._show_replies)
+        self.reply_watcher.start()
+
         i18n.register(self.retranslate_ui)
         self._restore_geometry()
         self._navigate(0)
         self.refresh_all()
         self._home_notice_status = getattr(self.jobs, "_last_notice_status", "")
+
+    def _show_replies(self, rows: list) -> None:
+        """Employer answered: a pop-up in the window, or a tray message while the app is in the tray."""
+        if self._shutting_down or not rows:
+            return
+        from desktop.widgets.reply_notice import ReplyNoticeDialog, describe
+
+        self.applications.refresh()
+        if not self.isVisible() and self.tray.isVisible():
+            self.tray.showMessage(tr("replies.title"), "\n".join(describe(r) for r in rows[:3]),
+                                  self.tray.MessageIcon.Information, 8000)
+            return
+        dialog = ReplyNoticeDialog(rows, self)
+        dialog.open_applications.connect(lambda: self.navigate_to("nav.applications"))
+        dialog.setModal(False)
+        dialog.show()
+        dialog.raise_()
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
@@ -286,6 +310,8 @@ class MainWindow(QMainWindow):
     def _start_brouter_runtime(self) -> None:
         if self._shutting_down:
             return
+        if os.environ.get("KARRIEREKRAKE_NO_BROUTER_BOOT") == "1":
+            return  # packaged self-checks: no map download in the background
 
         def _boot() -> None:
             try:
