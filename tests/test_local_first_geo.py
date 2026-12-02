@@ -62,7 +62,7 @@ def test_no_maps_runtime_dependency():
         "places.googleapis.com",
     )
     for path in (root / "core").rglob("*.py"):
-        if path.name == "database.py":
+        if path.name in {"database.py", "database_store.py"}:  # Database-Methoden liegen in database_store.py
             continue
         text = path.read_text(encoding="utf-8")
         for token in url_forbidden:
@@ -75,7 +75,8 @@ def test_no_maps_runtime_dependency():
             assert token not in text, f"{path} contains {token}"
     req = (root / "requirements-runtime.txt").read_text(encoding="utf-8")
     assert "googlemaps" not in req
-    assert "DELETE FROM app_meta" in (root / "core" / "database.py").read_text(encoding="utf-8")
+    db_source = "".join((root / "core" / name).read_text(encoding="utf-8") for name in ("database.py", "database_store.py"))
+    assert "DELETE FROM app_meta" in db_source
 
 
 def test_no_nominatim_public_url_in_runtime():
