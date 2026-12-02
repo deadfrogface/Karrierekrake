@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, QUrl, Signal, QTimer
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QApplication, QCheckBox, QFileDialog, QGroupBox, QHBoxLayout, QInputDialog, QLabel,
                                QLineEdit, QMessageBox, QPushButton, QVBoxLayout)
-from core.commercial import sponsors, trial
+from core.commercial import mobile_offer, sponsors, trial
 from core.commercial.device_id import device_code
 from core.commercial.license_file import current_license, import_license, import_license_key, license_path
 from core.commercial.release_policy import load_policy, public_url
@@ -43,6 +43,13 @@ class CommercePanel(QGroupBox):
         self.remove_button = QPushButton('Lokale Lizenz entfernen …')
         self.remove_button.clicked.connect(self.remove_file)
         layout.addWidget(self.remove_button)
+        # Nur sichtbar mit gültiger Vollversion: Code für die Handy-App beim Support anfragen (keine Schlüssel im Code).
+        self.mobile_button = QPushButton('Handy-App kostenlos …')  # TODO(Text)
+        self.mobile_button.setToolTip('Käufer der Desktop-Version bekommen die Handy-App (Google Play) kostenlos. '
+                                      'Öffnet eine vorbereitete E-Mail an den Support.')  # TODO(Text)
+        self.mobile_button.clicked.connect(self.request_mobile_code)
+        self.mobile_button.hide()
+        layout.addWidget(self.mobile_button)
         self.links = {}
         for name, label in [('checkout_url', 'Angebot und Preis ansehen'),
                             ('customer_portal_url', 'Rechnungen und Zahlungsdaten verwalten'),
@@ -87,6 +94,8 @@ class CommercePanel(QGroupBox):
             self.status.setText(self.status.text() + '\n' + f'Gratis-Test: noch {trial_state.left} von '
                                 f'{trial_state.limit} Bewerbungen selbst absenden.')
         self.remove_button.setEnabled(license_path().exists())
+        self._license, self._policy = license, policy
+        self.mobile_button.setVisible(mobile_offer.eligible(license))
         for name, button in self.links.items():
             enabled = bool(policy.get(name))
             if name == 'checkout_url':
@@ -128,6 +137,27 @@ class CommercePanel(QGroupBox):
             QMessageBox.warning(self, 'Lizenz nicht übernommen', 'Signatur, Gültigkeitszeitraum oder Lizenzstand ist ungültig. Deine bisherige Lizenz bleibt erhalten.')
             return
         self.refresh(); self.changed.emit()
+
+    def request_mobile_code(self):
+        license = getattr(self, '_license', None)
+        if not mobile_offer.eligible(license):
+            return
+        # TODO(Text): Dialogtexte.
+        order, ok = QInputDialog.getText(
+            self, 'Handy-App kostenlos',
+            'Als Käufer der Desktop-Version bekommst du die Handy-App kostenlos: Der Support schickt dir einen '
+            'Google-Play-Code.\n\nBestellnummer aus der Kaufbestätigung (optional, sonst Beleg an die Mail hängen):')
+        if not ok:
+            return
+        address = mobile_offer.support_email(getattr(self, '_policy', None))
+        url = mobile_offer.request_mailto(address, license_id=str(license.get('license_id') or ''),
+                                          order_number=order, source='desktop')
+        if not address:
+            QMessageBox.information(self, 'Handy-App kostenlos',
+                                    'Die Support-Adresse ist noch nicht eingetragen. Die Mail öffnet sich ohne '
+                                    'Empfänger.')  # TODO(Text): Support-Adresse in config/commercial_release.json
+        if not QDesktopServices.openUrl(QUrl(url)):
+            QMessageBox.warning(self, 'Handy-App kostenlos', 'Das E-Mail-Programm konnte nicht geöffnet werden.')
 
     def remove_file(self):
         if not confirm_action(self, 'Lokale Lizenz entfernen', 'Die kostenlose Basis bleibt nutzbar. Ein bestehender Vertrag wird dadurch nicht gekündigt.', confirm_text='Lizenz entfernen'):

@@ -351,7 +351,10 @@ def test_requirements_runtime_lists_docpick_and_llama() -> None:
     assert "llama-cpp-python==0.3.35" in constraints
     assert "psutil==7.2.2" in text  # Laufzeit-Pakete sind fest gepinnt
     assert "psutil==7.2.2" in constraints
-    smoke = Path(".github/workflows/windows-smoke.yml").read_text(encoding="utf-8")
+    smoke_path = Path(".github/workflows/windows-smoke.yml")
+    if not smoke_path.is_file():
+        pytest.skip("Handy-Repo: Desktop-Workflows entfernt (Actions-Minuten)")
+    smoke = smoke_path.read_text(encoding="utf-8")
     assert "--report-physical-cores" in smoke
     assert "source=psutil" in smoke
     assert "reserve=" in smoke
