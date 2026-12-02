@@ -11,7 +11,7 @@
 # Other CI jobs on that SHA (privacy, and the requirements.txt installs)
 # resolved the same runtime versions, including pgeocode==0.5.0.
 #
-# Direct requirements stay lower bounds in requirements-runtime.txt.
+# 2026-12-02: direct requirements are exact pins (==) in requirements-*.txt as well (software check).
 # pgeocode is also ==0.5.0 there, because that is the version the EXE ships.
 # This file pins the transitive closure so later PyPI releases cannot change
 # the Windows EXE or before/after measurements.

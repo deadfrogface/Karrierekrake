@@ -1,9 +1,9 @@
 # Test environment: no prompt optimizer, packaging tools or security scanners.
 -r requirements-runtime.txt
-pytest>=8.0
-pytest-qt>=4.5,<5
-pytest-split>=0.11.0,<1
+pytest==9.2.0
+pytest-qt==4.5.0
+pytest-split==0.11.0
 radicale==3.8.1
-hypothesis>=6.100.0
-freezegun>=1.5.0
-jsonschema>=4.22
+hypothesis==6.170.15
+freezegun==1.5.5
+jsonschema==4.26.0

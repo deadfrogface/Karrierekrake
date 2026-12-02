@@ -1,5 +1,5 @@
 # Release-only environment: no DSPy or AWS SDKs.
 -r requirements-runtime.txt
-pyinstaller>=6.3
-pytest>=8.0
-pytest-qt>=4.5,<5
+pyinstaller==6.22.3
+pytest==9.2.0
+pytest-qt==4.5.0
