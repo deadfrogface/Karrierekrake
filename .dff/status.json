@@ -1,15 +1,15 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-02T12:20:00.000Z",
-  "now": "Fertigstellen: Zweige zusammengeführt, Software-Check 96 %, Download-Fortsetzen, Portal-Schutz und Gratis-Test als PRs zur Prüfung.",
+  "updated": "2026-12-02T15:03:33.000Z",
+  "now": "PR 221/215 auf den neuen Stand portiert (PR #225) und „Handy-App kostenlos“ für Käufer vorbereitet – warten auf Prüfung und Merge.",
   "version": "1.0-alpha",
   "next": [
+    "PR #225 (Port 221/215) prüfen und mergen, danach den PR „Handy-App kostenlos“",
+    "Support-Adresse in config/commercial_release.json (support_email) eintragen",
     "PRs der Reihe nach prüfen und mergen: Zweige (#222) → Software-Check → Funktionen",
     "Offene Desktop-PRs 221 und 215 (cursor/*) prüfen; danach Handy erneut abgleichen",
-    "Store-Kauf: MSIX und Prüfung des Add-ons „Vollversion“ in core/commercial/trial.py",
-    "Store-Texte final schreiben (docs/store/microsoft-store-entwurf.md, TODO(Text))",
-    "Desktop-Farbpalette (Navy/Türkis) an Studio-Palette anpassen"
+    "Store-Kauf: MSIX und Prüfung des Add-ons „Vollversion“ in core/commercial/trial.py"
   ],
   "blockers": [
     "Cloud-KI-Import von Lebensläufen (core/cloud_ai.py, mit Einwilligung) widerspricht der Studio-Regel – Entscheidung nötig",
@@ -19,6 +19,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-02",
+      "summary": "PR 221 und 215 in die neue Dateiaufteilung übertragen (PR #225), Privacy-Scan grün; „Handy-App kostenlos“ (Mail-Anfrage für Play-Promo-Code) und gemeinsamer Kern mit dem Handy (profile_merge, reply_texts, Claude ohne SDK); Check 96 %.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-02",
       "summary": "Zweige gesichtet und übernommen, Pakete gepinnt, Riesendateien aufgeteilt (Check 65 → 96 %), Modell-Download setzt fort, Portale melden CAPTCHA/Layout, Gratis-Test (3 Bewerbungen), Store-Entwurf.",
