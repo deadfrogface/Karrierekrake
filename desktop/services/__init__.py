@@ -379,7 +379,7 @@ class ConfigService:
 
     def add_extra_document(self, source: Path) -> tuple[dict[str, Any], list[str]]:
         """Store a Zeugnis/certificate/other file, read it, and add what it proves to the profile."""
-        from core.document_facts import apply_facts, read_document
+        from core.document_facts import KIND_LETTER, apply_facts, apply_letter_contact, read_document
         from core.documents import normalize_variants
 
         source = Path(source)
@@ -391,6 +391,8 @@ class ConfigService:
             kind = facts.kind
             cfg = self.load()
             changes = apply_facts(cfg.profile.qualifications, facts, source.name)
+            if facts.contact:
+                changes += apply_letter_contact(cfg.application, facts.contact)
             if any(not c.startswith("Hinweis") for c in changes):
                 self.save(cfg)
         except Exception as exc:  # noqa: BLE001 - an unreadable scan is still attached, just not read
@@ -398,7 +400,8 @@ class ConfigService:
         meta = self.load_meta()
         variants = normalize_variants(meta.get("cv_variants"))
         entry = next(v for v in variants if v["path"] == str(dest))
-        entry["kind"], entry["send"] = kind, True
+        # Ein altes Anschreiben ist an eine andere Firma gerichtet: nicht automatisch mitschicken.
+        entry["kind"], entry["send"] = kind, kind != KIND_LETTER
         meta["cv_variants"] = variants
         self.save_meta(meta)
         return entry, changes

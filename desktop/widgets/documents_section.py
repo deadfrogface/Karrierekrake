@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 from desktop.i18n import i18n
 
 _KIND_LABEL = {"zeugnis": ("Arbeitszeugnis", "Reference letter"), "zertifikat": ("Zertifikat", "Certificate"),
-               "sonstiges": ("Dokument", "Document")}
+               "anschreiben": ("Anschreiben", "Cover letter"), "sonstiges": ("Dokument", "Document")}
 
 
 def _t(de: str, en: str) -> str:
@@ -34,9 +34,11 @@ class DocumentsSection(QGroupBox):
         self.config_service = config_service
         self.hint = QLabel(_t(
             "Diese Dateien gehen mit jeder Bewerbung mit, wenn das Formular es zulässt. Aus Zeugnissen und "
-            "Zertifikaten übernimmt Karrierekrake Aufgaben, Software und Zertifikate in dein Profil – nur, was dort steht.",
+            "Zertifikaten übernimmt Karrierekrake Aufgaben, Software und Zertifikate in dein Profil, aus einem "
+            "Anschreiben deine Kontaktdaten in leere Felder – nur, was dort steht.",
             "These files go out with every application when the form allows it. From references and certificates "
-            "Karrierekrake adds tasks, software and certificates to your profile – only what is written there."))
+            "Karrierekrake adds tasks, software and certificates to your profile, from a cover letter your contact "
+            "details into empty fields – only what is written there."))
         self.hint.setWordWrap(True)
         self.hint.setObjectName("Muted")
         self.list = QListWidget()

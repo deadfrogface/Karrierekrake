@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "software",
-  "at": "2026-12-02T20:41:03.133Z",
+  "at": "2026-12-02T22:06:12.065Z",
   "stack": "Python + Android",
   "score": 96,
   "auto": [
@@ -9,7 +9,7 @@
       "id": "tests",
       "label": "Automatische Tests, die in CI laufen (Testanzahl > 0)",
       "state": "ok",
-      "detail": "449 Testdateien, laufen in CI – Anzahl im Log prüfen"
+      "detail": "450 Testdateien, laufen in CI – Anzahl im Log prüfen"
     },
     {
       "id": "secrets",

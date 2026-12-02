@@ -20,10 +20,16 @@ SCAN_HINT = ("Hinweis: In dieser Datei steht kein lesbarer Text (vermutlich ein 
 KIND_ZEUGNIS = "zeugnis"
 KIND_CERTIFICATE = "zertifikat"
 KIND_OTHER = "sonstiges"
+KIND_LETTER = "anschreiben"
 
 _ZEUGNIS = re.compile(r"(?<![a-zäöüß])(arbeits|zwischen|dienst|ausbildungs)?zeugnis(?![a-zäöüß])", re.I)
 _CERTIFICATE = re.compile(
     r"\b(zertifikat|teilnahmebescheinigung|bescheinigung|urkunde|zertifizierung|certificate|certification)\b", re.I)
+_LETTER = re.compile(
+    r"(motivationsschreiben|anschreiben|cover\s*letter|sehr\s+geehrte|dear\s+(?:sir|madam|hiring|mr|ms|mrs))", re.I)
+_SEPARATOR = re.compile(r"\s*[▪•·|◦●■]\s*|\t+|\s{3,}")
+_POSTAL_START = re.compile(r"^(?:D-?\s?)?\d{4,5}\s+\S")
+_STREET_LIKE = re.compile(r"[A-Za-zÄÖÜäöüß.]\s+\d+\s*[a-zA-Z]?$")
 _DATE = re.compile(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b")
 _PERIOD = re.compile(
     r"vom\s+(\d{1,2}\.\d{1,2}\.\d{4})\s+bis\s+(?:zum\s+|zu\s+)?(\d{1,2}\.\d{1,2}\.\d{4})", re.I)
@@ -53,6 +59,7 @@ class DocumentFacts:
     date: str = ""
     grade: str = ""
     text_chars: int = 0  # 0 for a scan without a text layer
+    contact: dict[str, str] = field(default_factory=dict)  # Absender eines Anschreibens
 
     def is_empty(self) -> bool:
         return not (self.employer or self.position or self.tasks or self.software or self.certificate)
@@ -60,6 +67,8 @@ class DocumentFacts:
 
 def detect_kind(text: str, filename: str = "") -> str:
     head = (text or "")[:700] + " " + filename
+    if _LETTER.search((text or "")[:1500] + " " + filename):
+        return KIND_LETTER
     if _ZEUGNIS.search(head):
         return KIND_ZEUGNIS
     if _CERTIFICATE.search(head):
@@ -131,6 +140,8 @@ def extract_facts(text: str, filename: str = "") -> DocumentFacts:
             if pattern.search(text):
                 facts.grade = grade
                 break
+    elif facts.kind == KIND_LETTER:
+        facts.contact = letter_contact(text)
     elif facts.kind == KIND_CERTIFICATE:
         for line in lines[:14]:
             stripped = line.strip()
@@ -143,6 +154,73 @@ def extract_facts(text: str, filename: str = "") -> DocumentFacts:
             day, month, year = dates[-1]
             facts.date = f"{int(month):02d}/{year}"
     return facts
+
+
+def _sender_block(text: str) -> str:
+    """Erster Textblock eines Briefs = Absender (DIN 5008); der Empfänger folgt erst nach einer Leerzeile."""
+    block: list[str] = []
+    for raw in (text or "").splitlines():
+        line = raw.strip()
+        if not line:
+            if block:
+                break
+            continue
+        if _LETTER.search(line):  # Betreff/Anrede ohne Leerzeile davor: Absender ist zu Ende
+            break
+        block.append(line)
+        if len(block) >= 6:
+            break
+    # Briefköpfe stehen oft in einer Zeile: „Name ▪ Straße 1 ▪ 12345 Ort“ – in Teile zerlegen,
+    # Straße und PLZ/Ort wieder zusammen, damit der Lebenslauf-Leser die Anschrift erkennt.
+    parts: list[str] = []
+    for line in block:
+        for seg in _SEPARATOR.split(line):
+            seg = seg.strip()
+            if not seg:
+                continue
+            if parts and _POSTAL_START.match(seg) and _STREET_LIKE.search(parts[-1]):
+                parts[-1] = f"{parts[-1]}, {seg}"
+            else:
+                parts.append(seg)
+    return "\n".join(parts)
+
+
+def letter_contact(text: str) -> dict[str, str]:
+    """Name, Anschrift, E-Mail und Telefon aus dem Absender eines Anschreibens – nur, was dort steht."""
+    from core.cv_parser import parse_cv_text
+    from core.profile_merge import personal_from_parsed
+
+    block = _sender_block(text)
+    if not block:
+        return {}
+    keep = ("first_name", "last_name", "street", "postal_code", "city", "email", "phone")
+    found = personal_from_parsed(parse_cv_text(block))
+    return {k: v for k, v in found.items() if k in keep and v}
+
+
+_CONTACT_LABELS = {"first_name": "Vorname", "last_name": "Nachname", "street": "Straße", "postal_code": "PLZ",
+                   "city": "Ort", "email": "E-Mail", "phone": "Telefon"}
+
+
+def apply_letter_contact(app, contact: dict[str, str]) -> list[str]:
+    """Kontaktdaten aus dem Anschreiben in leere Profilfelder; Gefülltes bleibt, Abweichung beim Namen als Hinweis."""
+    from core.profile_merge import apply_personal_updates
+
+    updates: dict[str, str] = {}
+    name_differs = False
+    for key, value in contact.items():
+        current = str(getattr(app, key, "") or "").strip()
+        if not current:
+            updates[key] = value
+        elif key in ("first_name", "last_name") and current.lower() != value.lower():
+            name_differs = True
+    changes: list[str] = []
+    if updates:
+        apply_personal_updates(app, dict(updates), source=SOURCE_DOCUMENT)
+        changes.append("Aus dem Anschreiben übernommen: " + ", ".join(_CONTACT_LABELS[k] for k in updates))
+    if name_differs:
+        changes.append("Hinweis: Der Name im Anschreiben weicht vom Profil ab – bitte unter Profil prüfen.")
+    return changes
 
 
 def _same_company(a: str, b: str) -> bool:
