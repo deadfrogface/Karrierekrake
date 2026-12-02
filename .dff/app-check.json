@@ -1,15 +1,15 @@
 {
   "version": 1,
   "kind": "software",
-  "at": "2026-11-30T09:12:43.275Z",
+  "at": "2026-12-02T13:34:54.246Z",
   "stack": "Python + Android",
-  "score": 65,
+  "score": 96,
   "auto": [
     {
       "id": "tests",
       "label": "Automatische Tests, die in CI laufen (Testanzahl > 0)",
       "state": "ok",
-      "detail": "430 Testdateien, laufen in CI – Anzahl im Log prüfen"
+      "detail": "433 Testdateien, laufen in CI – Anzahl im Log prüfen"
     },
     {
       "id": "secrets",
@@ -20,8 +20,8 @@
     {
       "id": "deps",
       "label": "Abhängigkeiten fest gepinnt und auf Lücken geprüft",
-      "state": "bad",
-      "detail": "54 von 137 Python-Paketen ohne =="
+      "state": "ok",
+      "detail": "gepinnt, Lock-Datei da, Prüfung in CI"
     },
     {
       "id": "android",
@@ -44,20 +44,20 @@
     {
       "id": "patterns",
       "label": "Keine riskanten Muster (innerHTML mit Daten, eval, shell=True, TLS aus)",
-      "state": "warn",
-      "detail": "core/config.py (yaml.load) – innerHTML nur mit escapten Daten"
+      "state": "ok",
+      "detail": "nichts gefunden"
     },
     {
       "id": "look",
       "label": "Eigenes Design-System, kein Vibe-Code-Standardlook, kein Blau",
-      "state": "warn",
-      "detail": "keine zentralen Farb-/Design-Tokens"
+      "state": "ok",
+      "detail": "Tokens vorhanden, keine Standardmuster"
     },
     {
       "id": "prose",
       "label": "Keine Floskeln in Oberfläche, Fehlermeldungen und Store-Text",
-      "state": "warn",
-      "detail": "desktop/i18n.py: „Unlock“"
+      "state": "ok",
+      "detail": "keine Floskeln aus der Lint-Liste gefunden"
     },
     {
       "id": "ci",
@@ -74,14 +74,14 @@
     {
       "id": "rails",
       "label": "Claude-Leitplanken: Deny-Regeln, CLAUDE.md mit Software-Check, ARCHITECTURE.md",
-      "state": "warn",
-      "detail": "fehlt: Deny-Regeln in .claude/settings.json"
+      "state": "ok",
+      "detail": "alles da"
     },
     {
       "id": "size",
       "label": "Keine Riesendateien (wartbar für eigene Bugfixes)",
-      "state": "bad",
-      "detail": "desktop/i18n.py (176 KB), core/cv_parser.py (121 KB), core/cv_docpick_import.py (114 KB), core/cover_letter.py (108 KB) … (8)"
+      "state": "ok",
+      "detail": "alle Code-Dateien unter 60 KB"
     }
   ]
 }
