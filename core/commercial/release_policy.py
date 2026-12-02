@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 FREE_FEATURES = frozenset({'profile_edit', 'local_cv_import', 'local_search_filters', 'dry_run',
                           'data_export', 'data_delete', 'local_backup', 'manual_application_tracking'})
 PAID_FEATURES = frozenset({'ad_free', 'automatic_reply', 'google_connection', 'cloud_models',
-                          'premium_assistance', 'premium_integrations'})
+                          'premium_assistance', 'premium_integrations', 'full_version'})
 
 
 def config_path():
