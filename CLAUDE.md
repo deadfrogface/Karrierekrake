@@ -16,6 +16,15 @@ Pflichtfelder: `project`, `stage`, `updated`, `now`, `log`. Optional: `version`,
 `covers` (Pfade zu Bildern im Repo), `music` (Liste: `{ "title", "path" }` für Audiodateien im Repo oder `{ "title", "url", "prompt" }` für Suno-Links).
 Offene Aufgaben gehören als GitHub-Issues ins Repo (Labels: bug, feature, release-blocker, design, idee) – DFF Studios zeigt sie an.
 
+**DFF Studios ist das Gedächtnis des Studios.** Erinnerungen, Entscheidungen, Fristen, Musik, Ideen und Projektstand liegen dort – nicht nur in diesem Repo.
+- Start: Das Studio-Briefing (Regeln, Fokus, Fristen, rote Checks, Issues mit Label `claude`) kommt per Hook. Fehlt es (Hintergrund-Agent, anderes Werkzeug, Cloud), selbst holen:
+  `node node_modules/electron/cli.js scripts/dff.js brief --repo=<owner/name>` und `… scripts/dff.js project <name>` im Ordner `C:\Users\Lenovo\Desktop\dff-studios` (Skill „dff-studio“).
+- Was dort steht, hat Vorrang vor eigenen Annahmen. Nichts neu entscheiden, was dort schon entschieden ist.
+- Unterwegs: Größere Ergebnisse als Neuigkeit eintragen (`… scripts/dff.js news "<Projekt>: <kurz>" --project=<id>`); neue Entscheidungen, Risiken und Blocker in `.dff/status.json`.
+- Studio-Daten nur über die DFF-CLI ändern, Schreiben erst mit `--dry`, Buchungen (`books`) nie.
+Issues mit Label `claude` sind vom Nutzer für dich vorgemerkt – zuerst erledigen. Erledigte Issues im Commit mit „Closes #n“ schließen, dann sieht DFF Studios es sofort.
+GitHub-Actions sparen (privat: 2.000 Min./Monat, Windows ×2, macOS ×10): Doku-/Status-Commits mit `[skip ci]`, keine Workflows auf jeden Push/PR, teure Builds nur auf Knopfdruck oder Tag.
+
 ## Software-Check (Playbook „Fixing AI Slop in normaler Software“) – Pflicht
 
 DFF Studios zeigt den Software-Check im Projekt an. Vor jedem Push: `node .dff/app-check.js . --write` ausführen und

@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const VERSION = 1;
-const SKIP = new Set(['.git', 'node_modules', 'dist', 'build', 'out', 'bin', 'obj', '.venv', 'venv', 'env', '__pycache__', '.pytest_cache', '.mypy_cache',
+const SKIP = new Set(['.git', '.dff', '.claude', 'node_modules', 'dist', 'build', 'out', 'bin', 'obj', '.venv', 'venv', 'env', '__pycache__', '.pytest_cache', '.mypy_cache',
   '.gradle', 'artifacts', 'vendor', 'www', 'release', '.next', 'coverage', 'packages', '.vs', '.idea', 'site-packages', 'Pods', 'DerivedData']);
 const CODE = /\.(js|mjs|cjs|ts|tsx|jsx|py|cs|xaml|axaml|html|kt|java|vue|svelte)$/i;
 const TEXT = /\.(js|mjs|cjs|ts|tsx|jsx|py|cs|xaml|axaml|html|css|scss|json|ya?ml|toml|ini|cfg|md|txt|xml|gradle|properties|props|targets|csproj|env)$/i;
@@ -72,7 +72,7 @@ function check(dir) {
   // 1. Tests (Testanzahl > 0, in CI)
   {
     const tests = files.filter(f => isTest(f.rel) && CODE.test(f.rel));
-    const runs = /(npm (run )?test|node --test|pytest|python -m (pytest|unittest)|dotnet test|vitest|jest|gradlew test)/i.test(ci);
+    const runs = /(npm (run )?test|node --test|scripts\/gate\.js|pytest|python -m (pytest|unittest)|dotnet test|vitest|jest|gradlew test)/i.test(ci);
     const script = pkg && pkg.scripts && pkg.scripts.test && !/no test specified/.test(pkg.scripts.test);
     A.push(item('tests', 'Automatische Tests, die in CI laufen (Testanzahl > 0)', tests.length && runs ? 'ok' : tests.length ? 'warn' : 'bad',
       tests.length ? tests.length + ' Testdateien' + (runs ? ', laufen in CI – Anzahl im Log prüfen' : script ? ', nur lokal (npm test), nicht in CI' : ', nicht in CI') : 'keine Tests gefunden'));
@@ -177,7 +177,9 @@ function check(dir) {
     const H = [];
     for (const { f, t } of prod) {
       if (/\.(js|mjs|cjs|ts|tsx|jsx|html|vue|svelte)$/.test(f.rel)) {
-        const n = (t.match(/\.(innerHTML|outerHTML)\s*\+?=\s*(?!['"`]\s*['"`]?\s*;)(?![`'"][^`'"$]*[`'"]\s*;)/g) || []).length + (t.match(/insertAdjacentHTML\(/g) || []).length;
+        // Zeilen mit dem Kommentar „html-geprüft“ wurden von Hand geprüft (nur feste Vorlagen oder maskierte Daten) – Rohtext, da t ohne Kommentare ist
+        const raw = read(f.abs).split('\n').filter(l => !/html-geprüft/.test(l)).join('\n');
+        const n = (raw.match(/\.(innerHTML|outerHTML)\s*\+?=\s*(?!['"`]\s*['"`]?\s*;)(?![`'"][^`'"$]*[`'"]\s*;)/g) || []).length + (raw.match(/insertAdjacentHTML\(/g) || []).length;
         if (n) H.push(f.rel + ' (' + n + '× innerHTML)');
         if (/\beval\s*\(|new Function\s*\(/.test(t)) H.push(f.rel + ' (eval)');
       }
@@ -196,21 +198,23 @@ function check(dir) {
     const hard = H.filter(x => /eval|shell=True|BinaryFormatter|TLS/.test(x));
     A.push(item('patterns', 'Keine riskanten Muster (innerHTML mit Daten, eval, shell=True, TLS aus)', hard.length > 2 ? 'bad' : H.length ? 'warn' : 'ok', H.length ? list(H, 5) + ' – innerHTML nur mit escapten Daten' : 'nichts gefunden'));
   }
-  // 9. Eigener Look statt Vibe-Code-Standard (Leitplanke 9; Studio-Regel: kein Blau)
+  // 9. Eigener Look statt Vibe-Code-Standard (Leitplanke 9). „Kein Blau“ gilt nur für die DFF-Studios-App selbst –
+  //    alle anderen Projekte behalten ihre eigenen Farben (Entscheidung des Nutzers, 02.12.2026).
   {
+    const ownApp = (() => { try { return JSON.parse(read(path.join(dir, 'package.json'))).name === 'dff-studios'; } catch { return false; } })();
     const css = files.filter(f => /\.(css|scss|xaml|axaml|html|tsx|jsx|vue|svelte)$/.test(f.rel) && f.size < 600000 && !VENDOR.test(f.rel) && !isTest(f.rel)).map(f => ({ f, t: read(f.abs) }));
     const notes = [];
     const inter = css.filter(x => /font-family\s*:\s*['"]?Inter\b|FontFamily="Inter|fonts\.googleapis\.com\/css2?\?family=Inter\b/.test(x.t)).map(x => x.f.rel);
     const grad = css.filter(x => /#667eea|#764ba2|from-(indigo|purple|violet)-\d00|bg-indigo-500/i.test(x.t)).map(x => x.f.rel);
-    const blue = css.filter(x => /#(1e90ff|0000ff|007bff|0d6efd|2563eb|3b82f6|1d4ed8|60a5fa|0078d4|4169e1)\b|\b(blue|royalblue|dodgerblue)\s*[;"']/i.test(x.t)).map(x => x.f.rel);
+    const blue = !ownApp ? [] : css.filter(x => /#(1e90ff|0000ff|007bff|0d6efd|2563eb|3b82f6|1d4ed8|60a5fa|0078d4|4169e1)\b|\b(blue|royalblue|dodgerblue)\s*[;"']/i.test(x.t)).map(x => x.f.rel);
     const emojiHead = css.filter(x => /<h[1-3][^>]*>\s*[\u{1F300}-\u{1FAFF}☀-➿]/u.test(x.t)).map(x => x.f.rel);
     const tokens = css.some(x => /:root\s*\{[^}]*--[\w-]+\s*:/.test(x.t)) || has(/(tokens|theme|colors)\.(css|json|ts|js|xaml)$/i) || css.some(x => /<ResourceDictionary/.test(x.t));
     if (inter.length) notes.push('Inter als Schrift (' + list(inter, 2) + ')');
     if (grad.length) notes.push('Standard-Lila/Indigo-Verlauf (' + list(grad, 2) + ')');
-    if (blue.length) notes.push('Blau in ' + list(blue, 3) + ' (Studio-Regel: kein Blau)');
+    if (blue.length) notes.push('Blau in ' + list(blue, 3) + ' (Regel der DFF-Studios-App: kein Blau)');
     if (emojiHead.length) notes.push('Emoji in Überschriften (' + list(emojiHead, 2) + ')');
     if (!tokens && css.length) notes.push('keine zentralen Farb-/Design-Tokens');
-    A.push(item('look', 'Eigenes Design-System, kein Vibe-Code-Standardlook, kein Blau', grad.length || blue.length > 2 ? 'bad' : notes.length ? 'warn' : css.length ? 'ok' : 'na', notes.join('; ') || (css.length ? 'Tokens vorhanden, keine Standardmuster' : 'keine Oberfläche gefunden')));
+    A.push(item('look', ownApp ? 'Eigenes Design-System, kein Vibe-Code-Standardlook, kein Blau' : 'Eigenes Design-System, kein Vibe-Code-Standardlook', grad.length || blue.length > 2 ? 'bad' : notes.length ? 'warn' : css.length ? 'ok' : 'na', notes.join('; ') || (css.length ? 'Tokens vorhanden, keine Standardmuster' : 'keine Oberfläche gefunden')));
   }
   // 10. Floskeln in Oberfläche und Store-Texten (Leitplanke 10)
   {
@@ -221,7 +225,8 @@ function check(dir) {
       if (!store && !/\.(js|ts|tsx|jsx|py|cs|xaml|axaml|html|json|po|resx|strings)$/.test(f.rel)) continue;
       const t = store ? read(f.abs) : stripComments(read(f.abs), f.rel);
       const parts = store ? [t] : (t.match(/"(?:[^"\\\n]|\\.){14,}"|'(?:[^'\\\n]|\\.){14,}'|>[^<>{}\n]{14,}</g) || []).filter(s => /[a-zäöü]{3,}\s+[a-zäöü]{3,}/i.test(s));
-      for (const s of parts) for (const re of SLOP) { const m = re.exec(s); if (m) { hits.push(f.rel + ': „' + m[0].trim() + '“'); break; } }
+      // Verbotslisten (z. B. in Prompts: „VERBOTEN: nahtlos …“) sind keine Floskeln im Text
+      for (const s of parts.filter(x => !/verboten|forbidden|do not use|nicht verwenden/i.test(x))) for (const re of SLOP) { const m = re.exec(s); if (m) { hits.push(f.rel + ': „' + m[0].trim() + '“'); break; } }
     }
     const u = [...new Set(hits)];
     A.push(item('prose', 'Keine Floskeln in Oberfläche, Fehlermeldungen und Store-Text', u.length > 4 ? 'bad' : u.length ? 'warn' : 'ok', u.length ? list(u, 5) : 'keine Floskeln aus der Lint-Liste gefunden'));
