@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "software",
-  "at": "2026-12-02T14:31:12.747Z",
+  "at": "2026-12-02T14:31:22.663Z",
   "stack": "Python + Android",
   "score": 96,
   "auto": [
@@ -49,7 +49,7 @@
     },
     {
       "id": "look",
-      "label": "Eigenes Design-System, kein Vibe-Code-Standardlook, kein Blau",
+      "label": "Eigenes Design-System, kein Vibe-Code-Standardlook",
       "state": "ok",
       "detail": "Tokens vorhanden, keine Standardmuster"
     },
