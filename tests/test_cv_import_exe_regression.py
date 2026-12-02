@@ -349,7 +349,7 @@ def test_requirements_runtime_lists_docpick_and_llama() -> None:
     assert "--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu" in text
     constraints = Path("constraints-runtime.txt").read_text(encoding="utf-8")
     assert "llama-cpp-python==0.3.35" in constraints
-    assert "psutil>=5.9" in text
+    assert "psutil==7.2.2" in text  # Laufzeit-Pakete sind fest gepinnt
     assert "psutil==7.2.2" in constraints
     smoke = Path(".github/workflows/windows-smoke.yml").read_text(encoding="utf-8")
     assert "--report-physical-cores" in smoke

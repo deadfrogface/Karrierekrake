@@ -9,7 +9,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("core.cv_docpick_import")  # Name des Hauptmoduls behalten
 
 
 DEFAULT_LLM_BASE = os.environ.get("KARRIEREKRAKE_CV_LLM_BASE", "http://127.0.0.1:8765/v1")

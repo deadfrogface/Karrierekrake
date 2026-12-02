@@ -710,7 +710,7 @@ _GENERIC_ROLE_WORDS = frozenset(
 )
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("core.cover_letter")  # Name des Hauptmoduls behalten
 
 
 def _word_forms(token: str) -> set[str]:
