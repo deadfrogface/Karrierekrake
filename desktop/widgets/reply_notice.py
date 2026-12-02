@@ -12,33 +12,17 @@ from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QVBoxLayout
 
 from core.database import Database
 from core.models import utc_now_iso
+from core.reply_texts import EVENT_TEXT, describe as _describe
 from desktop.i18n import de_en, tr
 from desktop.widgets.confirm_dialog import label_button_box
 
-_EVENT_TEXT = {
-    "APPLICATION_RECEIVED": ("Eingangsbestätigung", "Confirmation of receipt"),
-    "UNDER_REVIEW": ("Bewerbung wird geprüft", "Application under review"),
-    "DOCUMENT_REQUESTED": ("Unterlagen angefordert", "Documents requested"),
-    "ASSESSMENT_RECEIVED": ("Test oder Aufgabe erhalten", "Assessment received"),
-    "INTERVIEW_REQUESTED": ("Einladung zum Gespräch", "Interview invitation"),
-    "INTERVIEW_SCHEDULED": ("Gesprächstermin steht", "Interview scheduled"),
-    "INTERVIEW_RESCHEDULED": ("Termin verschoben", "Interview rescheduled"),
-    "INTERVIEW_CANCELLED": ("Termin abgesagt", "Interview cancelled"),
-    "INTERVIEW_COMPLETED": ("Gespräch abgeschlossen", "Interview completed"),
-    "OFFER_RECEIVED": ("Angebot erhalten 🎉", "Offer received 🎉"),
-    "REJECTION_RECEIVED": ("Absage", "Rejection"),
-}
+_EVENT_TEXT = EVENT_TEXT  # shared with the phone app (core/reply_texts.py)
 SEEN_KEY = "replies_seen_at"
 SEEN_IDS_KEY = "replies_seen_ids"
 
 
 def describe(row: dict) -> str:
-    who = row.get("company") or de_en("Eine Firma", "A company")
-    if row.get("kind") == "mail":
-        what = de_en("Neue Mail", "New mail") + (f": {row['detail']}" if row.get("detail") else "")
-    else:
-        what = de_en(*_EVENT_TEXT.get(str(row.get("detail")), ("Neue Antwort", "New reply")))
-    return f"{who} – {what}"
+    return _describe(row, english=de_en("de", "en") == "en")
 
 
 class ReplyNoticeDialog(QDialog):
