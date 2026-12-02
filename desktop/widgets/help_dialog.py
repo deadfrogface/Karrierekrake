@@ -74,12 +74,15 @@ class HelpDialog(QDialog):
 
         mail = "".join(f"<h3>{title}</h3>{steps}" for title, steps in MAIL_GUIDES.values())
         calendar = "".join(f"<h3>{name}</h3>{html}" for name, (html, _link) in CALENDAR_GUIDES.items())
+        # Text erst setzen, wenn der Reiter sichtbar wird (Layout langer HTML-Seiten kostet).
+        self._pending_html: dict[int, str] = {}
         for title, html in (("Erste Schritte", FIRST_STEPS), ("Häufige Fragen", FAQ),
                             ("Postfach verbinden", mail), ("Kalender verbinden", calendar)):
             view = QTextBrowser()
             view.setOpenExternalLinks(True)
-            view.setHtml(html)
-            self.tabs.addTab(view, title)
+            self._pending_html[self.tabs.addTab(view, title)] = html
+        self.tabs.currentChanged.connect(self._fill_tab)
+        self._fill_tab(self.tabs.currentIndex())
         layout.addWidget(self.tabs, 1)
         row = QHBoxLayout()
         self.about_btn = QPushButton("Über Karrierekrake …")
@@ -92,6 +95,11 @@ class HelpDialog(QDialog):
         layout.addLayout(row)
         self.about_btn.clicked.connect(self._show_about)
         close.clicked.connect(self.accept)
+
+    def _fill_tab(self, index: int) -> None:
+        html = self._pending_html.pop(index, None)
+        if html is not None:
+            self.tabs.widget(index).setHtml(html)
 
     def _show_about(self) -> None:
         from desktop.widgets.about_dialog import AboutDialog

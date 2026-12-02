@@ -151,6 +151,25 @@ def configure_playwright_browsers_path() -> Path:
     return target
 
 
+_AVAILABLE_CACHE: tuple[float, bool] | None = None
+
+
+def playwright_available_cached(ttl_s: float = 60.0) -> bool:
+    """Für Statusanzeigen auf dem GUI-Thread: Ergebnis bis zu ttl_s Sekunden merken.
+
+    Ohne Browser startet playwright_available() den Playwright-Treiber (Sekunden).
+    """
+    import time
+
+    global _AVAILABLE_CACHE
+    now = time.monotonic()
+    if _AVAILABLE_CACHE is not None and (_AVAILABLE_CACHE[1] or now - _AVAILABLE_CACHE[0] < ttl_s):
+        return _AVAILABLE_CACHE[1]
+    ok = playwright_available()
+    _AVAILABLE_CACHE = (now, ok)
+    return ok
+
+
 def playwright_available() -> bool:
     if find_system_browser():
         return True

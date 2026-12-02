@@ -36,7 +36,7 @@ from desktop.design_system.polish import (
 from desktop.design_system.v2_chrome import PageHeader
 from desktop.i18n import tr
 from desktop.services import ConfigService
-from desktop.services.browser_install import playwright_available
+from desktop.services.browser_install import playwright_available, playwright_available_cached  # noqa: F401
 from desktop.services.schedule_service import ScheduleService
 from desktop.widgets.confirm_dialog import build_confirm_box, confirm_action
 from desktop.widgets.wheel_guard import IntentionalWheelSpinBox, apply_wheel_guard_to_spinboxes
@@ -729,7 +729,7 @@ class SettingsPage(_SettingsSectionsMixin, AccountConnectionsMixin, QWidget):
                 )
         self.source_status.setText("\n".join(lines) if lines else tr("settings.no_source_status"))
         self.browser_status.setText(
-            tr("settings.browser_ok") if playwright_available() else tr("settings.browser_missing")
+            tr("settings.browser_ok") if playwright_available_cached() else tr("settings.browser_missing")
         )
 
 

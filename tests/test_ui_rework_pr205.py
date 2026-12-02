@@ -98,7 +98,11 @@ def test_help_dialog_has_first_steps_faq_and_both_connection_guides(qtbot):
     qtbot.addWidget(dialog)
     titles = [dialog.tabs.tabText(i) for i in range(dialog.tabs.count())]
     assert titles == ["Erste Schritte", "Häufige Fragen", "Postfach verbinden", "Kalender verbinden"]
+    # Reiter werden erst beim Anzeigen gefüllt.
+    assert dialog.tabs.widget(2).toPlainText() == ""
+    dialog.tabs.setCurrentIndex(2)
     assert "App-Passwort" in dialog.tabs.widget(2).toPlainText()
+    dialog.tabs.setCurrentIndex(3)
     assert "Geheime Adresse" in dialog.tabs.widget(3).toPlainText()
 
 

@@ -421,7 +421,15 @@ class MainWindow(QMainWindow):
     def open_help(self) -> None:
         from desktop.widgets.help_dialog import HelpDialog
 
-        HelpDialog(self, data_dir=self.config_service.dirs["root"]).exec()
+        # Nicht-modal und nur einmal: Ein modaler Dialog sperrte das Hauptfenster.
+        # Lag er verdeckt hinter dem Fenster, wirkte die App eingefroren.
+        dlg = getattr(self, "_help_dialog", None)
+        if dlg is None:
+            dlg = HelpDialog(self, data_dir=self.config_service.dirs["root"])
+            self._help_dialog = dlg
+        dlg.show()
+        dlg.raise_()
+        dlg.activateWindow()
 
     def open_search_intent(self) -> None:
         """Suche remains a first-class page, not primary nav (V2 IA)."""

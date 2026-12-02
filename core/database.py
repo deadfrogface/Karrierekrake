@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import threading
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
@@ -53,6 +55,30 @@ BUSY_TIMEOUT_S = 5.0
 # application crash; the open chunk is the crash window, same as before.
 
 
+# Schema einmal je Prozess und Datei: Seiten bauen Database() bei jedem Öffnen neu.
+# Ohne Cache lief die ganze Einrichtung (Migrationen, Score-Prüfung) jedes Mal auf
+# dem GUI-Thread (Einstellungen/Hilfe hingen sekundenlang). Neue/ersetzte Datei
+# = neue Datei-ID = neu einrichten.
+_SCHEMA_READY: set[tuple[str, int, int]] = set()
+_SCHEMA_LOCK = threading.Lock()
+
+
+def forget_schema_cache() -> None:
+    """Wie ein Programmneustart: nächstes Database() richtet das Schema wieder ein."""
+    with _SCHEMA_LOCK:
+        _SCHEMA_READY.clear()
+
+
+def _schema_key(path: Path) -> tuple[str, int, int] | None:
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    if not st.st_ino or st.st_size == 0:
+        return None
+    return (os.path.normcase(os.path.abspath(path)), st.st_dev, st.st_ino)
+
+
 class Database(_ApplicationArchiveMixin, _DatabaseStoreMixin):
     def __init__(self, path: Path, *, recover: bool = False) -> None:
         self.path = Path(path)
@@ -71,7 +97,13 @@ class Database(_ApplicationArchiveMixin, _DatabaseStoreMixin):
         # connect again. None until the first has_applied.
         self._applied_cache = None
         self._applied_watch: sqlite3.Connection | None = None
-        self._init_schema()
+        key = _schema_key(self.path)
+        if key is None or key not in _SCHEMA_READY:
+            with _SCHEMA_LOCK:
+                self._init_schema()
+                key = _schema_key(self.path)
+                if key is not None:
+                    _SCHEMA_READY.add(key)
         # Default off: GUI page opens construct Database() frequently and must not
         # mark a live search/apply as interrupted. Call with recover=True once at
         # app/pipeline start (crash heal).

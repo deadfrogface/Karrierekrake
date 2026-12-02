@@ -253,6 +253,12 @@ def run() -> int:
     app._karrierekrake_server = server  # type: ignore[attr-defined]
 
     window.show()
+    try:
+        from desktop.stall_logger import install as _install_stall_logger
+
+        _install_stall_logger(app)
+    except Exception:
+        pass
     from PySide6.QtCore import QTimer
     QTimer.singleShot(0, lambda: _complete_startup(window))
     return app.exec()
@@ -281,6 +287,10 @@ def main() -> int:
         return _smoke_test()
     if "--smoke-test" in sys.argv:
         return _smoke_test()
+    if "--perf-probe" in sys.argv:
+        from desktop.perf_probe import main as _perf_probe
+
+        return _perf_probe(sys.argv)
     if "--smoke-brouter" in sys.argv:
         from scripts.smoke_brouter_windows import main as _smoke_brouter
 

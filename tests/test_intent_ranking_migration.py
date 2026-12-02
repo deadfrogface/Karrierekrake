@@ -33,7 +33,10 @@ def test_ranking_version_column_and_invalidation(tmp_path: Path):
     assert loaded.ranking_version == "intent-rank-v0-alias-v0"
     assert loaded.match_score == 88
 
-    # Re-open triggers invalidation of stale ranking_version
+    # Re-open in a new process triggers invalidation of stale ranking_version
+    from core.database import forget_schema_cache
+
+    forget_schema_cache()
     db2 = Database(db_path)
     refreshed = db2.get_job("rv1")
     assert refreshed is not None

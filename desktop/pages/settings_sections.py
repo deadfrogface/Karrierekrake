@@ -270,7 +270,7 @@ class _SettingsSectionsMixin:
         try:
             from core.cv_llm_runtime import resolve_cv_model_path
 
-            writer_ok = resolve_cv_model_path() is not None
+            writer_ok = resolve_cv_model_path() is not None  # einmal suchen, unten wiederverwenden
         except Exception:
             writer_ok = False
         if writer_ok:
@@ -279,10 +279,9 @@ class _SettingsSectionsMixin:
             self.guenther_writer_status.setText(tr("settings.guenther_writer_unavailable"))
         cv_ok = False
         try:
-            from core.cv_llm_runtime import resolve_cv_model_path
             from importlib.util import find_spec
 
-            model_ok = resolve_cv_model_path() is not None
+            model_ok = writer_ok
             try:
                 docpick_ok = find_spec("docpick") is not None
             except Exception:
