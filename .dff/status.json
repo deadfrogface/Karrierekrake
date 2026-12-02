@@ -1,20 +1,29 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-11-27T09:01:00.000Z",
-  "now": "Alpha 1.0 stabilisieren: KI-Modell-Download, Jobsuche (CAPTCHAs) und Stabilität.",
+  "updated": "2026-12-02T12:20:00.000Z",
+  "now": "Fertigstellen: Zweige zusammengeführt, Software-Check 96 %, Download-Fortsetzen, Portal-Schutz und Gratis-Test als PRs zur Prüfung.",
   "version": "1.0-alpha",
   "next": [
-    "Abbrüche beim KI-Modell-Download abfangen und fortsetzen",
-    "Jobportale robust gegen CAPTCHAs und Layout-Änderungen machen",
-    "Gratis-Test mit 3 Bewerbungen einbauen",
-    "Microsoft-Store-Eintrag vorbereiten (29,99 € Einmalkauf)"
+    "PRs der Reihe nach prüfen und mergen: Zweige (#222) → Software-Check → Funktionen",
+    "Offene Desktop-PRs 221 und 215 (cursor/*) prüfen; danach Handy erneut abgleichen",
+    "Store-Kauf: MSIX und Prüfung des Add-ons „Vollversion“ in core/commercial/trial.py",
+    "Store-Texte final schreiben (docs/store/microsoft-store-entwurf.md, TODO(Text))",
+    "Desktop-Farbpalette (Navy/Türkis) an Studio-Palette anpassen"
   ],
-  "blockers": [],
+  "blockers": [
+    "Cloud-KI-Import von Lebensläufen (core/cloud_ai.py, mit Einwilligung) widerspricht der Studio-Regel – Entscheidung nötig",
+    "Microsoft-Store-Konto und Einreichen macht nur der Nutzer"
+  ],
   "tagline": "Bewerbungen lokal vorbereiten – Lebenslauf einlesen, Stellen finden, Anschreiben, ohne Abo und ohne Cloud.",
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-02",
+      "summary": "Zweige gesichtet und übernommen, Pakete gepinnt, Riesendateien aufgeteilt (Check 65 → 96 %), Modell-Download setzt fort, Portale melden CAPTCHA/Layout, Gratis-Test (3 Bewerbungen), Store-Entwurf.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-11-27",
       "summary": "Statusdatei für DFF Studios angelegt (Stand, nächste Schritte, Aussehen).",

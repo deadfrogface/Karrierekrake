@@ -2,10 +2,8 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import re
 import shutil
-import tempfile
 from pathlib import Path
 
 from core.app_updates import MODEL_PATH, REPOSITORY, _get
@@ -43,44 +41,105 @@ def validate(manifest: dict) -> dict:
     return model
 
 
+# Connection drops per part before the download gives up (the .part stays for later).
+PART_ATTEMPTS = 3
+_BLOCK = 1024 * 1024
+
+
+def _hash_range(path: Path, start: int, size: int) -> str:
+    digest = hashlib.sha256()
+    with path.open('rb') as f:
+        f.seek(start)
+        left = size
+        while left:
+            block = f.read(min(_BLOCK, left))
+            if not block:
+                break
+            digest.update(block)
+            left -= len(block)
+    return digest.hexdigest()
+
+
+def _verified_prefix(path: Path, parts: list[dict], have: int) -> tuple[int, int]:
+    """Return (index of first part to fetch, byte offset where it starts) for a kept .part."""
+    start = 0
+    for index, part in enumerate(parts):
+        if start + part['size'] > have or _hash_range(path, start, part['size']) != part['sha256']:
+            return index, start
+        start += part['size']
+    return len(parts), start
+
+
+def _fetch_part(part: dict, path: Path, start: int, *, cancelled, progress, total: int) -> None:
+    """Append one part at ``start``; resume with Range after a connection drop."""
+    for attempt in range(PART_ATTEMPTS):
+        have = path.stat().st_size - start
+        if have == part['size']:
+            break
+        headers = {'Range': f'bytes={have}-'} if have else None
+        try:
+            with _get(part['url'], stream=True, headers=headers) as response:
+                status = getattr(response, 'status_code', 200)
+                content_range = str(getattr(response, 'headers', {}).get('Content-Range', ''))
+                if have and not (status == 206 and content_range.startswith(f'bytes {have}-')):
+                    have = 0  # server ignored Range: rewrite this part from its start
+                with path.open('r+b') as out:
+                    out.seek(start + have)
+                    out.truncate()
+                    for block in response.iter_content(_BLOCK):
+                        if cancelled():
+                            raise RuntimeError('model_download_cancelled')
+                        have += len(block)
+                        if have > part['size']:
+                            raise ValueError('model_size_mismatch')
+                        out.write(block)
+                        progress(start + have, total)
+        except OSError:  # requests errors are OSError too (connection drop, TLS EOF)
+            if attempt == PART_ATTEMPTS - 1:
+                raise
+    if path.stat().st_size - start != part['size'] or _hash_range(path, start, part['size']) != part['sha256']:
+        with path.open('r+b') as out:
+            out.truncate(start)
+        raise ValueError('model_part_integrity_failed')
+
+
 def download(manifest: dict, *, cancelled=lambda: False, progress=lambda done, total: None) -> Path:
+    """Download all parts into one stable .part file and replace the model only after the full hash.
+
+    Cancel or a connection drop keeps the .part: the next call verifies finished
+    parts on disk and continues the open part with an HTTP Range request.
+    """
     from guenther.model_manager import default_models_dir
     model = validate(manifest)
     dest = default_models_dir() / CV_MODEL_DIRNAME / CV_MODEL_FILENAME
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.is_symlink():
+    temp = dest.parent / f'.model-{model["sha256"][:16]}.part'
+    if dest.is_symlink() or temp.is_symlink():
         raise ValueError('unsafe_model_target')
-    if shutil.disk_usage(dest.parent).free < model['size'] + 100_000_000:
+    have = temp.stat().st_size if temp.is_file() else 0
+    if have > model['size']:
+        temp.unlink()
+        have = 0
+    if shutil.disk_usage(dest.parent).free < model['size'] - have + 100_000_000:
         raise OSError('insufficient_model_space')
-    handle, temporary = tempfile.mkstemp(prefix='.model-', suffix='.part', dir=dest.parent)
-    temp = Path(temporary)
-    full_hash = hashlib.sha256()
-    done = 0
+    temp.touch()
     try:
-        with os.fdopen(handle, 'wb') as out:
-            for part in model['parts']:
-                part_hash = hashlib.sha256()
-                size = 0
-                with _get(part['url'], stream=True) as response:
-                    for block in response.iter_content(1024 * 1024):
-                        if cancelled():
-                            raise RuntimeError('model_download_cancelled')
-                        size += len(block)
-                        done += len(block)
-                        if size > part['size'] or done > model['size']:
-                            raise ValueError('model_size_mismatch')
-                        out.write(block)
-                        full_hash.update(block)
-                        part_hash.update(block)
-                        progress(done, model['size'])
-                if size != part['size'] or part_hash.hexdigest() != part['sha256']:
-                    raise ValueError('model_part_integrity_failed')
-        if done != model['size'] or full_hash.hexdigest() != model['sha256']:
+        first, start = _verified_prefix(temp, model['parts'], have)
+        if first < len(model['parts']) and have >= start + model['parts'][first]['size']:
+            with temp.open('r+b') as out:
+                out.truncate(start)
+        progress(min(have, model['size']), model['size'])
+        for part in model['parts'][first:]:
+            _fetch_part(part, temp, start, cancelled=cancelled, progress=progress, total=model['size'])
+            start += part['size']
+        if start != model['size'] or _hash_range(temp, 0, model['size']) != model['sha256']:
+            temp.unlink(missing_ok=True)
             raise ValueError('model_integrity_failed')
         temp.replace(dest)
         return dest
     finally:
-        temp.unlink(missing_ok=True)
+        if temp.is_file() and temp.stat().st_size == 0:
+            temp.unlink(missing_ok=True)
 
 
 def install_and_activate(manifest: dict, *, model_id: str | None = None,

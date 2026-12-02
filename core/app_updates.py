@@ -150,16 +150,17 @@ def failure_code(error: Exception) -> str:
     return 'update_failed'
 
 
-def _get(url: str, *, stream=False):
+def _get(url: str, *, stream=False, headers: dict | None = None):
     # No credentials, proxies still follow the user's requests/Windows setup.
     # Every REST API URL needs the JSON Accept; octet-stream gets HTTP 415
-    # (the native updater's release list is not API).
+    # (the native updater's release list is not API). ``headers`` only adds
+    # Range for resumed model downloads.
     import requests
 
     api = urlparse(url).hostname == 'api.github.com'
     response = requests.get(url, timeout=(5, 20), stream=stream,
                             headers={'Accept': 'application/vnd.github+json' if api else 'application/octet-stream',
-                                     'User-Agent': 'Karrierekrake-Updater/1'})
+                                     'User-Agent': 'Karrierekrake-Updater/1', **(headers or {})})
     response.raise_for_status()
     if urlparse(response.url).scheme != 'https':
         response.close()

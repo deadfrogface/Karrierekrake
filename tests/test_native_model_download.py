@@ -80,3 +80,92 @@ def test_native_activation_uses_hardware_setup_catalog(monkeypatch, tmp_path):
     assert result == tmp_path / 'synthetic.gguf'
     assert progress[0][0] < progress[0][1]
     assert progress[-1][0] == progress[-1][1]
+
+
+class _Resp:
+    """Fake streamed response; ``drop_after`` raises a connection error mid-body."""
+
+    def __init__(self, body, status=200, content_range='', drop_after=None):
+        self.body, self.status_code = body, status
+        self.headers = {'Content-Range': content_range} if content_range else {}
+        self.drop_after = drop_after
+
+    def __enter__(self): return self
+    def __exit__(self, *args): return False
+
+    def iter_content(self, size):
+        if self.drop_after is None:
+            yield self.body
+            return
+        yield self.body[:self.drop_after]
+        raise ConnectionError('connection dropped')
+
+
+def _range_server(blocks, manifest, *, drops=(), ignore_range=False):
+    urls = [part['url'] for part in manifest['model']['parts']]
+    calls = []
+    dropped = set()
+
+    def get(url, stream=False, headers=None):
+        index = urls.index(url)
+        rng = (headers or {}).get('Range')
+        calls.append((index, rng))
+        body = blocks[index]
+        if rng and not ignore_range:
+            offset = int(rng.split('=')[1].rstrip('-'))
+            return _Resp(body[offset:], 206, f'bytes {offset}-{len(body) - 1}/{len(body)}')
+        if index in drops and index not in dropped:
+            dropped.add(index)
+            return _Resp(body, drop_after=5)
+        return _Resp(body)
+    return get, calls
+
+
+def test_connection_drop_resumes_with_range(tmp_path, monkeypatch):
+    blocks, manifest = fixture(tmp_path, monkeypatch)
+    get, calls = _range_server(blocks, manifest, drops={1})
+    monkeypatch.setattr(model, '_get', get)
+    dest = model.download(manifest)
+    assert dest.read_bytes() == b''.join(blocks)
+    assert calls == [(0, None), (1, None), (1, 'bytes=5-')]
+    assert not list(dest.parent.glob('*.part'))
+
+
+def test_cancel_keeps_finished_part_for_next_start(tmp_path, monkeypatch):
+    blocks, manifest = fixture(tmp_path, monkeypatch)
+    get, calls = _range_server(blocks, manifest)
+    monkeypatch.setattr(model, '_get', get)
+    seen = []
+
+    def cancel():
+        seen.append(1)
+        return len(calls) == 2  # cancel as soon as the second part starts
+    with pytest.raises(RuntimeError, match='cancelled'):
+        model.download(manifest, cancelled=cancel)
+    dest_dir = tmp_path / model.CV_MODEL_DIRNAME
+    assert [p.stat().st_size for p in dest_dir.glob('*.part')] == [len(blocks[0])]
+    calls.clear()
+    dest = model.download(manifest)
+    assert dest.read_bytes() == b''.join(blocks)
+    assert calls == [(1, None)]  # the verified first part is not downloaded again
+
+
+def test_server_ignoring_range_rewrites_the_part(tmp_path, monkeypatch):
+    blocks, manifest = fixture(tmp_path, monkeypatch)
+    get, calls = _range_server(blocks, manifest, drops={0}, ignore_range=True)
+    monkeypatch.setattr(model, '_get', get)
+    dest = model.download(manifest)
+    assert dest.read_bytes() == b''.join(blocks)
+    assert calls == [(0, None), (0, 'bytes=5-'), (1, None)]
+
+
+def test_corrupt_kept_part_is_dropped_not_trusted(tmp_path, monkeypatch):
+    blocks, manifest = fixture(tmp_path, monkeypatch)
+    dest_dir = tmp_path / model.CV_MODEL_DIRNAME
+    dest_dir.mkdir()
+    stale = dest_dir / f".model-{manifest['model']['sha256'][:16]}.part"
+    stale.write_bytes(b'y' * len(blocks[0]))
+    get, calls = _range_server(blocks, manifest)
+    monkeypatch.setattr(model, '_get', get)
+    assert model.download(manifest).read_bytes() == b''.join(blocks)
+    assert calls[0] == (0, None)

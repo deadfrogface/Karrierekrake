@@ -77,8 +77,9 @@ class WebSearchGuard:
                            (self.clock() + pause, provider))
             if hasattr(exc, 'jobs') or not blocked:
                 raise
-            raise WebSearchPaused('web_search_provider_blocked' if blocked
-                                  else 'web_search_provider_temporarily_paused') from exc
+            # A CAPTCHA is never solved automatically: pause and tell the user (search/base.py).
+            raise WebSearchPaused('web_search_provider_captcha' if 'captcha' in text
+                                  else 'web_search_provider_blocked') from exc
         with closing(self._connect()) as db, db:
             db.execute('INSERT OR REPLACE INTO cache VALUES (?, ?, ?, ?)',
                        (provider, key, self.clock(), json.dumps(urls)))

@@ -37,6 +37,10 @@ class SourceError:
     def short_message(self) -> str:
         if self.missing_dependency:
             return f"Fehlende Abhängigkeit: {self.missing_dependency} — {self.message[:120]}"
+        if "web_search_provider_captcha" in self.message:
+            # TODO(Text): Hinweis bei CAPTCHA im Jobportal.
+            return ("Das Portal verlangt eine Sicherheitsabfrage (CAPTCHA). Karrierekrake löst sie nicht und "
+                    "pausiert die Quelle. Öffne das Portal bei Bedarf selbst im Browser.")
         if "web_search_provider_" in self.message:
             return "Quelle pausiert zum Schutz vor Suchsperren. Vorhandene Treffer bleiben verfügbar."
         return self.message[:180]

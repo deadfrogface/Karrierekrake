@@ -19,6 +19,7 @@ from search.jsonld import iter_job_postings, job_from_job_posting, job_from_list
 from search.portal_html import (
     BROWSER_HEADERS,
     absolute,
+    check_empty_page,
     clean_text,
     json_ld_payloads,
     run_queries,
@@ -60,7 +61,10 @@ class XingSource(JobSource):
         with httpx.Client(timeout=_TIMEOUT, headers=_HEADERS, follow_redirects=True) as client:
             response = client.get(_SEARCH_URL, params=params)
             response.raise_for_status()
-            jobs = self._parse_page(BeautifulSoup(response.text, "lxml"))
+            soup = BeautifulSoup(response.text, "lxml")
+            jobs = self._parse_page(soup)
+            if not jobs:
+                check_empty_page(self.source_id, response.text, soup, _JOB_LINK)
         return jobs[:wanted]
 
     def _parse_page(self, soup: BeautifulSoup) -> list[Job]:

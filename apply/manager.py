@@ -404,6 +404,13 @@ class ApplicationManager:
             return screened
         cv_path = self._resolve_cv_path()
 
+        # Gratis-Test (nur wenn der Verkauf aktiv ist): nach 3 abgeschickten Bewerbungen nicht mehr
+        # selbst absenden, sondern zur Prüfung legen; vorbereiten und selbst absenden bleibt frei.
+        from core.commercial import trial
+        would_submit = bool(submit) and not bool(settings.dry_run) and self._submit_gate_open
+        if would_submit and not trial.application_allowed(job.id or job.url):
+            return self._needs_review(job, "trial_exhausted")
+
         job.status = JobStatus.APPLYING.value
         self.db.upsert_job(job)
 
@@ -457,6 +464,7 @@ class ApplicationManager:
         elif result.success and result.submitted:
             status = JobStatus.APPLIED.value
             self.applied_this_run += 1
+            trial.record_application(job.id or job.url)
         elif result.success and not result.submitted:
             status = JobStatus.NEEDS_REVIEW.value
         else:

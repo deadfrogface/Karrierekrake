@@ -27,7 +27,8 @@ def test_captcha_stops_provider_across_queries_and_restart(tmp_path):
         calls.append(True)
         raise RuntimeError('web_search_captcha')
     guard = WebSearchGuard(path, clock=lambda: 1000)
-    with pytest.raises(WebSearchPaused, match='provider_blocked'):
+    # A CAPTCHA gets its own code so the user is told to open the portal himself.
+    with pytest.raises(WebSearchPaused, match='provider_captcha'):
         guard.run('duckduckgo', 'first', blocked)
     guard = WebSearchGuard(path, clock=lambda: 2000)
     with pytest.raises(WebSearchPaused, match='provider_paused'):
