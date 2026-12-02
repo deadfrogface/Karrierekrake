@@ -7,9 +7,8 @@
   "next": [
     "PR #225 (Port 221/215) prüfen und mergen, danach den PR „Handy-App kostenlos“",
     "Support-Adresse in config/commercial_release.json (support_email) eintragen",
-    "PRs der Reihe nach prüfen und mergen: Zweige (#222) → Software-Check → Funktionen",
-    "Offene Desktop-PRs 221 und 215 (cursor/*) prüfen; danach Handy erneut abgleichen",
-    "Store-Kauf: MSIX und Prüfung des Add-ons „Vollversion“ in core/commercial/trial.py"
+    "Store-Kauf: MSIX und Prüfung des Add-ons „Vollversion“ in core/commercial/trial.py",
+    "Microsoft-Store-Eintrag vorbereiten (29,99 € Einmalkauf)"
   ],
   "blockers": [
     "Cloud-KI-Import von Lebensläufen (core/cloud_ai.py, mit Einwilligung) widerspricht der Studio-Regel – Entscheidung nötig",
