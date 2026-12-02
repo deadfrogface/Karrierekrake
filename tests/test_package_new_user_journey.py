@@ -76,7 +76,7 @@ def test_new_person_reaches_a_finished_search(tmp_path):
     code, result = _run(tmp_path, "ok")
     assert result.get("ok") is True and code == 0, json.dumps(result, ensure_ascii=False)[:3000]
     assert result["fresh_profile"] is True and result["device_pixel_ratio"] == 2.0
-    assert len(result["wizard_pages"]) == 6
+    assert len(result["wizard_pages"]) == 7
     assert result["setup"]["finished"] and result["setup"]["cv_stored"] and result["setup"]["work_experience"] == 1
     assert result["search"]["finished"] and result["search"]["recorded"]
 

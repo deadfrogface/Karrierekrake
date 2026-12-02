@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from PySide6.QtWidgets import QDialog, QFileDialog
+from PySide6.QtWidgets import QDialog, QFileDialog, QMessageBox
 from desktop.design_system.polish import apply_button_icon
 from desktop.i18n import escape_mnemonic, tr
 from desktop.widgets.about_dialog import AboutDialog
@@ -120,6 +120,10 @@ class _SettingsSectionsMixin:
         self.privacy_connect_gmail_btn.setText("E-Mail kostenlos verbinden …")
         self.privacy_connect_cal_btn.setText("Kalender kostenlos verbinden / importieren …")
         self.privacy_export_btn.setText(tr("privacy.export"))
+        self.settings_export_btn.setText(tr("settings.transfer_export"))
+        self.settings_export_btn.setToolTip(tr("settings.transfer_tip"))
+        self.settings_import_btn.setText(tr("settings.transfer_import"))
+        self.settings_import_btn.setToolTip(tr("settings.transfer_tip"))
         self.privacy_disconnect_btn.setText(tr("integrations.disconnect_selected"))
         self.privacy_mail_btn.setText(tr("privacy.delete_mail"))
         self.privacy_cal_btn.setText(tr("privacy.delete_calendar"))
@@ -179,6 +183,7 @@ class _SettingsSectionsMixin:
         self.lbl_max_fail.setText(tr("settings.max_fail"))
         self.lbl_delay.setText(tr("settings.delay"))
         self.auto_cover.setText(tr("settings.auto_cover"))
+        self.cover_templates_btn.setText(tr("templates.open"))
         self.auto_submit.setText(tr("settings.auto_submit"))
         if hasattr(self, "life_box"):
             self.life_box.setTitle(tr("settings.lifecycle"))
@@ -188,6 +193,10 @@ class _SettingsSectionsMixin:
             self.lbl_working_hours.setText(tr("settings.working_hours"))
             self.lbl_follow_up_days.setText(tr("settings.follow_up_days"))
             self.lbl_ghosted_days.setText(tr("settings.ghosted_days"))
+            self.lbl_archive_after_days.setText(tr("settings.archive_after_days"))
+            self.reply_popups.setText(tr("settings.reply_popups"))
+            self.archive_after_days.setSpecialValueText(tr("settings.archive_never"))
+            self.archive_after_days.setToolTip(tr("settings.archive_after_days_tip"))
             self.followup_enabled.setText(tr("settings.followup_enabled"))
             self.followup_reminders_enabled.setText(tr("settings.followup_reminders_enabled"))
             self.email_draft_only.setText(tr("settings.email_draft_only"))
@@ -388,6 +397,54 @@ class _SettingsSectionsMixin:
 
     def _privacy_life(self):
         return self.config_service.privacy_lifecycle()
+
+    def _open_cover_templates(self) -> None:
+        from desktop.widgets.cover_templates_dialog import CoverTemplatesDialog
+
+        CoverTemplatesDialog(self.config_service, self).exec()
+
+    def _export_settings_file(self) -> None:
+        from datetime import date
+
+        from core.settings_transfer import export_all
+        from desktop import __version__
+
+        path, _ = QFileDialog.getSaveFileName(self, tr("settings.transfer_export"),
+                                              f"Karrierekrake_Einstellungen_{date.today().isoformat()}.json", "JSON (*.json)")
+        if not path:
+            return
+        try:
+            export_all(self.config_service.load(), path, app_version=__version__)
+        except OSError:
+            QMessageBox.warning(self, tr("nav.settings"), tr("apps.export_failed"))
+            return
+        QMessageBox.information(self, tr("nav.settings"), tr("settings.transfer_exported", path=path))
+
+    def _import_settings_file(self) -> None:
+        from core.settings_transfer import SettingsImportError, import_all
+        from desktop.widgets.confirm_dialog import confirm_action
+
+        path, _ = QFileDialog.getOpenFileName(self, tr("settings.transfer_import"), "", "JSON (*.json)")
+        if not path:
+            return
+        if not confirm_action(self, tr("settings.transfer_import"), tr("settings.transfer_confirm"),
+                              confirm_text=tr("settings.transfer_import_go")):
+            return
+        try:
+            cfg, applied, skipped, _profile = import_all(self.config_service.load(), path)
+        except (OSError, ValueError, SettingsImportError):
+            QMessageBox.warning(self, tr("nav.settings"), tr("settings.transfer_invalid"))
+            return
+        errors = self.config_service.validate(cfg)
+        if errors:
+            QMessageBox.warning(self, tr("nav.settings"), "\n".join(errors))
+            return
+        self.config_service.save(cfg)
+        self.load_from_config()
+        self.appearance_changed.emit()
+        self.settings_saved.emit()
+        QMessageBox.information(self, tr("nav.settings"),
+                                tr("settings.transfer_imported", applied=str(len(applied)), skipped=str(len(skipped))))
 
     def _create_local_backup(self):
         """Explicit user-selected folder and archive; never uploads data."""

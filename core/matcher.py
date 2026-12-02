@@ -815,6 +815,16 @@ def score_job(
         if emp.full_time:
             score += 5
             reasons.append("Vollzeit")
+    from core.working_hours import compare as _compare_hours
+
+    hour_reasons, hour_issues = _compare_hours(
+        f"{job.employment_type or ''}\n{job.title or ''}\n{job.description or ''}",
+        wish_min=int(getattr(emp, "weekly_hours_min", 0) or 0),
+        wish_max=int(getattr(emp, "weekly_hours_max", 0) or 0),
+        work_days=list(getattr(emp, "work_days", None) or []),
+    )
+    reasons.extend(hour_reasons)
+    issues.extend(hour_issues)
 
     # Remote / hybrid preference (0-5)
     if job.remote_type == RemoteType.REMOTE.value and emp.remote:

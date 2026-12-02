@@ -152,6 +152,12 @@ class ApplicationRecord:
     cover_letter_used: str = ""
     result: str = ""
     error_message: str = ""
+    # When the application was moved out of the active list ("" = active). Status and history stay.
+    archived_at: str = ""
+    # Marked by the user (star), e.g. a favourite or "check again before sending".
+    starred: bool = False
+    # The job ad as it was when the application was saved (JSON), readable even after the ad goes offline.
+    ad_snapshot: str = ""
 
 
 @dataclass

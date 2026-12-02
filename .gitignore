@@ -294,3 +294,8 @@ packaging/native-app.icns
 
 # Claude Code (persönliche Einstellungen)
 .claude/settings.local.json
+
+# Test coverage data
+.coverage
+.coverage.*
+coverage.json

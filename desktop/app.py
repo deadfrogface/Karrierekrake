@@ -57,7 +57,17 @@ if len(sys.argv) > 1 and sys.argv[1] == "--local-backup":
 # Packaged acceptance checks (CI) run in the built bundle, before the GUI lock.
 if len(sys.argv) > 1 and sys.argv[1] == "--package-selfcheck":
     from desktop.package_selfcheck import main as _package_selfcheck_main
-    raise SystemExit(_package_selfcheck_main(sys.argv[2:]))
+    _selfcheck_code = _package_selfcheck_main(sys.argv[2:])
+    # The report is written. End at once: in this mode the program never ran a Qt event loop, and the regular
+    # interpreter teardown can stall on Windows while a background download (BRouter map data) is still reading
+    # from a TLS socket. The normal app exit is covered by the packaged start/close smoke tests.
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            if _stream is not None:
+                _stream.flush()
+        except (OSError, ValueError):
+            pass
+    os._exit(int(_selfcheck_code or 0))
 
 # High-DPI before QApplication
 os.environ.setdefault("QT_ENABLE_HIGHDPI_SCALING", "1")

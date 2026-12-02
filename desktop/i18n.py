@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Callable
 
-from desktop.i18n_texts import de_1, de_2, en_1, en_2
+from desktop.i18n_texts import de_1, de_2, de_3, en_1, en_2, en_3
 
 # Keep keys stable; values are user-facing strings only. Base texts live in desktop/i18n_texts/.
 TRANSLATIONS: dict[str, dict[str, str]] = {
-    "de": {**de_1.TEXTS, **de_2.TEXTS},
-    "en": {**en_1.TEXTS, **en_2.TEXTS},
+    "de": {**de_1.TEXTS, **de_2.TEXTS, **de_3.TEXTS},
+    "en": {**en_1.TEXTS, **en_2.TEXTS, **en_3.TEXTS},
 }
 
 

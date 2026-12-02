@@ -81,6 +81,9 @@ CREATE TABLE IF NOT EXISTS applications (
     cover_letter_used TEXT,
     result TEXT,
     error_message TEXT,
+    archived_at TEXT DEFAULT '',
+    starred INTEGER DEFAULT 0,
+    ad_snapshot TEXT DEFAULT '',
     FOREIGN KEY(job_id) REFERENCES jobs(id)
 );
 

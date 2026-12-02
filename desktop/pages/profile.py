@@ -208,10 +208,15 @@ class ProfilePage(QWidget):
         self.cv.cv_select.clicked.connect(self.select_cv)
         self.cv.cv_import.clicked.connect(self.import_from_cv)
         self.cv.cv_reset.clicked.connect(self.reset_profile)
+        self.cv.linkedin_import.clicked.connect(self.import_from_linkedin)
         from desktop.widgets.documents_section import DocumentsSection
 
         self.documents = DocumentsSection(self.config_service)
         self.cv.layout().addWidget(self.documents)
+        from desktop.widgets.signature_section import SignatureSection
+
+        self.signature = SignatureSection()
+        self.cv.layout().addWidget(self.signature)
         self.documents.changed.connect(self.load_from_config)
         for section in (
             self.career,
@@ -416,6 +421,8 @@ class ProfilePage(QWidget):
         no_cv = {table.get("profile.no_cv", "") for table in TRANSLATIONS.values()}
         self.page_title.setText(tr("nav.profile"))
         self.page_subtitle.setText(tr("profile.subtitle"))
+        if hasattr(self, "signature"):
+            self.signature.retranslate_ui()
         self.import_cv_btn.setText(tr("profile.import_from_cv"))
         set_accessible_name(self.import_cv_btn, tr("profile.import_from_cv"))
         apply_button_icon(self.import_cv_btn, "import", color="#ffffff")
@@ -907,6 +914,48 @@ class ProfilePage(QWidget):
         self.cv.cv_label.setText(info.get("label") or str(dest))
         self.refresh_cards()
         QMessageBox.information(self, tr("profile.cv"), tr("profile.cv_saved"))
+
+    def import_from_linkedin(self) -> None:
+        """LinkedIn's own data export (ZIP) → skills, positions, education, languages, certificates."""
+        from PySide6.QtWidgets import QCheckBox, QFileDialog
+
+        from core.config import SourcedText
+        from core.linkedin_import import LinkedInImportError, read_linkedin_export
+        from desktop.services.profile_merge import merge_qualifications
+
+        path, _ = QFileDialog.getOpenFileName(self, tr("linkedin.button"), "", tr("linkedin.filter"))
+        if not path:
+            return
+        try:
+            data = read_linkedin_export(path)
+        except (LinkedInImportError, OSError, UnicodeError):
+            QMessageBox.warning(self, tr("linkedin.title"), tr("linkedin.invalid"))
+            return
+        counts = data.counts()
+        if not any(counts.values()):
+            QMessageBox.information(self, tr("linkedin.title"), tr("linkedin.empty"))
+            return
+        box = QMessageBox(self)
+        box.setWindowTitle(tr("linkedin.title"))
+        box.setText(tr("linkedin.found", **{k: str(v) for k, v in counts.items()}))
+        keywords = [k for k in data.keywords if k.lower() not in {s.value.lower() for s in data.qualifications.skills}]
+        use_keywords = None
+        if keywords:
+            use_keywords = QCheckBox(tr("linkedin.keywords", words=", ".join(keywords[:12])))
+            use_keywords.setChecked(True)
+            box.setCheckBox(use_keywords)
+        box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel)
+        box.button(QMessageBox.StandardButton.Yes).setText(tr("linkedin.apply"))
+        if box.exec() != QMessageBox.StandardButton.Yes:
+            return
+        incoming = data.qualifications
+        if use_keywords is not None and use_keywords.isChecked():
+            incoming.skills.extend(SourcedText(value=word, source="linkedin") for word in keywords)
+        cfg = self.config_service.load()
+        cfg.profile.qualifications = merge_qualifications(cfg.profile.qualifications, incoming)
+        self.config_service.save(cfg)
+        self.load_from_config()
+        QMessageBox.information(self, tr("linkedin.title"), tr("linkedin.done"))
 
     def import_from_cv(self) -> None:
         cfg = self.config_service.load()

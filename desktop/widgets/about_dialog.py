@@ -93,6 +93,11 @@ class AboutDialog(QDialog):
         self.help_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.help_hint)
 
+        from desktop.widgets.capabilities_notice import CapabilitiesNotice
+
+        self.capabilities = CapabilitiesNotice(self)
+        layout.addWidget(self.capabilities)
+
         self.data_label = QLabel()
         self.data_label.setObjectName("PageSubtitle")
         self.data_label.setWordWrap(True)
@@ -152,6 +157,7 @@ class AboutDialog(QDialog):
             SHORT_DESCRIPTION_EN if lang.startswith("en") else SHORT_DESCRIPTION_DE
         )
         self.help_hint.setText(tr("about.help_hint"))
+        self.capabilities.retranslate_ui()
         self.data_label.setText(tr("about.data_dir", path=str(self.data_dir)))
         self.open_data_btn.setText(tr("about.open_data_dir"))
         self.tech.setText(tr("about.tech", display=DISPLAY_NAME, exe=executable_label()))

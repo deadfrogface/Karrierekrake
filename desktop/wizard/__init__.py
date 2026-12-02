@@ -289,6 +289,20 @@ class ReadyStepPage(QWizardPage):
         )
 
 
+class WelcomeStepPage(QWizardPage):
+    """Before setup starts: what the app does and where its limits are."""
+
+    def __init__(self):
+        super().__init__()
+        from desktop.widgets.capabilities_notice import CapabilitiesNotice
+
+        self.setTitle(tr("setup.welcome.title"))
+        layout = QVBoxLayout(self)
+        self.capabilities = CapabilitiesNotice(self)
+        layout.addWidget(self.capabilities)
+        layout.addStretch()
+
+
 class ModelStepPage(QWizardPage):
     def __init__(self):
         super().__init__()
@@ -479,6 +493,7 @@ class FirstRunWizard(QWizard):
         # The modern style reserves a blank banner above every page and hides the Back button.
         self.setWizardStyle(QWizard.WizardStyle.ClassicStyle)
         apply_window_icon(self)
+        self.welcome = WelcomeStepPage()
         self.model = ModelStepPage()
         self.cv = CvStepPage(config_service)
         self.prefs = PrefsStepPage()
@@ -496,6 +511,7 @@ class FirstRunWizard(QWizard):
         self.prefs.allow_remote.setChecked(cfg.profile.location.allow_remote_germany)
         self.ready.review.setChecked(cfg.settings.mode == "review_before_submit")
         self.ready.dry.setChecked(bool(cfg.settings.dry_run))
+        self.addPage(self.welcome)
         self.addPage(self.model)
         self.addPage(self.cv)
         self.addPage(self.prefs)

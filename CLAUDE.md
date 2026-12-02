@@ -92,3 +92,11 @@ ruff check <geänderte Dateien>
 - Vor Behauptungen wie „behoben“ oder „läuft“: Test/Befehl ausführen und Ergebnis zeigen.
 - Kleine, fokussierte PRs; Diff gegen `main` darf nur beabsichtigte Änderungen enthalten.
 - Keine Secrets/Tokens committen (gitleaks + privacy_scan laufen in CI).
+
+### Kosten-Regeln (Claude-Nutzung und GitHub-Minuten, aus PR 221)
+
+- **Gesammelt pushen:** erst lokal fertig machen und testen, dann ein Push mit allen Änderungen.
+- **Zuerst lokal testen.** GitHub nur für das, was lokal nicht geht (Windows-Build, macOS, Android/iOS).
+- **CI:** läuft nur nach Merge auf main; Desktop-Builds nur bei Tags oder auf Knopfdruck (Studio-Entscheidung).
+- **Nicht auf CI warten oder pollen.** Keine Agenten-Schwärme, Screenshots nur auf Wunsch, Antworten kurz (Deutsch).
+- **Release-Fokus:** nur Muss-Punkte bis zum Release; Ideen als Notiz, nicht sofort umsetzen.

@@ -491,6 +491,11 @@ class ModelSetupPanel(QFrame):
         self.choice_label.setBuddy(self.model_choice)
         self.model_choice.currentIndexChanged.connect(self._choice_changed)
         layout.addWidget(self.model_choice)
+        # Always visible under the model choice: speed, quality and the privacy trade-off of cloud models.
+        self.local_ai_warning = QLabel(tr("setup.model.local_limits"))
+        self.local_ai_warning.setObjectName("KkLocalAiWarning")
+        self.local_ai_warning.setWordWrap(True)
+        layout.addWidget(self.local_ai_warning)
         self.fit_note = QLabel()
         self.fit_note.setWordWrap(True)
         self.fit_note.setObjectName("WarningLabel")

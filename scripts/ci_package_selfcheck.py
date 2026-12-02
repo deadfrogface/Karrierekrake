@@ -28,9 +28,14 @@ def run(exe: Path, checks: str, out: Path, timeout: int, cv: Path | None = None)
         if "update_check" in checks.split(",") and release_channel_is_private():
             env["KARRIEREKRAKE_SELFCHECK_RELEASE_CHANNEL"] = "private"
         extra = ["--cv", str(cv.resolve(strict=True))] if cv is not None else []
-        completed = subprocess.run([str(exe), "--package-selfcheck", "--out", str(out), "--checks", checks, *extra],
-                                   env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                                   timeout=timeout, check=False)
+        try:
+            completed = subprocess.run([str(exe), "--package-selfcheck", "--out", str(out), "--checks", checks, *extra],
+                                       env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                                       timeout=timeout, check=False)
+        except subprocess.TimeoutExpired:
+            _print_diagnostics(out)
+            raise
+    _print_diagnostics(out)
     print(completed.stdout[-20000:], flush=True)
     print(completed.stderr[-20000:], file=sys.stderr, flush=True)
     if not out.is_file():
@@ -44,6 +49,15 @@ def run(exe: Path, checks: str, out: Path, timeout: int, cv: Path | None = None)
         _annotate("package selfcheck did not run frozen")
         raise SystemExit(1)
     return report
+
+
+def _print_diagnostics(out: Path) -> None:
+    """Progress and watchdog files of the packaged self-check, printed into the job log."""
+    for suffix, title in ((".progress.txt", "progress"), (".hang.txt", "watchdog stacks")):
+        path = out.with_suffix(suffix)
+        if path.is_file():
+            print(f"--- self-check {title} ---\n" + path.read_text(encoding="utf-8", errors="replace")[-20000:],
+                  flush=True)
 
 
 def release_channel_is_private(repository: str | None = None, token: str | None = None) -> bool:

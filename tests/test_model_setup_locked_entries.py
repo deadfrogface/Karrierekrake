@@ -271,6 +271,7 @@ def test_long_german_entries_do_not_widen_the_wizard(qtbot, monkeypatch, config_
     wizard.resize(640, 560)
     wizard.show()
     qtbot.waitExposed(wizard)
+    wizard.next()  # past the welcome page to the model step
     panel = wizard.model.updates
     combo = panel.model_choice
     longest = max((combo.itemText(i) for i in range(combo.count())), key=len)

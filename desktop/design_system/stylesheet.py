@@ -286,6 +286,14 @@ QLabel#KkErrorText {{
     font-size: {ty.size_sm}px;
     font-weight: {ty.weight_semibold};
 }}
+QLabel#KkLocalAiWarning {{
+    background: {c.error_bg};
+    color: {c.text};
+    border: 1px solid {c.error};
+    border-left: 5px solid {c.error};
+    border-radius: 6px;
+    padding: 8px 10px;
+}}
 QDialog#KkDialog {{
     background: {c.bg};
 }}

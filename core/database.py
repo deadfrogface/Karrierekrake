@@ -29,6 +29,11 @@ from core.database_schema import (  # noqa: F401  (ausgelagert, Namen bleiben hi
     _url_identity,
 )
 from core.database_store import _DatabaseStoreMixin
+from core.database_applications import (  # noqa: F401  (Namen bleiben hier erreichbar)
+    _NOT_A_REPLY,
+    _ApplicationArchiveMixin,
+    ad_snapshot_from_job,
+)
 
 
 # the jobs already written in that chunk (same loss as a per-call commit).
@@ -48,7 +53,7 @@ BUSY_TIMEOUT_S = 5.0
 # application crash; the open chunk is the crash window, same as before.
 
 
-class Database(_DatabaseStoreMixin):
+class Database(_ApplicationArchiveMixin, _DatabaseStoreMixin):
     def __init__(self, path: Path, *, recover: bool = False) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -869,6 +874,8 @@ class Database(_DatabaseStoreMixin):
                     row.get("created_at") or utc_now_iso(),
                 ),
             )
+        if row.get("case_id") and row.get("association_status") == "linked":
+            self.reactivate_case_applications(str(row["case_id"]))
         return mid
 
 
@@ -900,6 +907,7 @@ class Database(_DatabaseStoreMixin):
                     email_id,
                 ),
             )
+        self.reactivate_case_applications(case_id)
         self.add_case_event(
             CaseEvent(
                 case_id=case_id,
