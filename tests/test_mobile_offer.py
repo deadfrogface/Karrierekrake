@@ -27,10 +27,10 @@ def test_mailto_carries_order_number_and_licence_id():
 
 
 def test_mailto_rejects_header_injection_and_odd_order_text():
-    url = mobile_offer.request_mailto("a@b.de\r\nBcc: x@y.de", order_number="1\r\nBcc: x@y.de")
+    url = mobile_offer.request_mailto("a@example.org\r\nBcc: x@example.net", order_number="1\r\nBcc: x@example.net")
     assert urlsplit(url).path == ""  # invalid address dropped
     assert "Bcc" not in unquote(url).split("body=", 1)[0]
-    assert "x@y.de" not in unquote(url)
+    assert "x@example.net" not in unquote(url)
 
 
 def test_panel_shows_the_offer_only_with_a_full_version(qtbot, monkeypatch, tmp_path):
