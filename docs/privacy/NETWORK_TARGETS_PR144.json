@@ -293,6 +293,12 @@
       "inventory_class": null,
       "note": "Nur Link im Dialog KI-Anbieter zum Erstellen eines API-Schlüssels; der Nutzer öffnet ihn im Browser, die App ruft den Host nicht auf."
     },
+    "play.google.com": {
+      "kind": "browser_link",
+      "status": "DOKUMENTIERT",
+      "inventory_class": null,
+      "note": "Nur Link zum Einlösen des Promo-Codes für die Handy-App (core/commercial/mobile_offer.py); der Nutzer öffnet ihn im Browser, die App ruft den Host nicht auf."
+    },
     "rest.arbeitsagentur.de": {
       "kind": "request",
       "status": "DOKUMENTIERT",
