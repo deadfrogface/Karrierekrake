@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("core.cv_llm_runtime")  # Name des Hauptmoduls behalten
 
 
 CV_MODEL_FILENAME = "Qwen3.5-4B-Q4_K_M.gguf"
