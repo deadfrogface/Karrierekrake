@@ -50,6 +50,11 @@ class CommercePanel(QGroupBox):
         self.mobile_button.clicked.connect(self.request_mobile_code)
         self.mobile_button.hide()
         layout.addWidget(self.mobile_button)
+        # Kauf über das Store-Add-on „Vollversion“: öffnet nur die Store-Seite, die App sieht keine Zahlungsdaten.
+        self.store_button = QPushButton('Vollversion im Microsoft Store …')  # TODO(Text)
+        self.store_button.clicked.connect(self.open_store)
+        self.store_button.hide()
+        layout.addWidget(self.store_button)
         self.links = {}
         for name, label in [('checkout_url', 'Angebot und Preis ansehen'),
                             ('customer_portal_url', 'Rechnungen und Zahlungsdaten verwalten'),
@@ -96,6 +101,7 @@ class CommercePanel(QGroupBox):
         self.remove_button.setEnabled(license_path().exists())
         self._license, self._policy = license, policy
         self.mobile_button.setVisible(mobile_offer.eligible(license))
+        self.store_button.setVisible(bool(policy.get('sales_enabled') and self._store_url()))
         for name, button in self.links.items():
             enabled = bool(policy.get(name))
             if name == 'checkout_url':
@@ -106,6 +112,15 @@ class CommercePanel(QGroupBox):
         self.ads.setEnabled(value is not None)
         self.ads.setChecked(bool(value and sponsors.consented(value)))
         self.ads.blockSignals(False)
+
+    def _store_url(self):
+        from core.commercial.store_license import store_page_url
+        return store_page_url(str((getattr(self, '_policy', None) or {}).get('store_addon_id') or ''))
+
+    def open_store(self):
+        url = self._store_url()
+        if url:
+            QDesktopServices.openUrl(QUrl(url))
 
     def copy_device_code(self):
         QApplication.clipboard().setText(self.device_code.text())

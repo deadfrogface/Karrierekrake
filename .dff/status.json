@@ -1,23 +1,32 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-02T15:03:33.000Z",
-  "now": "PR 221/215 auf den neuen Stand portiert (PR #225) und „Handy-App kostenlos“ für Käufer vorbereitet – warten auf Prüfung und Merge.",
+  "updated": "2026-12-03T01:45:00.000Z",
+  "now": "Store-Kauf vorbereitet: Vollversion über das Store-Add-on (Prüfung nur als MSIX-Paket), Kontaktdaten aus Anschreiben, Hänger-Wächter gegen Ruckeln.",
   "version": "1.0-alpha",
   "next": [
-    "PR #225 (Port 221/215) prüfen und mergen, danach den PR „Handy-App kostenlos“",
+    "Store-Add-on „Vollversion“ im Partner Center anlegen lassen, Store-ID in config/commercial_release.json (store_addon_id)",
+    "MSIX-Build: winrt-Windows.Services.Store (gepinnt) ins Paket, Paket-Identität aus dem Partner Center",
     "Support-Adresse in config/commercial_release.json (support_email) eintragen",
-    "Store-Kauf: MSIX und Prüfung des Add-ons „Vollversion“ in core/commercial/trial.py",
     "Microsoft-Store-Eintrag vorbereiten (29,99 € Einmalkauf)"
   ],
   "blockers": [
-    "Cloud-KI-Import von Lebensläufen (core/cloud_ai.py, mit Einwilligung) widerspricht der Studio-Regel – Entscheidung nötig",
-    "Microsoft-Store-Konto und Einreichen macht nur der Nutzer"
+    "Microsoft-Store-Konto, Add-on und Einreichen macht nur der Nutzer"
   ],
   "tagline": "Bewerbungen lokal vorbereiten – Lebenslauf einlesen, Stellen finden, Anschreiben, ohne Abo und ohne Cloud.",
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-03",
+      "summary": "Vollversion über Microsoft-Store-Add-on (core/commercial/store_license.py, nur mit Paket-Identität, ohne neue Pakete), Kauf-Knopf öffnet Store-Seite; Anschreiben unter Unterlagen füllen Kontaktdaten; Datenschutz-Scan grün (Benutzerpfad aus CLAUDE.md).",
+      "by": "Claude Code"
+    },
+    {
+      "date": "2026-12-02",
+      "summary": "Ruckeln: Hilfe nicht mehr modal, Datenbank-Schema einmal je Start, Prüfungen gemerkt, Hänger-Wächter (ui_stall im Protokoll), Messlauf --perf-probe.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-02",
       "summary": "PR 221 und 215 in die neue Dateiaufteilung übertragen (PR #225), Privacy-Scan grün; „Handy-App kostenlos“ (Mail-Anfrage für Play-Promo-Code) und gemeinsamer Kern mit dem Handy (profile_merge, reply_texts, Claude ohne SDK); Check 96 %.",

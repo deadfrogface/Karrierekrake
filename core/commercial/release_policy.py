@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import json
 from pathlib import Path
+import re
 import sys
 from urllib.parse import urlsplit
 
@@ -31,6 +32,9 @@ def load_policy():
             raise ValueError('invalid_commercial_key')
         if len(base64.b64decode(encoded, validate=True)) != 32:
             raise ValueError('invalid_commercial_key')
+    store_id = value.get('store_addon_id', '')
+    if not isinstance(store_id, str) or (store_id and not re.fullmatch(r'[0-9A-Z]{12}', store_id)):
+        raise ValueError('invalid_store_addon_id')
     if type(value.get('sales_enabled')) is not bool:
         raise ValueError('invalid_sales_flag')
     for field in ('checkout_url', 'customer_portal_url', 'cancellation_url', 'withdrawal_url', 'terms_url', 'privacy_url'):

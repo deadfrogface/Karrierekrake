@@ -152,9 +152,15 @@ def feature_allowed(feature):
         return True
     try:
         policy = load_policy()
-        payload = current_license(policy=policy)
         # Sandbox entitlements are visible in Settings but never unlock production.
-        return bool(policy['environment'] == 'production' and feature in policy['enabled_features']
-                    and payload and feature in payload['features'])
+        if policy['environment'] != 'production' or feature not in policy['enabled_features']:
+            return False
+        payload = current_license(policy=policy)
+        if payload and feature in payload['features']:
+            return True
+        if feature == 'full_version' and policy.get('store_addon_id'):
+            from core.commercial.store_license import owns_addon
+            return owns_addon(policy['store_addon_id'])  # Kauf über das Microsoft-Store-Add-on
+        return False
     except (OSError, ValueError, KeyError, TypeError):
         return False
