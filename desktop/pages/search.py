@@ -71,9 +71,13 @@ class CompactTerms(QLineEdit):
         return list(dict.fromkeys(t.strip() for t in terms if t.strip()))
 
     def set_items(self, items):
-        buffer = io.StringIO()
-        csv.writer(buffer, lineterminator="").writerow(items or [])
-        self.setText(buffer.getvalue())
+        # ", " between terms reads naturally; get_items skips the space again.
+        parts = []
+        for item in items or []:
+            buffer = io.StringIO()
+            csv.writer(buffer, lineterminator="").writerow([item])
+            parts.append(buffer.getvalue())
+        self.setText(", ".join(parts))
 
 
 class SearchPage(QWidget):
@@ -222,6 +226,7 @@ class SearchPage(QWidget):
             box.setMinimumWidth(90)
         self.lbl_hours_to = QLabel()
         hours_row = QHBoxLayout()
+        hours_row.setSpacing(8)
         hours_row.addWidget(self.hours_min)
         hours_row.addWidget(self.lbl_hours_to)
         hours_row.addWidget(self.hours_max)

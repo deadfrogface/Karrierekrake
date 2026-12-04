@@ -1,10 +1,11 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-03T01:45:00.000Z",
-  "now": "Store-Kauf vorbereitet: Vollversion über das Store-Add-on (Prüfung nur als MSIX-Paket), Kontaktdaten aus Anschreiben, Hänger-Wächter gegen Ruckeln.",
+  "updated": "2026-12-04T00:18:20.000Z",
+  "now": "Feinschliff der Oberfläche bei normaler Fenstergröße und 200 % (abgeschnittene Texte, gequetschte Leisten).",
   "version": "1.0-alpha",
   "next": [
+    "Windows Smoke auf main per Knopfdruck starten (EXE-Selbsttest inkl. 200 %, seit 23.11. nicht gelaufen)",
     "Store-Add-on „Vollversion“ im Partner Center anlegen lassen, Store-ID in config/commercial_release.json (store_addon_id)",
     "MSIX-Build: winrt-Windows.Services.Store (gepinnt) ins Paket, Paket-Identität aus dem Partner Center",
     "Support-Adresse in config/commercial_release.json (support_email) eintragen",
@@ -17,6 +18,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-04",
+      "summary": "Oberfläche: Name in der Seitenleiste nicht mehr abgeschnitten, Bewerbungen-Leiste zweizeilig und Tabelle volle Breite mit ganzen Firmennamen, Postfach-Kopf entzerrt, Suchbegriffe mit „, “; 200-%-Prüfung grün.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-03",
       "summary": "Vollversion über Microsoft-Store-Add-on (core/commercial/store_license.py, nur mit Paket-Identität, ohne neue Pakete), Kauf-Knopf öffnet Store-Seite; Anschreiben unter Unterlagen füllen Kontaktdaten; Datenschutz-Scan grün (Benutzerpfad aus CLAUDE.md).",

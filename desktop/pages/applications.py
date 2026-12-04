@@ -76,14 +76,16 @@ class ApplicationsPage(QWidget):
         list_l.addWidget(self.page_title)
         list_l.addWidget(self.page_subtitle)
 
-        # Coherent toolbar — search + status together; sort on the right (demo)
+        # Two rows so nothing gets squeezed on a laptop window or at 200 % scaling:
+        # search, status and sort on top; filters and actions below.
         toolbar = QHBoxLayout()
         toolbar.setSpacing(10)
         left_tools = QHBoxLayout()
         left_tools.setSpacing(8)
         self.search = QLineEdit()
         self.search.setPlaceholderText(tr("apps.search_placeholder"))
-        self.search.setMaximumWidth(360)
+        self.search.setMinimumWidth(200)
+        self.search.setMaximumWidth(420)
         self.search.textChanged.connect(self.refresh)
         self.status = QComboBox()
         self.status.setMinimumWidth(160)
@@ -96,17 +98,20 @@ class ApplicationsPage(QWidget):
         self.lbl_status.hide()  # demo embeds status in control
         left_tools.addWidget(self.search, stretch=1)
         left_tools.addWidget(self.status)
+        filter_row = QHBoxLayout()
+        filter_row.setSpacing(16)
         self.show_archive = QCheckBox()
         self.show_archive.toggled.connect(self.refresh)
-        left_tools.addWidget(self.show_archive)
+        filter_row.addWidget(self.show_archive)
         self.starred_only = QCheckBox()
         self.starred_only.toggled.connect(self.refresh)
-        left_tools.addWidget(self.starred_only)
+        filter_row.addWidget(self.starred_only)
+        filter_row.addStretch(1)
         self.refresh_btn = QPushButton("↻")
         self.refresh_btn.setObjectName("SecondaryButton")
-        self.refresh_btn.setFixedWidth(36)
+        self.refresh_btn.setMinimumWidth(36)
         self.refresh_btn.clicked.connect(self.refresh)
-        left_tools.addWidget(self.refresh_btn)
+        filter_row.addWidget(self.refresh_btn)
         toolbar.addLayout(left_tools, stretch=1)
         sort_row = QHBoxLayout()
         self.lbl_sort = QLabel()
@@ -122,9 +127,10 @@ class ApplicationsPage(QWidget):
         self.export_btn = QPushButton()
         self.export_btn.setObjectName("SecondaryButton")
         self.export_btn.clicked.connect(self._export_overview)
-        sort_row.addWidget(self.export_btn)
+        filter_row.addWidget(self.export_btn)
         toolbar.addLayout(sort_row)
         list_l.addLayout(toolbar)
+        list_l.addLayout(filter_row)
 
         self.alert = QFrame()
         self.alert.setObjectName("Card")
@@ -152,7 +158,6 @@ class ApplicationsPage(QWidget):
         self.preview_btn.clicked.connect(self.preview_selected)
 
         content_wrap = QWidget()
-        content_wrap.setMaximumWidth(1100)
         content_l = QVBoxLayout(content_wrap)
         content_l.setContentsMargins(0, 0, 0, 0)
         content_l.setSpacing(0)
@@ -164,6 +169,7 @@ class ApplicationsPage(QWidget):
         self.table.itemSelectionChanged.connect(self._on_selection)
         self.table.doubleClicked.connect(self._open_detail)
         self.table.cellClicked.connect(lambda *_: self._open_detail())
+        self.table.verticalHeader().setVisible(False)
         header = self.table.horizontalHeader()
         header.setStretchLastSection(True)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -177,11 +183,7 @@ class ApplicationsPage(QWidget):
         self.empty.action_btn.clicked.connect(self._go_jobs)
         content_l.addWidget(self.table, 1)
         content_l.addWidget(self.empty, 1)
-        host = QHBoxLayout()
-        host.addStretch(1)
-        host.addWidget(content_wrap, stretch=6)
-        host.addStretch(1)
-        list_l.addLayout(host, stretch=1)
+        list_l.addWidget(content_wrap, stretch=1)
         self.stack.addWidget(list_page)
 
         # --- Detail surface ---
@@ -610,6 +612,8 @@ class ApplicationsPage(QWidget):
             ]
             for col, value in enumerate(values):
                 self.table.setItem(row, col, QTableWidgetItem(value))
+        # Company and position are two lines; without this the row cuts them to "Firma…".
+        self.table.resizeRowsToContents()
         empty = len(records) == 0
         self.table.setVisible(not empty)
         self.empty.setVisible(empty)

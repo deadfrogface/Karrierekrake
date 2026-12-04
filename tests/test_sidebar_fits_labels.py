@@ -55,3 +55,19 @@ def test_large_text_widens_the_sidebar_to_its_widest_label(qapp):
     assert widest > 220
     assert window.sidebar.minimumWidth() > widest
     assert window.sidebar.maximumWidth() >= window.sidebar.minimumWidth()
+
+
+def test_app_name_next_to_the_logo_is_not_cut_off(qapp):
+    from PySide6.QtWidgets import QLabel
+
+    window = _sidebar(9)
+    window.brand_icon = QLabel()
+    window.brand_icon.setFixedSize(36, 36)
+    window.brand = QLabel("Karrierekrake")
+    font = window.brand.font()
+    font.setPointSizeF(22)
+    window.brand.setFont(font)
+    MainWindow._fit_sidebar_to_labels(window)
+    margins = window.sidebar.layout().contentsMargins()
+    need = 36 + 8 + window.brand.fontMetrics().horizontalAdvance("Karrierekrake") + margins.left() + margins.right()
+    assert window.sidebar.minimumWidth() >= need

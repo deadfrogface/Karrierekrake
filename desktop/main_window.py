@@ -379,6 +379,12 @@ class MainWindow(QMainWindow):
             btn.ensurePolished()
             text = btn.fontMetrics().horizontalAdvance(btn.text().replace("&", ""))
             widest = max(widest, btn.sizeHint().width(), text + 24)
+        # The app name next to the logo must not be cut off ("Karrierekra").
+        brand, brand_icon = getattr(self, "brand", None), getattr(self, "brand_icon", None)
+        if brand is not None and brand_icon is not None:
+            brand.ensurePolished()
+            brand_w = brand.fontMetrics().horizontalAdvance(brand.text()) + 4
+            widest = max(widest, brand_icon.width() + 8 + brand_w)
         need = widest + margins.left() + margins.right()
         self.sidebar.setMinimumWidth(max(160, need))
         self.sidebar.setMaximumWidth(max(220, need))
