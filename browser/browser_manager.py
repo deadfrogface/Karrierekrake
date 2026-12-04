@@ -75,7 +75,7 @@ class BrowserManager:
         self._chrome_pid: int | None = None
         try:
             from desktop.services.browser_install import configure_playwright_browsers_path
-            from desktop.services.shutdown import get_shutdown_manager
+            from core.shutdown import get_shutdown_manager
 
             configure_playwright_browsers_path()
             get_shutdown_manager().register_browser(self)
@@ -159,7 +159,7 @@ class BrowserManager:
                 self._chrome_pid = getattr(browser.process, "pid", None)
                 if self._chrome_pid:
                     try:
-                        from desktop.services.shutdown import get_shutdown_manager
+                        from core.shutdown import get_shutdown_manager
                         get_shutdown_manager().register_pid(self._chrome_pid)
                     except Exception:
                         pass
@@ -189,7 +189,7 @@ class BrowserManager:
     def close(self) -> None:
         if self._chrome_pid:
             try:
-                from desktop.services.shutdown import get_shutdown_manager
+                from core.shutdown import get_shutdown_manager
                 get_shutdown_manager().unregister_pid(self._chrome_pid)
             except Exception:
                 pass
