@@ -153,7 +153,7 @@ class ApplicationShutdownManager:
     def _cancel_workers(self) -> None:
         # Ask pipeline to abandon hung JobSpy executors first.
         try:
-            from app.main import cancel_active_searches
+            from core.cancel import cancel_active_searches  # dasselbe Register, das app.main weiterreicht
 
             cancel_active_searches()
         except Exception as exc:  # noqa: BLE001
@@ -271,14 +271,21 @@ class ApplicationShutdownManager:
             self._log.warning("Tray hide failed: %s", exc)
 
     def _quit_qt(self) -> None:
-        try:
-            from PySide6.QtWidgets import QApplication
+        # Die Oberfläche meldet ihr Beenden an (desktop.services.shutdown): core lädt kein Qt.
+        for hook in list(_QUIT_HOOKS):
+            try:
+                hook()
+            except Exception as exc:  # noqa: BLE001
+                self._log.warning("QApplication.quit failed: %s", exc)
 
-            app = QApplication.instance()
-            if app is not None:
-                app.quit()
-        except Exception as exc:  # noqa: BLE001
-            self._log.warning("QApplication.quit failed: %s", exc)
+
+_QUIT_HOOKS: list[Callable[[], None]] = []
+
+
+def register_quit_hook(hook: Callable[[], None]) -> None:
+    """Letzter Schritt des Herunterfahrens (z. B. QApplication.quit); jede Funktion nur einmal."""
+    if hook not in _QUIT_HOOKS:
+        _QUIT_HOOKS.append(hook)
 
 
 _manager: ApplicationShutdownManager | None = None

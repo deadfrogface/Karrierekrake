@@ -66,7 +66,7 @@ def _restore_i18n_language():
     except ImportError:
         app = None
     if app is not None:
-        from desktop.i18n import install_qt_translator
+        from desktop.qt_translator import install_qt_translator
 
         install_qt_translator(app, previous)
 
