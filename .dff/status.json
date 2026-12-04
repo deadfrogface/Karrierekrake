@@ -1,10 +1,11 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-03T01:45:00.000Z",
-  "now": "Store-Kauf vorbereitet: Vollversion über das Store-Add-on (Prüfung nur als MSIX-Paket), Kontaktdaten aus Anschreiben, Hänger-Wächter gegen Ruckeln.",
+  "updated": "2026-12-04T11:11:15.657Z",
+  "now": "Systeme trennen: Kern und Adapter ohne Qt und ohne Zugriff auf die Oberfläche, Importregeln als Test (PR claude/systeme-trennen).",
   "version": "1.0-alpha",
   "next": [
+    "PR „Systeme trennen“ prüfen und mergen (CI läuft erst danach)",
     "Store-Add-on „Vollversion“ im Partner Center anlegen lassen, Store-ID in config/commercial_release.json (store_addon_id)",
     "MSIX-Build: winrt-Windows.Services.Store (gepinnt) ins Paket, Paket-Identität aus dem Partner Center",
     "Support-Adresse in config/commercial_release.json (support_email) eintragen",
@@ -17,6 +18,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-04",
+      "summary": "Systeme getrennt: Pfade, Shutdown, Texte Qt-frei in core, Browser-Installation in browser/, Planer-Lauf in app/; tests/test_architecture_boundaries.py prüft Importregeln; Suite vorher/nachher ohne neue Fehler.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-03",
       "summary": "Vollversion über Microsoft-Store-Add-on (core/commercial/store_license.py, nur mit Paket-Identität, ohne neue Pakete), Kauf-Knopf öffnet Store-Seite; Anschreiben unter Unterlagen füllen Kontaktdaten; Datenschutz-Scan grün (Benutzerpfad aus CLAUDE.md).",

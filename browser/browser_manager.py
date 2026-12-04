@@ -38,7 +38,7 @@ def _find_system_chrome() -> str | None:
 def _resolve_chromium_executable() -> str | None:
     """Prefer bundled / PLAYWRIGHT_BROWSERS_PATH Chromium over system Chrome."""
     try:
-        from desktop.services.browser_install import (
+        from browser.install import (
             configure_playwright_browsers_path,
             find_chromium_executable,
         )
@@ -74,8 +74,8 @@ class BrowserManager:
         self._page: Any = None
         self._chrome_pid: int | None = None
         try:
-            from desktop.services.browser_install import configure_playwright_browsers_path
-            from desktop.services.shutdown import get_shutdown_manager
+            from browser.install import configure_playwright_browsers_path
+            from core.shutdown import get_shutdown_manager
 
             configure_playwright_browsers_path()
             get_shutdown_manager().register_browser(self)
@@ -110,7 +110,7 @@ class BrowserManager:
             ignore_default_args=["--enable-automation"],
         )
 
-        from desktop.services.browser_install import find_system_browser
+        from browser.install import find_system_browser
 
         system_browser = find_system_browser()
         chromium = str(system_browser) if system_browser else _resolve_chromium_executable()
@@ -159,7 +159,7 @@ class BrowserManager:
                 self._chrome_pid = getattr(browser.process, "pid", None)
                 if self._chrome_pid:
                     try:
-                        from desktop.services.shutdown import get_shutdown_manager
+                        from core.shutdown import get_shutdown_manager
                         get_shutdown_manager().register_pid(self._chrome_pid)
                     except Exception:
                         pass
@@ -189,7 +189,7 @@ class BrowserManager:
     def close(self) -> None:
         if self._chrome_pid:
             try:
-                from desktop.services.shutdown import get_shutdown_manager
+                from core.shutdown import get_shutdown_manager
                 get_shutdown_manager().unregister_pid(self._chrome_pid)
             except Exception:
                 pass

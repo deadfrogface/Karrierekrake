@@ -82,7 +82,7 @@ def setup_logging(logs_dir: Path | None = None) -> logging.Logger:
         logger.addHandler(stream)
     if logs_dir is None:
         try:
-            from desktop.paths import ensure_app_dirs
+            from core.app_paths import ensure_app_dirs
 
             logs_dir = ensure_app_dirs()["logs"]
         except Exception:

@@ -384,7 +384,7 @@ class CoverLetterRefusal:
     message_key: str
 
     def text(self, language: str = "de") -> str:
-        from desktop.i18n import TRANSLATIONS
+        from core.i18n import TRANSLATIONS
 
         lang = "en" if str(language or "de").lower().startswith("en") else "de"
         table = TRANSLATIONS.get(lang) or TRANSLATIONS["de"]

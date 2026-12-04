@@ -738,7 +738,7 @@ class BRouterRuntime:
 
             def _register(proc: subprocess.Popen[str]) -> None:
                 try:
-                    from desktop.services.shutdown import get_shutdown_manager
+                    from core.shutdown import get_shutdown_manager
 
                     get_shutdown_manager().register_process(proc)
                 except Exception:  # noqa: BLE001

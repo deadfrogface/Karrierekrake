@@ -25,7 +25,8 @@ from PySide6.QtWidgets import (
 
 from desktop.branding import icon_path
 
-from desktop.i18n import i18n, install_qt_translator, tr
+from desktop.i18n import i18n, tr
+from desktop.qt_translator import install_qt_translator
 from desktop.pages.applications import ApplicationsPage
 from desktop.pages.dashboard import DashboardPage
 from desktop.pages.inbox import InboxPage
