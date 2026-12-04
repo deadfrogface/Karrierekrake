@@ -687,12 +687,12 @@ class ModelManager:
 
 
 def default_models_dir() -> Path:
-    """Resolve AppData models dir without importing desktop at module import time."""
+    """Resolve AppData models dir without importing the GUI."""
     override = os.environ.get("KARRIEREKRAKE_MODELS_DIR")
     if override:
         return Path(override)
     try:
-        from desktop.paths import ensure_app_dirs
+        from core.app_paths import ensure_app_dirs
 
         dirs = ensure_app_dirs()
         path = dirs["root"] / "models"
