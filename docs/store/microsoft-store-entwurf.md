@@ -74,3 +74,10 @@ Keine echten Personendaten auf Screenshots (`%USERPROFILE%\Documents\Karrierekra
 - [ ] `config/commercial_release.json`: `sales_enabled` erst setzen, wenn Kauf, AGB, Widerruf und Impressum stehen
 - [ ] Altersfreigabe-Fragebogen
 - [ ] Einreichen (nur der Nutzer)
+
+## MSIX-Build (Vorbereitung, Stand 06.12.2026)
+
+`python scripts/build_msix.py --dist dist --identity-name <Name> --publisher "CN=…" --publisher-display-name <Name> [--pack]`
+baut aus dem PyInstaller-Ordner das Layout (Manifest aus `packaging/msix/AppxManifest.xml.template`, Grafiken aus
+`assets/brand/icons/`). Identität und Herausgeber kommen aus dem Partner Center – nie ins Repo. `--pack` braucht `makeappx`
+(Windows SDK); das Paket ist unsigniert. Signieren und Einreichen macht der Nutzer.
