@@ -1,14 +1,14 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-03T01:45:00.000Z",
-  "now": "Store-Kauf vorbereitet: Vollversion über das Store-Add-on (Prüfung nur als MSIX-Paket), Kontaktdaten aus Anschreiben, Hänger-Wächter gegen Ruckeln.",
+  "updated": "2026-12-06T03:23:09.000Z",
+  "now": "MSIX-Paket vorbereitet (Manifest-Vorlage + Build-Skript); Store-Konto, Add-on und Paket-Identität warten auf den Nutzer.",
   "version": "1.0-alpha",
   "next": [
-    "Store-Add-on „Vollversion“ im Partner Center anlegen lassen, Store-ID in config/commercial_release.json (store_addon_id)",
-    "MSIX-Build: winrt-Windows.Services.Store (gepinnt) ins Paket, Paket-Identität aus dem Partner Center",
+    "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
+    "Paket-Identität (Name, Herausgeber) aus dem Partner Center an scripts/build_msix.py übergeben; winrt-Windows.Services.Store (gepinnt) ins Paket",
     "Support-Adresse in config/commercial_release.json (support_email) eintragen",
-    "Microsoft-Store-Eintrag vorbereiten (29,99 € Einmalkauf)"
+    "Microsoft-Store-Eintrag finalisieren (29,99 € Einmalkauf)"
   ],
   "blockers": [
     "Microsoft-Store-Konto, Add-on und Einreichen macht nur der Nutzer"
@@ -17,6 +17,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-06",
+      "summary": "MSIX-Vorbereitung: packaging/msix/AppxManifest.xml.template und scripts/build_msix.py (Layout, optional makeappx, unsigniert), 3 Tests.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-03",
       "summary": "Vollversion über Microsoft-Store-Add-on (core/commercial/store_license.py, nur mit Paket-Identität, ohne neue Pakete), Kauf-Knopf öffnet Store-Seite; Anschreiben unter Unterlagen füllen Kontaktdaten; Datenschutz-Scan grün (Benutzerpfad aus CLAUDE.md).",
