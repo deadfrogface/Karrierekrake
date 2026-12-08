@@ -1,8 +1,8 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-06T03:23:09.000Z",
-  "now": "MSIX-Paket vorbereitet (Manifest-Vorlage + Build-Skript); Store-Konto, Add-on und Paket-Identität warten auf den Nutzer.",
+  "updated": "2026-12-08T22:47:27Z",
+  "now": "PR #227 (Systeme trennen) mit aktuellem main zusammengeführt; Qt-Tests laufen noch.",
   "version": "1.0-alpha",
   "next": [
     "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
@@ -17,6 +17,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-08",
+      "summary": "PR #227 „Systeme trennen“ mit main (MSIX, Store-Add-on) zusammengeführt; Importregel- und MSIX-Tests grün (12), Privacy-Scan und ruff OK, Check 96 %.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-06",
       "summary": "MSIX-Vorbereitung: packaging/msix/AppxManifest.xml.template und scripts/build_msix.py (Layout, optional makeappx, unsigniert), 3 Tests.",
