@@ -25,6 +25,7 @@ def test_corpus_fixture_files_present(expected_docs: dict) -> None:
         assert (CORPUS / name).is_file(), name
 
 
+@pytest.mark.requires_cv_model
 def test_full_corpus_passes(cv_corpus_importer) -> None:
     rows, ok = run_corpus(importer=cv_corpus_importer)
     print_matrix(rows)
@@ -32,6 +33,7 @@ def test_full_corpus_passes(cv_corpus_importer) -> None:
     assert ok, f"corpus failures: {failed}"
 
 
+@pytest.mark.requires_cv_model
 @pytest.mark.parametrize(
     "pdf_name",
     [
