@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from holdout_scorer_v2 import (
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from holdout_scorer_v2 import (  # noqa: E402
     METADATA_FIELDS,
     build_evidence_for_doc,
     evaluate_doc_v2,
