@@ -1,7 +1,7 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-08T23:55:31Z",
+  "updated": "2026-12-08T23:55:39Z",
   "now": "Verbesserungen laufen über Agenten: Testimporte, Datenschutz-Audit Cloud-KI, Architektur-Altlasten.",
   "version": "1.0-alpha",
   "next": [
@@ -17,6 +17,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-08",
+      "summary": "Holdout-Scorer-Tests sammeln wieder (scripts/ im Importpfad), 47 Tests grün.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-08",
       "summary": "CV-Korpus-Tests überspringen ohne lokales Modell statt rot (Marker requires_cv_model); CI mit Modell unverändert.",
