@@ -103,7 +103,8 @@ from desktop.branding import (
     LOCAL_SERVER_NAME,
     SINGLE_INSTANCE_KEY,
 )
-from desktop.i18n import i18n, install_qt_translator, tr
+from desktop.i18n import i18n, tr
+from desktop.qt_translator import install_qt_translator
 from desktop.main_window import MainWindow
 from desktop.services import ConfigService
 from desktop.theme import apply_theme

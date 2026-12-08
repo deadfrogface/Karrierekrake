@@ -78,7 +78,7 @@ def test_repo_has_no_active_jobhuntsaver_identity():
     """Active tree must not advertise Jobhuntsaver except migration boundary."""
     root = Path(".")
     allowed = {
-        Path("desktop/legacy_migration.py"),
+        Path("core/legacy_migration.py"),
         Path("tests/test_product_rename_migration.py"),
     }
     # needle split so this file is not a self-hit beyond the allowed set

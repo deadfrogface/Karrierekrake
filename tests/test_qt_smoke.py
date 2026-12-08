@@ -12,7 +12,8 @@ pytest.importorskip("PySide6.QtWidgets")
 
 from PySide6.QtWidgets import QApplication
 
-from desktop.i18n import i18n, install_qt_translator, tr
+from desktop.i18n import i18n, tr
+from desktop.qt_translator import install_qt_translator
 from desktop.theme import stylesheet_for
 
 

@@ -72,7 +72,7 @@ LOW_FREE_RAM_TEXT_KEY = "setup.model.warning.low_free_ram"
 
 
 def low_free_ram_text() -> str:
-    from desktop.i18n import tr
+    from core.i18n import tr
     return tr(LOW_FREE_RAM_TEXT_KEY)
 
 
@@ -107,7 +107,7 @@ class DeviceCheck:
     def message(self, language: str | None = None) -> str:
         """Plain-text report. ``language`` ("de"/"en") picks the i18n table for
         the model lines; None uses the app's current language."""
-        from desktop.i18n import TranslationService, tr
+        from core.i18n import TranslationService, tr
 
         t = TranslationService(language).t if language else tr
         lines = [f"RAM: {self.total_gib:.1f} GiB gesamt, {self.available_gib:.1f} GiB frei",
