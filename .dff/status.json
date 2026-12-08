@@ -1,8 +1,8 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-08T22:47:27Z",
-  "now": "PR #227 (Systeme trennen) mit aktuellem main zusammengeführt; Qt-Tests laufen noch.",
+  "updated": "2026-12-08T22:49:33Z",
+  "now": "PR #227 (Systeme trennen) mit main zusammengeführt und getestet; wartet auf Merge durch den Nutzer.",
   "version": "1.0-alpha",
   "next": [
     "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
@@ -19,7 +19,7 @@
   "log": [
     {
       "date": "2026-12-08",
-      "summary": "PR #227 „Systeme trennen“ mit main (MSIX, Store-Add-on) zusammengeführt; Importregel- und MSIX-Tests grün (12), Privacy-Scan und ruff OK, Check 96 %.",
+      "summary": "PR #227 „Systeme trennen“ mit main (MSIX, Store-Add-on) zusammengeführt; 38 betroffene Tests inkl. Qt-Smoke grün, Privacy-Scan und ruff OK, Check 96 %.",
       "by": "Claude Code"
     },
     {
