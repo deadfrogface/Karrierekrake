@@ -1,8 +1,8 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-08T22:49:33Z",
-  "now": "PR #227 (Systeme trennen) mit main zusammengeführt und getestet; wartet auf Merge durch den Nutzer.",
+  "updated": "2026-12-08T23:55:31Z",
+  "now": "Verbesserungen laufen über Agenten: Testimporte, Datenschutz-Audit Cloud-KI, Architektur-Altlasten.",
   "version": "1.0-alpha",
   "next": [
     "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
@@ -17,6 +17,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-08",
+      "summary": "CV-Korpus-Tests überspringen ohne lokales Modell statt rot (Marker requires_cv_model); CI mit Modell unverändert.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-08",
       "summary": "PR #227 „Systeme trennen“ mit main (MSIX, Store-Add-on) zusammengeführt; 38 betroffene Tests inkl. Qt-Smoke grün, Privacy-Scan und ruff OK, Check 96 %.",
