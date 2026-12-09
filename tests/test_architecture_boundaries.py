@@ -38,7 +38,6 @@ CORE_TO_ADAPTER = {
     ("core/config.py", "integrations"),
     ("core/contacts/extract.py", "search"),
     ("core/cover_quality.py", "guenther"),
-    ("core/cv_docpick_models.py", "guenther"),
     ("core/cv_llm_runtime.py", "guenther"),
     ("core/job_repair.py", "search"),
     ("core/model_probe.py", "guenther"),
