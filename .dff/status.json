@@ -1,7 +1,7 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-08T23:55:39Z",
+  "updated": "2026-12-09T23:41:26Z",
   "now": "Verbesserungen laufen über Agenten: Testimporte, Datenschutz-Audit Cloud-KI, Architektur-Altlasten.",
   "version": "1.0-alpha",
   "next": [
@@ -11,12 +11,18 @@
     "Microsoft-Store-Eintrag finalisieren (29,99 € Einmalkauf)"
   ],
   "blockers": [
-    "Microsoft-Store-Konto, Add-on und Einreichen macht nur der Nutzer"
+    "Microsoft-Store-Konto, Add-on und Einreichen macht nur der Nutzer",
+    "Entscheidung Cloud-KI beim CV-Import/Anschreiben (Optionen im Audit-Bericht)"
   ],
   "tagline": "Bewerbungen lokal vorbereiten – Lebenslauf einlesen, Stellen finden, Anschreiben, ohne Abo und ohne Cloud.",
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-09",
+      "summary": "Datenschutz-Audit Cloud-KI (docs/audits/cloud-ki-datenfluss-2026-12.md) und Schutz-Test: CV-Import geht im Standardzustand nie an die Cloud.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-08",
       "summary": "Holdout-Scorer-Tests sammeln wieder (scripts/ im Importpfad), 47 Tests grün.",
