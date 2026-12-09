@@ -64,7 +64,7 @@ def reconcile_phi_into_parsed(
 
     Kept so Frozen Holdout / baseline scripts can still score old Phi merges.
     """
-    from guenther.model_manager import PRODUCTION_MODEL_ID
+    from core.model_paths import PRODUCTION_MODEL_ID
 
     out = dict(parsed)
     notes: list[str] = list(out.get("intelligence_notes") or [])
