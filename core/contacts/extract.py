@@ -24,7 +24,7 @@ from core.contacts.models import (
 )
 from core.models import utc_now_iso
 from core.text_normalize import clean_text
-from search.jsonld import iter_job_postings
+from core.schema_org import iter_job_postings
 
 logger = logging.getLogger("karrierekrake.contacts")
 

@@ -1,7 +1,7 @@
 """One-time repairs of stored jobs after a rule change."""
 from __future__ import annotations
 
-from search.remote_text import classify_remote
+from core.remote_text import classify_remote
 
 _META_REMOTE = "job_repair_remote_v1"
 

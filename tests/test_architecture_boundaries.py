@@ -36,10 +36,8 @@ CORE_TO_ADAPTER = {
     ("core/cloud_ai.py", "integrations"),
     ("core/config.py", "guenther"),
     ("core/config.py", "integrations"),
-    ("core/contacts/extract.py", "search"),
     ("core/cover_quality.py", "guenther"),
     ("core/cv_llm_runtime.py", "guenther"),
-    ("core/job_repair.py", "search"),
     ("core/model_probe.py", "guenther"),
     ("core/native_model_download.py", "guenther"),
     ("core/privacy/lifecycle.py", "integrations"),
@@ -151,6 +149,7 @@ def test_gui_shims_are_the_core_modules():
         "desktop.services.shutdown": "core.shutdown",
         "desktop.services.browser_install": "browser.install",
         "desktop.i18n": "core.i18n",
+        "search.remote_text": "core.remote_text",
     }
     for old, new in pairs.items():
         assert importlib.import_module(old) is importlib.import_module(new), old
