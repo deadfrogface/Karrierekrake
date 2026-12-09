@@ -1,14 +1,15 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-09T23:41:26Z",
-  "now": "Verbesserungen laufen über Agenten: Testimporte, Datenschutz-Audit Cloud-KI, Architektur-Altlasten.",
+  "updated": "2026-12-09T23:44:02Z",
+  "now": "Verbesserungsrunde fertig (Tests, Datenschutz-Audit, Architektur); wartet auf Merge und Entscheidung zur Cloud-KI.",
   "version": "1.0-alpha",
   "next": [
+    "Entscheidung Cloud-KI (Optionen in docs/audits/cloud-ki-datenfluss-2026-12.md) und Günther-Sperrliste um api.x.ai/api.moonshot.ai ergänzen",
+    "Restliche 12 Altlasten: Modellverwaltung (setup_models/model_manager) nach core",
+    "CLAUDE.md-Aussage „CV-Parsing deterministisch“ mit Code (lokales Qwen) abgleichen",
     "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
-    "Paket-Identität (Name, Herausgeber) aus dem Partner Center an scripts/build_msix.py übergeben; winrt-Windows.Services.Store (gepinnt) ins Paket",
-    "Support-Adresse in config/commercial_release.json (support_email) eintragen",
-    "Microsoft-Store-Eintrag finalisieren (29,99 € Einmalkauf)"
+    "Paket-Identität (Name, Herausgeber) aus dem Partner Center an scripts/build_msix.py übergeben; winrt-Windows.Services.Store (gepinnt) ins Paket"
   ],
   "blockers": [
     "Microsoft-Store-Konto, Add-on und Einreichen macht nur der Nutzer",
@@ -18,6 +19,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-09",
+      "summary": "Altlast-Wege core→Adapter 20 → 12 (Modellpfade, Token-Speicher, Anbieter-Einstellungen, Textregeln nach core; alte Pfade als Alias).",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-09",
       "summary": "Datenschutz-Audit Cloud-KI (docs/audits/cloud-ki-datenfluss-2026-12.md) und Schutz-Test: CV-Import geht im Standardzustand nie an die Cloud.",
