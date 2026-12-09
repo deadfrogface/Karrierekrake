@@ -1077,7 +1077,7 @@ def load_config(
 
     # NEXT-03: coerce legacy Google flags → explicit providers (no token wipe).
     try:
-        from integrations.providers.migration import migrate_provider_settings
+        from core.provider_migration import migrate_provider_settings
 
         migrate_provider_settings(settings)
     except RecursionError:
