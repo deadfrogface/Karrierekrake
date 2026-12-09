@@ -33,7 +33,6 @@ CORE_TO_ADAPTER = {
     ("core/app_updates.py", "guenther"),
     ("core/case_pipeline.py", "guenther"),
     ("core/case_pipeline.py", "integrations"),
-    ("core/cloud_ai.py", "integrations"),
     ("core/config.py", "guenther"),
     ("core/config.py", "integrations"),
     ("core/cover_quality.py", "guenther"),
@@ -149,6 +148,7 @@ def test_gui_shims_are_the_core_modules():
         "desktop.services.shutdown": "core.shutdown",
         "desktop.services.browser_install": "browser.install",
         "desktop.i18n": "core.i18n",
+        "integrations.secure_tokens": "core.secure_tokens",
         "search.remote_text": "core.remote_text",
     }
     for old, new in pairs.items():
