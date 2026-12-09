@@ -343,7 +343,7 @@ class PrivacyLifecycleService:
         )
 
     def delete_oauth_tokens(self) -> DeleteResult:
-        from integrations.secure_tokens import delete_all_managed_tokens
+        from core.secure_tokens import delete_all_managed_tokens
         residuals = delete_all_managed_tokens(fallback_dir=self.token_dir)
         return DeleteResult(action="delete_oauth_tokens", ok=not residuals, verified=not residuals,
                             residuals=residuals, message="verification_failed" if residuals else "ok")
@@ -565,7 +565,7 @@ class PrivacyLifecycleService:
                 residuals.append("gmail_connected")
         except Exception:
             residuals.append("google_credentials:verification_unavailable")
-        from integrations.secure_tokens import MANAGED_TOKEN_ACCOUNTS, token_absent_verified
+        from core.secure_tokens import MANAGED_TOKEN_ACCOUNTS, token_absent_verified
         for account in MANAGED_TOKEN_ACCOUNTS:
             if not token_absent_verified(account, fallback_dir=self.token_dir):
                 residuals.append("credential:" + account)

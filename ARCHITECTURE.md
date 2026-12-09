@@ -17,7 +17,7 @@ Abhängigkeiten zeigen nur nach innen: Oberfläche → Adapter → Kern. Geprüf
   │ search/  Jobportale (BA, Indeed, Stepstone, ATS, Firmenseiten)                            │
   │ apply/   Bewerbungs-Formulare je ATS (Greenhouse, Lever, Workday, …) ──► browser/         │
   │ browser/ Playwright, Browser-Installation (install.py), Site-Pausen                       │
-  │ integrations/  Mail, Kalender, OAuth, Token-Speicher, Follow-ups                          │
+  │ integrations/  Mail, Kalender, OAuth, Follow-ups                                          │
   │ guenther/      lokale KI (Modelle, Download, llama.cpp/Ollama) ──► integrations (Mail)    │
   └───────────────────────────────┬──────────────────────────────────────────────────────────┘
                                   ▼
@@ -49,6 +49,16 @@ Die alten Module setzen `sys.modules[__name__]` auf das neue Modul: gleiches Obj
 Monkeypatches in Tests wirken weiter. Neuer Code importiert den neuen Pfad.
 Qt-Teile blieben in der Oberfläche: `desktop/qt_translator.py` (Qt-Standardtexte), Beenden der QApplication meldet
 `desktop.services.shutdown` per `core.shutdown.register_quit_hook` an. `core/scheduler.py` → `app/scheduler.py`.
+
+**Altlasten `core` → Adapter: 20 → 12 (12/2026).** In den Kern verlagert, alte Pfade bleiben gültig:
+`integrations.secure_tokens` → `core.secure_tokens`, `integrations.providers.{enums,migration}` →
+`core.provider_{enums,migration}`, `search.remote_text` → `core.remote_text` (je `sys.modules`-Alias);
+re-exportiert: `default_models_dir`/`PRODUCTION_MODEL_ID` (`core.model_paths`, aus `guenther.model_manager`),
+`extract_json_object` (`core.llm_json`, aus `guenther.validation`), `ASSOCIATION_POLICY_VERSION`
+(`core.email_policy`, aus `integrations.email_associate`), `iter_job_postings` (`core.schema_org`, aus `search.jsonld`).
+Offen (echter Umbau nötig): Modell-Einrichtung `guenther.setup_models`/`ModelManager` (`app_updates`, `config`,
+`cv_llm_runtime`, `model_probe`, `native_model_download`), Mail-Ablauf `case_pipeline`, Anschreiben-Umformulierung
+`cover_quality`, Gmail-Abmeldung in `privacy/lifecycle`, Such-Selbsttest `security/search_runtime`, `shared_contracts`.
 
 **Neue Abhängigkeit nötig?** Kern braucht etwas aus einem Adapter → schmale Funktion/Haken im Kern, den der Adapter
 oder die Oberfläche anmeldet (Beispiel `register_quit_hook`). Nie die Listen im Test erweitern, ohne das hier zu begründen.

@@ -6,7 +6,7 @@ confirmed what leaves the computer (``CONSENT_VERSION``). The checks after the m
 source-bound repairs, the cover letter guard – run locally either way.
 
 - Each provider has one fixed HTTPS endpoint; there is no user-editable address.
-- The key lives in the operating system's credential store (``integrations.secure_tokens``),
+- The key lives in the operating system's credential store (``core.secure_tokens``),
   never in a file and never in a log line.
 - Grok (xAI), ChatGPT (OpenAI) and Kimi (Moonshot) speak the OpenAI chat-completions format;
   Claude is called through the official Anthropic SDK.
@@ -138,7 +138,7 @@ def _account(provider_id: str) -> str:
 
 
 def store_api_key(provider_id: str, key: str) -> None:
-    from integrations.secure_tokens import store_token
+    from core.secure_tokens import store_token
 
     if provider_id not in PROVIDERS:
         raise ValueError("unknown_provider")
@@ -149,7 +149,7 @@ def store_api_key(provider_id: str, key: str) -> None:
 
 
 def load_api_key(provider_id: str) -> str:
-    from integrations.secure_tokens import SecureStorageError, load_token
+    from core.secure_tokens import SecureStorageError, load_token
 
     try:
         payload = load_token(_account(provider_id), fallback_dir=_data_dir())
@@ -159,7 +159,7 @@ def load_api_key(provider_id: str) -> str:
 
 
 def delete_api_key(provider_id: str) -> None:
-    from integrations.secure_tokens import delete_token
+    from core.secure_tokens import delete_token
 
     delete_token(_account(provider_id), fallback_dir=_data_dir())
 

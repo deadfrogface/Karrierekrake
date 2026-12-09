@@ -9,12 +9,10 @@ from __future__ import annotations
 import json
 import errno
 import http.client
-import os
 import re
 import shutil
 import socket
 import ssl
-import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -33,6 +31,7 @@ from core.security.model_integrity import (
 )
 from guenther.privacy import log_event
 from core.security.url_open import open_url
+from core.model_paths import PRODUCTION_MODEL_ID, default_models_dir  # noqa: F401 - old path
 
 DOWNLOAD_TIMEOUT = 60
 # Budget of failed attempts WITHOUT saved progress. An attempt that grew the
@@ -216,8 +215,7 @@ def _resume_problem(status: int, content_range: str, existing: int,
         return "invalid_download_range", None
     return None, total_bytes
 
-# Legacy default; setup selection takes precedence for both runtime paths.
-PRODUCTION_MODEL_ID = "qwen3.5-4b"
+# PRODUCTION_MODEL_ID (legacy default; setup selection wins): see core.model_paths.
 
 # No weights in git — catalog metadata only.
 MODEL_CATALOG: dict[str, dict] = {
@@ -686,19 +684,4 @@ class ModelManager:
         return prog
 
 
-def default_models_dir() -> Path:
-    """Resolve AppData models dir without importing the GUI."""
-    override = os.environ.get("KARRIEREKRAKE_MODELS_DIR")
-    if override:
-        return Path(override)
-    try:
-        from core.app_paths import ensure_app_dirs
-
-        dirs = ensure_app_dirs()
-        path = dirs["root"] / "models"
-        path.mkdir(parents=True, exist_ok=True)
-        return path
-    except Exception:
-        path = Path(tempfile.gettempdir()) / "Karrierekrake" / "models"
-        path.mkdir(parents=True, exist_ok=True)
-        return path
+# default_models_dir: see core.model_paths (re-exported at the top of this module).

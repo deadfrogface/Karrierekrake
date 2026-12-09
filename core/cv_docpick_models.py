@@ -945,7 +945,7 @@ def _parse_extraction_json(raw_text: str, *, parse_llm_json) -> dict[str, Any]:
     except Exception:  # noqa: BLE001 — fall through to hardened extractor
         pass
     try:
-        from guenther.validation import extract_json_object
+        from core.llm_json import extract_json_object
 
         data = extract_json_object(raw_text)
         if isinstance(data, dict) and data:
