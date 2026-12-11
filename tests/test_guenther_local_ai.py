@@ -74,6 +74,15 @@ def test_cloud_endpoint_forbidden():
     assert_no_cloud_endpoint("http://127.0.0.1:11434")
 
 
+@pytest.mark.parametrize("provider_id", sorted(__import__("core.cloud_ai", fromlist=["PROVIDERS"]).PROVIDERS))
+def test_every_cloud_provider_is_blocked_for_guenther(provider_id):
+    """Jeder Cloud-Anbieter der App muss auch für Günther gesperrt sein."""
+    from core.cloud_ai import PROVIDERS
+
+    with pytest.raises(RuntimeError):
+        assert_no_cloud_endpoint(PROVIDERS[provider_id].base_url + "/chat/completions")
+
+
 def test_redact_pii_no_leak():
     text = redact_pii("Kontakt anna@example.com und +49 170 1234567 bitte")
     assert "anna@example.com" not in text

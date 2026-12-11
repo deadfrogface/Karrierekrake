@@ -1,11 +1,11 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-09T23:44:02Z",
+  "updated": "2026-12-11T15:58:08Z",
   "now": "Verbesserungsrunde fertig (Tests, Datenschutz-Audit, Architektur); wartet auf Merge und Entscheidung zur Cloud-KI.",
   "version": "1.0-alpha",
   "next": [
-    "Entscheidung Cloud-KI (Optionen in docs/audits/cloud-ki-datenfluss-2026-12.md) und Günther-Sperrliste um api.x.ai/api.moonshot.ai ergänzen",
+    "Entscheidung Cloud-KI (Optionen in docs/audits/cloud-ki-datenfluss-2026-12.md)",
     "Restliche 12 Altlasten: Modellverwaltung (setup_models/model_manager) nach core",
     "CLAUDE.md-Aussage „CV-Parsing deterministisch“ mit Code (lokales Qwen) abgleichen",
     "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
@@ -19,6 +19,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-11",
+      "summary": "Günther-Sperrliste um xAI und Moonshot ergänzt; Test koppelt sie an alle Cloud-Anbieter der App.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-09",
       "summary": "Altlast-Wege core→Adapter 20 → 12 (Modellpfade, Token-Speicher, Anbieter-Einstellungen, Textregeln nach core; alte Pfade als Alias).",

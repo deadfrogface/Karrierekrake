@@ -32,6 +32,8 @@ def assert_no_cloud_endpoint(url: str) -> None:
         "generativelanguage.googleapis.com",
         "api.cohere.ai",
         "api.mistral.ai",
+        "api.x.ai",
+        "api.moonshot.ai",
     )
     if any(b in u for b in blocked):
         raise RuntimeError("cloud_ai_endpoint_forbidden")
