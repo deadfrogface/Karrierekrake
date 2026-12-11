@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "software",
-  "at": "2026-12-11T15:58:19.180Z",
+  "at": "2026-12-11T16:05:48.620Z",
   "stack": "Python + Android",
   "score": 96,
   "auto": [
@@ -39,7 +39,7 @@
       "id": "cloudai",
       "label": "Personenbezogene Inhalte gehen nicht an Cloud-KI",
       "state": "warn",
-      "detail": "Cloud-KI in core/cloud_ai.py, core/privacy/inventory.py, guenther/privacy.py – prüfen, dass keine Lebensläufe/Rechnungsdaten rausgehen; sonst DSGVO-Pflichten und Hinweis in der App"
+      "detail": "Cloud-KI in core/ai_privacy.py, core/cloud_ai.py, core/privacy/inventory.py – prüfen, dass keine Lebensläufe/Rechnungsdaten rausgehen; sonst DSGVO-Pflichten und Hinweis in der App"
     },
     {
       "id": "patterns",

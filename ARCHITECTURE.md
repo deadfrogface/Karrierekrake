@@ -50,14 +50,16 @@ Monkeypatches in Tests wirken weiter. Neuer Code importiert den neuen Pfad.
 Qt-Teile blieben in der Oberfläche: `desktop/qt_translator.py` (Qt-Standardtexte), Beenden der QApplication meldet
 `desktop.services.shutdown` per `core.shutdown.register_quit_hook` an. `core/scheduler.py` → `app/scheduler.py`.
 
-**Altlasten `core` → Adapter: 20 → 12 (12/2026).** In den Kern verlagert, alte Pfade bleiben gültig:
+**Altlasten `core` → Adapter: 20 → 12 → 7 (12/2026).** In den Kern verlagert, alte Pfade bleiben gültig:
 `integrations.secure_tokens` → `core.secure_tokens`, `integrations.providers.{enums,migration}` →
 `core.provider_{enums,migration}`, `search.remote_text` → `core.remote_text` (je `sys.modules`-Alias);
 re-exportiert: `default_models_dir`/`PRODUCTION_MODEL_ID` (`core.model_paths`, aus `guenther.model_manager`),
 `extract_json_object` (`core.llm_json`, aus `guenther.validation`), `ASSOCIATION_POLICY_VERSION`
 (`core.email_policy`, aus `integrations.email_associate`), `iter_job_postings` (`core.schema_org`, aus `search.jsonld`).
-Offen (echter Umbau nötig): Modell-Einrichtung `guenther.setup_models`/`ModelManager` (`app_updates`, `config`,
-`cv_llm_runtime`, `model_probe`, `native_model_download`), Mail-Ablauf `case_pipeline`, Anschreiben-Umformulierung
+Modellverwaltung im Kern (je `sys.modules`-Alias, Monkeypatches auf dem alten Pfad wirken weiter):
+`guenther.setup_models` → `core.model_catalog`, `guenther.model_manager` → `core.model_manager`,
+`guenther.model_budgets` → `core.model_budgets`, `guenther.privacy` → `core.ai_privacy`.
+Offen (echter Umbau nötig): Mail-Ablauf `case_pipeline`, Anschreiben-Umformulierung
 `cover_quality`, Gmail-Abmeldung in `privacy/lifecycle`, Such-Selbsttest `security/search_runtime`, `shared_contracts`.
 
 **Neue Abhängigkeit nötig?** Kern braucht etwas aus einem Adapter → schmale Funktion/Haken im Kern, den der Adapter
@@ -92,5 +94,5 @@ CAPTCHAs löst Karrierekrake nie; `search/web_search_guard.py` pausiert die Quel
 
 ## KI-Modell-Download
 
-Einrichtung: `guenther/model_manager.py` (stabile `.part`, HTTP-Range, Wiederholungen).
+Einrichtung: `core/model_manager.py` (stabile `.part`, HTTP-Range, Wiederholungen).
 Update-Pfad in Teilen: `core/native_model_download.py` (eine `.part`, fertige Teile per SHA-256 geprüft, offener Teil per Range fortgesetzt).

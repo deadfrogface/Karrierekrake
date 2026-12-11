@@ -1,12 +1,12 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-11T15:58:08Z",
+  "updated": "2026-12-11T16:05:53+00:00",
   "now": "Verbesserungsrunde fertig (Tests, Datenschutz-Audit, Architektur); wartet auf Merge und Entscheidung zur Cloud-KI.",
   "version": "1.0-alpha",
   "next": [
     "Entscheidung Cloud-KI (Optionen in docs/audits/cloud-ki-datenfluss-2026-12.md)",
-    "Restliche 12 Altlasten: Modellverwaltung (setup_models/model_manager) nach core",
+    "Restliche 7 Altlasten: case_pipeline, cover_quality, shared_contracts, privacy/lifecycle, security/search_runtime",
     "CLAUDE.md-Aussage „CV-Parsing deterministisch“ mit Code (lokales Qwen) abgleichen",
     "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
     "Paket-Identität (Name, Herausgeber) aus dem Partner Center an scripts/build_msix.py übergeben; winrt-Windows.Services.Store (gepinnt) ins Paket"
@@ -19,6 +19,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-11",
+      "summary": "Modellverwaltung (Katalog, ModelManager, RAM-Budgets) nach core verlagert; Altlast-Wege core→Adapter 12 → 7, alte guenther-Pfade als Alias.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-11",
       "summary": "Günther-Sperrliste um xAI und Moonshot ergänzt; Test koppelt sie an alle Cloud-Anbieter der App.",
