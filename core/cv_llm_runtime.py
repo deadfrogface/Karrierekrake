@@ -108,7 +108,7 @@ def materialize_bundled_model_to_appdata(src: Path) -> Path | None:
     Never downloads. Returns the AppData path when copy succeeds, else None.
     """
     try:
-        from guenther.model_manager import default_models_dir
+        from core.model_manager import default_models_dir
 
         dest = default_models_dir() / CV_MODEL_DIRNAME / CV_MODEL_FILENAME
         if dest.is_file() and dest.stat().st_size == src.stat().st_size:
@@ -139,7 +139,7 @@ def resolve_cv_model_path() -> Path | None:
             "cv_model_env_missing — falling through to bundled candidates",
         )
 
-    from guenther.setup_models import selected_model_id, selected_model_path
+    from core.model_catalog import selected_model_id, selected_model_path
     if selected_model_id() is not None:
         # A selected but missing model must not silently revert to another weight.
         return selected_model_path()
@@ -164,7 +164,7 @@ def resolve_cv_model_path() -> Path | None:
 
     candidates: list[Path] = []
     try:
-        from guenther.model_manager import default_models_dir
+        from core.model_manager import default_models_dir
 
         root = default_models_dir()
         candidates.append(root / CV_MODEL_DIRNAME / CV_MODEL_FILENAME)

@@ -203,7 +203,7 @@ def check_for_update(root: Path | None = None) -> dict | None:
 
 
 def changed_components(manifest: dict, root: Path) -> list[str]:
-    from guenther.setup_models import selected_model_path
+    from core.model_catalog import selected_model_path
     selected = selected_model_path() is not None
     current = read_current(root).get('components', {})
     return [name for name, item in manifest['components'].items()
@@ -298,7 +298,7 @@ def stage_update(manifest: dict, root: Path | None = None, *, cancelled=lambda: 
                 verify_app_archive(target)
         # Every retained component must still match. No model download on UI changes.
         for name in set(TARGETS) - set(changed):
-            from guenther.setup_models import selected_model_path
+            from core.model_catalog import selected_model_path
             if name == 'model' and selected_model_path() is not None:
                 continue  # Setup models are independently verified and live in user data.
             retained = root / TARGETS[name]

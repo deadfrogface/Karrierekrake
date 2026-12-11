@@ -389,7 +389,7 @@ def test_every_request_verifies_certificates_and_no_bypass_exists(tmp_path, monk
         assert isinstance(context, ssl.SSLContext)
         assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
     root = Path(models.__file__).resolve().parent.parent
-    for rel in ("guenther/model_manager.py", "guenther/setup_models.py", "core/native_model_download.py"):
+    for rel in ("core/model_manager.py", "core/model_catalog.py", "core/native_model_download.py"):
         source = (root / rel).read_text(encoding="utf-8")
         for needle in ("verify=False", "CERT_NONE", "_create_unverified_context",
                        "check_hostname = False", "check_hostname=False"):

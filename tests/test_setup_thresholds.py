@@ -474,7 +474,7 @@ def test_native_download_uses_4b_on_8gb_laptop(monkeypatch):
 
 
 CHANGED_FILES = [
-    'guenther/model_budgets.py', 'guenther/setup_models.py', 'guenther/device_check.py',
+    'core/model_budgets.py', 'core/model_catalog.py', 'guenther/device_check.py',
     'docs/device-model-setup.md',
     'tests/test_setup_thresholds.py', 'tests/test_device_model_setup.py',
     'tests/test_model_download_logs.py', 'tests/test_device_check.py',

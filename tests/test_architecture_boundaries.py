@@ -30,14 +30,9 @@ QT = {"PySide6", "shiboken6", "PyQt5", "PyQt6"}
 
 # Regel 3: bekannte Wege von core in Adapter (Datei, Zielpaket). Neue Wege gehören hinter eine Schnittstelle.
 CORE_TO_ADAPTER = {
-    ("core/app_updates.py", "guenther"),
     ("core/case_pipeline.py", "guenther"),
     ("core/case_pipeline.py", "integrations"),
-    ("core/config.py", "guenther"),
     ("core/cover_quality.py", "guenther"),
-    ("core/cv_llm_runtime.py", "guenther"),
-    ("core/model_probe.py", "guenther"),
-    ("core/native_model_download.py", "guenther"),
     ("core/privacy/lifecycle.py", "integrations"),
     ("core/security/search_runtime.py", "search"),
     ("core/shared_contracts.py", "guenther"),
@@ -151,6 +146,10 @@ def test_gui_shims_are_the_core_modules():
         "integrations.providers.enums": "core.provider_enums",
         "integrations.providers.migration": "core.provider_migration",
         "search.remote_text": "core.remote_text",
+        "guenther.setup_models": "core.model_catalog",
+        "guenther.model_manager": "core.model_manager",
+        "guenther.model_budgets": "core.model_budgets",
+        "guenther.privacy": "core.ai_privacy",
     }
     for old, new in pairs.items():
         assert importlib.import_module(old) is importlib.import_module(new), old
