@@ -35,7 +35,7 @@ DFF Studios zeigt den Software-Check im Projekt an. Vor jedem Push: `node .dff/a
 - **Electron:** `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`, CSP, `will-navigate` und `setWindowOpenHandler` sperren, `shell.openExternal` nur mit Allowlist.
 - **Kein `innerHTML` mit Nutzer- oder KI-Text**, kein `eval`, kein `shell=True`, TLS-Prüfung nie abschalten.
 - **Neue Pakete** nur mit fester Version, mindestens zwei Wochen alt, nachweislich vorhanden, Begründung im Commit.
-- **KI-Modelle:** nur GGUF/safetensors, feste Revision, SHA-256 nach dem Download prüfen. Lebensläufe und Rechnungsdaten gehen nie an Cloud-KI.
+- **KI-Modelle:** nur GGUF/safetensors, feste Revision, SHA-256 nach dem Download prüfen. Rechnungsdaten gehen nie an Cloud-KI. Lebensläufe/Anschreiben nur, wenn der Nutzer selbst eine Cloud-KI seiner Wahl mit eigenem Schlüssel angebunden und eingewilligt hat (Standard: aus).
 - **Keine finalen Texte** (Store, Onboarding, Fehlermeldungen): Entwürfe mit `TODO(Text)` markieren, der Nutzer schreibt. Eigener Look statt Vibe-Code-Standard (kein Lila-Verlauf, nicht Inter als Standard); bestehende Projektfarben bleiben.
 - **Echtdaten:** Tests nur gegen Testdaten, Schreiben auf Server/Live-Daten nur nach Trockenlauf, Deploy macht der Nutzer.
 - **„Fertig“ heißt Beweis:** Befehl und Ausgabe der Tests im Verlauf; die Testanzahl muss > 0 sein.
@@ -48,11 +48,11 @@ Branch-Regeln: siehe @AGENTS.md (immer frisch von `origin/main` abzweigen, keine
 
 ### Leitlinien (nicht verhandelbar)
 
-- **Local-first:** kein eigener Server, keine kostenpflichtigen APIs, keine Cloud-KI im freien Pfad. Geo über lokale DE/AT/CH-GeoNames, nicht Google Maps.
+- **Local-first:** kein eigener Server, keine kostenpflichtigen APIs von uns. Cloud-KI ist ein bewusstes Opt-in: wer will, bindet seine eigene an (lokal bleibt der Standard). Geo über lokale DE/AT/CH-GeoNames, nicht Google Maps.
 - **Kein Google-Zwang:** Gmail/Kalender optional; der Verbinden-Button bleibt. Keinen eigenen Kalender bauen.
 - **Standardbrowser des Nutzers** verwenden (Firefox/Edge ok), Chrome nicht erzwingen.
 - **Sicherheit:** Dry-Run standardmäßig an; bei CAPTCHA/2FA/Review vor dem Absenden stoppen; unbekannte ATS nie blind absenden.
-- **CV-Parsing ist deterministisch** (Phi/C1 entfernt). Keine LLM-Abhängigkeit in den Parser zurückbringen.
+- **CV-Import:** Sprachmodell (lokal Qwen oder angebundene Cloud-KI) nur dort, wo es nachweislich besser ist; sonst deterministisch. Der Regel-Parser (`core/cv_parser*`) selbst bleibt ohne Netz und ohne Sprachmodell.
 - **Stabilität vor Features:** keine Freezes (lange Arbeit in QThread/Workern, nie im UI-Thread), keine Abstürze bei Modell-Downloads oder Login.
 - UI-Texte auf Deutsch, für Laien verständlich.
 

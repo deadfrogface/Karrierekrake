@@ -1,24 +1,25 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-11T16:05:53+00:00",
-  "now": "Verbesserungsrunde fertig (Tests, Datenschutz-Audit, Architektur); wartet auf Merge und Entscheidung zur Cloud-KI.",
+  "updated": "2026-12-14T08:27:36Z",
+  "now": "Entscheidungen eingetragen: Cloud-KI bleibt Opt-in, CV-Import mit Sprachmodell wo besser; Branch wartet auf Merge.",
   "version": "1.0-alpha",
   "next": [
-    "Entscheidung Cloud-KI (Optionen in docs/audits/cloud-ki-datenfluss-2026-12.md)",
+    "Einwilligungstext Cloud-KI vervollständigen (Ansprechperson, wörtliche Lebenslauf-Zeilen) – Text schreibt der Nutzer",
     "Restliche 7 Altlasten: case_pipeline, cover_quality, shared_contracts, privacy/lifecycle, security/search_runtime",
-    "CLAUDE.md-Aussage „CV-Parsing deterministisch“ mit Code (lokales Qwen) abgleichen",
     "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
     "Paket-Identität (Name, Herausgeber) aus dem Partner Center an scripts/build_msix.py übergeben; winrt-Windows.Services.Store (gepinnt) ins Paket"
   ],
-  "blockers": [
-    "Microsoft-Store-Konto, Add-on und Einreichen macht nur der Nutzer",
-    "Entscheidung Cloud-KI beim CV-Import/Anschreiben (Optionen im Audit-Bericht)"
-  ],
+  "blockers": [],
   "tagline": "Bewerbungen lokal vorbereiten – Lebenslauf einlesen, Stellen finden, Anschreiben, ohne Abo und ohne Cloud.",
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-14",
+      "summary": "Nutzer-Entscheidung in CLAUDE.md: Cloud-KI als Opt-in mit eigenem Schlüssel erlaubt, CV-Import nutzt Sprachmodell wo besser; Modellverwaltung nach core (Altlasten 12 → 7).",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-11",
       "summary": "Modellverwaltung (Katalog, ModelManager, RAM-Budgets) nach core verlagert; Altlast-Wege core→Adapter 12 → 7, alte guenther-Pfade als Alias.",
