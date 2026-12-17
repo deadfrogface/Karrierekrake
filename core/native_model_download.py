@@ -109,7 +109,7 @@ def download(manifest: dict, *, cancelled=lambda: False, progress=lambda done, t
     Cancel or a connection drop keeps the .part: the next call verifies finished
     parts on disk and continues the open part with an HTTP Range request.
     """
-    from guenther.model_manager import default_models_dir
+    from core.model_manager import default_models_dir
     model = validate(manifest)
     dest = default_models_dir() / CV_MODEL_DIRNAME / CV_MODEL_FILENAME
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -153,8 +153,8 @@ def install_and_activate(manifest: dict, *, model_id: str | None = None,
     (``model_choice_required``). An explicit ``model_id`` (user selection)
     installs any catalog model that fits this device.
     """
-    from guenther import setup_models
-    from guenther.setup_models import SETUP_MODEL_CATALOG
+    from core import model_catalog as setup_models
+    from core.model_catalog import SETUP_MODEL_CATALOG
     validate(manifest)
     recommendation = setup_models.inspect_setup_device()
     if model_id is not None:

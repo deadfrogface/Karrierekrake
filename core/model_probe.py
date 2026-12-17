@@ -16,8 +16,8 @@ from pathlib import Path
 
 
 def probe_model(model_id: str) -> None:
-    from guenther.setup_models import SETUP_MODEL_CATALOG
-    from guenther.model_manager import ModelManager, default_models_dir
+    from core.model_catalog import SETUP_MODEL_CATALOG
+    from core.model_manager import ModelManager, default_models_dir
     from core.local_chat_template import configure_non_thinking_chat
     from core.local_model_lock import hold_production_model
     import psutil

@@ -16,12 +16,10 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable
 from urllib.parse import urlparse
 
+from core.email_policy import ASSOCIATION_POLICY_VERSION  # bump there; old path stays valid
 from integrations.email_company import is_ats_sender_domain, normalize_company_name
 from integrations.email_normalize import extract_sender_domain, extract_sender_email
 
-# Bump when evidence weights, thresholds, or ambiguity margin change.
-# 1.1.0: employer domain + company + title on the same case combine (T01.10 M1/M2).
-ASSOCIATION_POLICY_VERSION = "1.1.0"
 
 # PBP RECRUITER_DOMAIN_KEYWORDS (MIT) — never domain-only match.
 RECRUITER_DOMAIN_KEYWORDS: tuple[str, ...] = (

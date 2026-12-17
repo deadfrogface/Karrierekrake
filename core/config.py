@@ -1069,7 +1069,7 @@ def load_config(
     if raw_model in {"", "auto", "phi4-mini", "phi-4-mini", "qwen3-4b", "qwen3-1.7b"}:
         settings.guenther_model = "qwen3.5-4b"
     elif raw_model != "qwen3.5-4b":
-        from guenther.setup_models import SETUP_MODEL_CATALOG
+        from core.model_catalog import SETUP_MODEL_CATALOG
         # Unknown legacy id — coerce to sole production weight.
         if raw_model not in SETUP_MODEL_CATALOG:
             settings.guenther_model = "qwen3.5-4b"
@@ -1077,7 +1077,7 @@ def load_config(
 
     # NEXT-03: coerce legacy Google flags → explicit providers (no token wipe).
     try:
-        from integrations.providers.migration import migrate_provider_settings
+        from core.provider_migration import migrate_provider_settings
 
         migrate_provider_settings(settings)
     except RecursionError:

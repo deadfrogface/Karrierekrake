@@ -11,38 +11,13 @@ from typing import Any
 from core.deduplicator import make_job_id
 from core.geo_normalize import normalize_country_code
 from core.models import Job
+from core.schema_org import iter_job_postings  # noqa: F401 - old path search.jsonld stays valid
 from search.job_schema import normalize_portal_job, strip_markup
 from search.remote_text import classify_remote
 
 _UNITS = {"YEAR": "year", "MONTH": "month", "WEEK": "week", "DAY": "day", "HOUR": "hour"}
 _GENDER_ONLY = re.compile(r"^[\s(\[]*(?:[mwfdxi*]\s*[/|,]\s*)+[mwfdxi*][\s)\]]*$", re.IGNORECASE)
 _DEFAULT_MIN_TITLE = 3
-
-
-def _types(node: Any) -> set[str]:
-    value = node.get("@type") if isinstance(node, dict) else None
-    values = value if isinstance(value, list) else [value]
-    return {str(v).rsplit("/", 1)[-1] for v in values if v}
-
-
-def iter_job_postings(payload: Any) -> list[dict]:
-    """Every JobPosting inside a JSON-LD document: top level, ``@graph``, ``ItemList`` entries, nested lists."""
-    found: list[dict] = []
-
-    def walk(node: Any) -> None:
-        if isinstance(node, list):
-            for child in node:
-                walk(child)
-        elif isinstance(node, dict):
-            if "JobPosting" in _types(node):
-                found.append(node)
-                return
-            for key in ("@graph", "itemListElement", "item", "mainEntity", "mainEntityOfPage"):
-                if key in node:
-                    walk(node[key])
-
-    walk(payload)
-    return found
 
 
 def _is_gender_only_title(title: str) -> bool:

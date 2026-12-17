@@ -918,7 +918,7 @@ class Database(_ApplicationArchiveMixin, _DatabaseStoreMixin):
 
     def resolve_email_association(self, email_id: str, case_id: str) -> None:
         """Manual user confirmation — sets confirmed flag (rollback-safe)."""
-        from integrations.email_associate import ASSOCIATION_POLICY_VERSION
+        from core.email_policy import ASSOCIATION_POLICY_VERSION
 
         with self.connection() as conn:
             conn.execute(

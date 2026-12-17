@@ -1,22 +1,60 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-08T22:49:33Z",
-  "now": "PR #227 (Systeme trennen) mit main zusammengeführt und getestet; wartet auf Merge durch den Nutzer.",
+  "updated": "2026-12-17T09:10:19Z",
+  "now": "PR #230 wartet auf Merge; offene Frage: Regel-Parser als Ersatz, wenn kein Sprachmodell da ist.",
   "version": "1.0-alpha",
   "next": [
+    "Einwilligungstext Cloud-KI vervollständigen (Ansprechperson, wörtliche Lebenslauf-Zeilen) – Text schreibt der Nutzer",
+    "Restliche 7 Altlasten: case_pipeline, cover_quality, shared_contracts, privacy/lifecycle, security/search_runtime",
     "Store-Add-on „Vollversion“ im Partner Center anlegen, Store-ID in config/commercial_release.json (store_addon_id)",
-    "Paket-Identität (Name, Herausgeber) aus dem Partner Center an scripts/build_msix.py übergeben; winrt-Windows.Services.Store (gepinnt) ins Paket",
-    "Support-Adresse in config/commercial_release.json (support_email) eintragen",
-    "Microsoft-Store-Eintrag finalisieren (29,99 € Einmalkauf)"
+    "Paket-Identität (Name, Herausgeber) aus dem Partner Center an scripts/build_msix.py übergeben; winrt-Windows.Services.Store (gepinnt) ins Paket"
   ],
-  "blockers": [
-    "Microsoft-Store-Konto, Add-on und Einreichen macht nur der Nutzer"
-  ],
+  "blockers": [],
   "tagline": "Bewerbungen lokal vorbereiten – Lebenslauf einlesen, Stellen finden, Anschreiben, ohne Abo und ohne Cloud.",
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-17",
+      "summary": "Abbruch-Test des CV-Imports repariert: beendete Enkelprozesse als Zombie galten fälschlich als lebendig (41 grün).",
+      "by": "Claude Code"
+    },
+    {
+      "date": "2026-12-14",
+      "summary": "Nutzer-Entscheidung in CLAUDE.md: Cloud-KI als Opt-in mit eigenem Schlüssel erlaubt, CV-Import nutzt Sprachmodell wo besser; Modellverwaltung nach core (Altlasten 12 → 7).",
+      "by": "Claude Code"
+    },
+    {
+      "date": "2026-12-11",
+      "summary": "Modellverwaltung (Katalog, ModelManager, RAM-Budgets) nach core verlagert; Altlast-Wege core→Adapter 12 → 7, alte guenther-Pfade als Alias.",
+      "by": "Claude Code"
+    },
+    {
+      "date": "2026-12-11",
+      "summary": "Günther-Sperrliste um xAI und Moonshot ergänzt; Test koppelt sie an alle Cloud-Anbieter der App.",
+      "by": "Claude Code"
+    },
+    {
+      "date": "2026-12-09",
+      "summary": "Altlast-Wege core→Adapter 20 → 12 (Modellpfade, Token-Speicher, Anbieter-Einstellungen, Textregeln nach core; alte Pfade als Alias).",
+      "by": "Claude Code"
+    },
+    {
+      "date": "2026-12-09",
+      "summary": "Datenschutz-Audit Cloud-KI (docs/audits/cloud-ki-datenfluss-2026-12.md) und Schutz-Test: CV-Import geht im Standardzustand nie an die Cloud.",
+      "by": "Claude Code"
+    },
+    {
+      "date": "2026-12-08",
+      "summary": "Holdout-Scorer-Tests sammeln wieder (scripts/ im Importpfad), 47 Tests grün.",
+      "by": "Claude Code"
+    },
+    {
+      "date": "2026-12-08",
+      "summary": "CV-Korpus-Tests überspringen ohne lokales Modell statt rot (Marker requires_cv_model); CI mit Modell unverändert.",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-08",
       "summary": "PR #227 „Systeme trennen“ mit main (MSIX, Store-Add-on) zusammengeführt; 38 betroffene Tests inkl. Qt-Smoke grün, Privacy-Scan und ruff OK, Check 96 %.",

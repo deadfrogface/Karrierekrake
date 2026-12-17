@@ -97,6 +97,24 @@ def _offline_qt_runtime(request, monkeypatch):
         monkeypatch.setattr(MainWindow, "_start_brouter_runtime", lambda self: None)
 
 
+@pytest.fixture(autouse=True)
+def _skip_without_cv_model(request):
+    """Tests marked ``requires_cv_model`` are skipped (not failed) without a local GGUF.
+
+    Missing model is an environment gap, not a parser bug. CI provisions the model
+    before these tests, so they keep running there.
+    """
+    if request.node.get_closest_marker("requires_cv_model") is None:
+        return
+    from core.cv_llm_runtime import resolve_cv_model_path
+
+    if resolve_cv_model_path() is None:
+        pytest.skip(
+            "Lokales CV-GGUF-Modell fehlt (resolve_cv_model_path() ist None); "
+            "Modell bereitstellen, z. B. scripts/prepare_bundled_cv_model.py --allow-download"
+        )
+
+
 @pytest.fixture(scope="session")
 def cv_corpus_importer():
     """Parse each identical synthetic PDF once; retain every evaluator/assertion.

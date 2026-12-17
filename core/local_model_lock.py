@@ -19,7 +19,7 @@ _holder: tuple[object, str] | None = None  # (fd/file, role)
 
 def _lock_path() -> Path:
     try:
-        from guenther.model_manager import default_models_dir
+        from core.model_paths import default_models_dir
 
         root = default_models_dir()
     except Exception:  # noqa: BLE001

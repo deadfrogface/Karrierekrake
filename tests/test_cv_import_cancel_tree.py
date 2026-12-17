@@ -54,7 +54,12 @@ def _alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True
-    return True
+    # A killed orphan stays a zombie until init reaps it; some containers' PID 1 never does.
+    try:
+        state = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8").rsplit(")", 1)[1].split()[0]
+    except (OSError, IndexError):
+        return True
+    return state != "Z"
 
 
 def test_job_memory_limit_flag_is_off_without_a_cap() -> None:

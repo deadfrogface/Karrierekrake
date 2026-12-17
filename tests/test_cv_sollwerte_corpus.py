@@ -25,6 +25,7 @@ def test_sollwerte_authoritative_file_present():
     assert (CORPUS / "CV_Parser_Sollwerte_Vollstaendig.txt").is_file()
 
 
+@pytest.mark.requires_cv_model
 def test_sollwerte_corpus_production_path_all_pass(cv_corpus_importer):
     report = run(phi=False, importer=cv_corpus_importer)
     import json
