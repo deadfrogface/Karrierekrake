@@ -1,8 +1,8 @@
 {
   "project": "Karrierekrake",
   "stage": "Alpha",
-  "updated": "2026-12-14T08:27:36Z",
-  "now": "Entscheidungen eingetragen: Cloud-KI bleibt Opt-in, CV-Import mit Sprachmodell wo besser; Branch wartet auf Merge.",
+  "updated": "2026-12-17T09:10:19Z",
+  "now": "PR #230 wartet auf Merge; offene Frage: Regel-Parser als Ersatz, wenn kein Sprachmodell da ist.",
   "version": "1.0-alpha",
   "next": [
     "Einwilligungstext Cloud-KI vervollständigen (Ansprechperson, wörtliche Lebenslauf-Zeilen) – Text schreibt der Nutzer",
@@ -15,6 +15,11 @@
   "color": "#3f7a55",
   "icon": "assets/brand/icons/icon-256.png",
   "log": [
+    {
+      "date": "2026-12-17",
+      "summary": "Abbruch-Test des CV-Imports repariert: beendete Enkelprozesse als Zombie galten fälschlich als lebendig (41 grün).",
+      "by": "Claude Code"
+    },
     {
       "date": "2026-12-14",
       "summary": "Nutzer-Entscheidung in CLAUDE.md: Cloud-KI als Opt-in mit eigenem Schlüssel erlaubt, CV-Import nutzt Sprachmodell wo besser; Modellverwaltung nach core (Altlasten 12 → 7).",
